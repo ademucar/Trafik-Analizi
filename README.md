@@ -59,4 +59,4 @@ Kodun başındaki ayarlardan bunları değiştirebilirsin:
 ## 📫 İletişim
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=flat&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/adem-u%C3%A7ar-39501731a/)
-[![Portfolyo](https://img.shields.io/badge/Portfolyo-38bdf8?style=flat&logo=netlify&logoColor=white)](https://ademucarr.netlify.app/)
+[![Instagram](https://img.shields.io/badge/Instagram-E4405F?style=flat&logo=instagram&logoColor=white)](https://www.instagram.com/ademucarr_/)
