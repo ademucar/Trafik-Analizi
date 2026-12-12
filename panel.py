@@ -6,7 +6,6 @@
 from __future__ import annotations
 
 import json
-import shutil
 from datetime import datetime
 from pathlib import Path
 
@@ -15,7 +14,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from akis.ayarlar import CIKTI_KLASORU, PROJE_KOKU, YON_ADI, AnalizAyarlari
+from akis.ayarlar import CIKTI_KLASORU, PROJE_KOKU, VARSAYILAN_VIDEO, YON_ADI, AnalizAyarlari
 from akis.trafik_modeli import HIZMET_DUZEYI_ACIKLAMA, HIZMET_DUZEYI_ESIKLERI, hata_olculeri
 from akis.rapor import otomatik_yorum
 from akis.renk import RENK_ADI, RENK_BGR, RENKLER
@@ -81,7 +80,9 @@ with st.sidebar:
 
     st.subheader("2 · Kayıtlı analizler")
     kayitlar = kayitli_analizler()
-    secili_kayit = st.selectbox("Sonuç", kayitlar, format_func=lambda p: p.name) if kayitlar else None
+    # İlk açılışta ana videonun sonucu gösterilir; liste en yeni analizden eskiye sıralıdır
+    ana = next((i for i, k in enumerate(kayitlar) if k.name == Path(VARSAYILAN_VIDEO).stem), 0)
+    secili_kayit = st.selectbox("Sonuç", kayitlar, index=ana, format_func=lambda p: p.name) if kayitlar else None
 
     st.divider()
     st.caption(
@@ -356,10 +357,10 @@ with sekmeler[6]:
     gercek_yol = DEGERLENDIRME / "gercek_sayim.csv"
     st.markdown(
         "Pilot test: video 10 saniyelik bölümlere ayrılır, her bölümde sayım çizgisini geçen araçlar bir insan "
-        "tarafından `elle_sayim.py` aracıyla sayılır ve sistemin sayımıyla karşılaştırılır."
+        "tarafından `araclar/elle_sayim.py` aracıyla sayılır ve sistemin sayımıyla karşılaştırılır."
     )
     if not gercek_yol.exists():
-        st.warning("Henüz elle sayım yok. Terminalde `python elle_sayim.py` çalıştırın.")
+        st.warning("Henüz elle sayım yok. Terminalde `python araclar/elle_sayim.py` çalıştırın.")
     else:
         gercek = pd.read_csv(gercek_yol, encoding="utf-8-sig")
         satirlar = []

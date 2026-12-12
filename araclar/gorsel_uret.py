@@ -1,6 +1,6 @@
 """Rapor ve sunum için görselleri analiz çıktılarından üretir.
 
-    python belgeler/gorsel_uret.py [ciktilar/trafik]
+    python araclar/gorsel_uret.py [ciktilar/trafik]
 
 Çıktı: belgeler/gorseller/*.png|jpg
 """

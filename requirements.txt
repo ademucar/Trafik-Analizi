@@ -10,7 +10,7 @@ altair>=5.0
 imageio-ffmpeg>=0.5
 lap>=0.5
 pytest>=8.0
-# Belgeleri Word'e çevirmek için (belgeler/md_to_docx.py)
+# Belgeleri Word'e çevirmek için (araclar/md_to_docx.py)
 python-docx>=1.1
-# İsteğe bağlı: Intel CPU'da hızlandırma (python hizlandir.py)
+# İsteğe bağlı: Intel CPU'da hızlandırma (python araclar/hizlandir.py)
 openvino>=2024.0

@@ -1,6 +1,6 @@
 # AKIŞ: Genelleme Testi Raporu
 
-*Oluşturulma: 12.12.2026. Komut: `python genelleme_testi.py`.*
+*Oluşturulma: 12.12.2026. Komut: `python araclar/genelleme_testi.py`.*
 
 Sistem, geliştirilirken hiç kullanılmamış videolarda **videoya özel hiçbir ayar yapılmadan** çalıştırıldı. Kalibrasyon (kaçış noktası, trafik yönü, şerit sayısı, ölçek, sayım çizgisi) her videonun kendisinden bulundu.
 

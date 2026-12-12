@@ -25,10 +25,10 @@ Proje **bireysel** olarak yürütülmektedir. Şablondaki teknik rollerin tamam�
 | Rol | Sorumlu | Sorumluluk (tek cümle) | İlgili modül |
 |---|---|---|---|
 | Veri toplama ve ön işleme | Adem Uçar | Video verisinin temini, kare örnekleme, arka plan modeli ve görüntü sabitleme. | `kamera.py`, `kalibrasyon.py` |
-| Bilgisayarlı görü / ML akışı | Adem Uçar | YOLOv8 tespit ve ByteTrack takip hattının kurulması, OpenVINO hızlandırma. | `analizci.py`, `hizlandir.py` |
+| Bilgisayarlı görü / ML akışı | Adem Uçar | YOLOv8 tespit ve ByteTrack takip hattının kurulması, OpenVINO hızlandırma. | `analizci.py`, `araclar/hizlandir.py` |
 | Matematiksel model | Adem Uçar | Kaçış noktası kalibrasyonu, q–k–v bağıntıları, Greenshields EKK, HCM hizmet düzeyi. | `trafik_modeli.py`, `sayim.py`, `ozet.py` |
 | Arayüz / backend | Adem Uçar | Streamlit paneli, komut satırı aracı ve çıktı dosya biçimleri. | `panel.py`, `analiz.py` |
-| Test ve doğrulama | Adem Uçar | Birim testleri, hiç görülmemiş videolarda genelleme testi, model karşılaştırması ve otomatik test raporu. | `testler/`, `genelleme_testi.py`, `degerlendir.py` |
+| Test ve doğrulama | Adem Uçar | Birim testleri, hiç görülmemiş videolarda genelleme testi, model karşılaştırması ve otomatik test raporu. | `testler/`, `araclar/genelleme_testi.py`, `araclar/degerlendir.py` |
 
 ## 3. Proje Konusu ve Teknik Odak
 
@@ -149,7 +149,7 @@ Veritabanı yerine her analiz için düz dosya (CSV + JSON) kullanılmıştır. 
 **İP-4 Pilot Test ve Değerlendirme**
 
 - Genelleme testi (farklı ülke ve çekim tipinden beş videoda ayarsız çalışma); araç tespit doğruluğu (YOLOv8 n/s/m, referans YOLOv8x); iki bağımsız hız tahmininin uyumu; takip aralıklarının Poisson modeliyle uyumu; kalibrasyonun ayrık kare kümeleriyle tekrarlanabilirliği; işlem hızı.
-- Hata analizi ve iyileştirme; otomatik test raporu (`degerlendir.py`).
+- Hata analizi ve iyileştirme; otomatik test raporu (`araclar/degerlendir.py`).
 - **Çıktı:** test bulguları ve iyileştirilmiş sürüm.
 
 ## 9. Proje Takvimi ve Risk Planı (B Planı)
@@ -184,7 +184,7 @@ Toplam süre **8 hafta** olarak planlanmıştır.
 |---|---|
 | Çalışan prototip | `streamlit run panel.py` ile web paneli; `python analiz.py` ile komut satırı |
 | Kod deposu | Modüler Python paketi (`akis/`), birim testleri, README, kurulum dosyası |
-| Test ve doğruluk raporu | `belgeler/TEST_RAPORU.md`, `degerlendir.py` ile otomatik üretilir |
+| Test ve doğruluk raporu | `belgeler/TEST_RAPORU.md`, `araclar/degerlendir.py` ile otomatik üretilir |
 | Analiz çıktıları | CSV/JSON veri dosyaları, işaretli video, kalibrasyon görseli |
 | Sunum | Sınıf içi demo sunumu |
 
@@ -193,7 +193,7 @@ Toplam süre **8 hafta** olarak planlanmıştır.
 | Ölçüt | Hedef | Nasıl ölçülür |
 |---|---|---|
 | Araç tespit doğruluğu | F1 ≥ 0,75 | Her saniyeden bir karede referans modelle (YOLOv8x, 1280 piksel) kıyas |
-| Genelleme | Hiç görülmemiş 5 videoda ayarsız çalışma, trafik yönünün doğru bulunması | `genelleme_testi.py` |
+| Genelleme | Hiç görülmemiş 5 videoda ayarsız çalışma, trafik yönünün doğru bulunması | `araclar/genelleme_testi.py` |
 | Renk kararı | Araçların ≥ %90'ında renge karar verilmesi | Oy payı ve dağınıklık eşikleri |
 | İki bağımsız hız tahmininin uyumu | Ortalama fark ≤ %15 | Güvenilir pencerelerde $\lvert v_{q/k} - v_{ölçülen} \rvert / v_{ölçülen}$ |
 | Görüntü sabitleme başarısı | ≥ %95 kare | Hizalama iç nokta eşiği |
@@ -219,7 +219,7 @@ Toplam süre **8 hafta** olarak planlanmıştır.
 
 # EK. Ön Sonuçlar (Prototip Çıktısı)
 
-Aşağıdaki sonuçlar prototipin 150 saniyelik test videosu (4509 kare, 1920×1080) üzerindeki tam çalıştırmasından alınmıştır. Tüm sayılar `python analiz.py` ve `python degerlendir.py` komutlarıyla yeniden üretilebilir; ayrıntılar `belgeler/TEST_RAPORU.md` dosyasındadır.
+Aşağıdaki sonuçlar prototipin 150 saniyelik test videosu (4509 kare, 1920×1080) üzerindeki tam çalıştırmasından alınmıştır. Tüm sayılar `python analiz.py` ve `python araclar/degerlendir.py` komutlarıyla yeniden üretilebilir; ayrıntılar `belgeler/TEST_RAPORU.md` dosyasındadır.
 
 **Otomatik kalibrasyon.** Kalibrasyon, 31 hizalanmış karenin medyanından elde edilen araçsız yol görüntüsünde kullanıcı müdahalesi olmadan yapılmıştır. Video dört ayrık parçaya bölünüp her parça bağımsız kalibre edildiğinde parametrelerin göreli standart sapması en çok %0,6'dır. Geliştirme sırasında bir parçada kesikli çizgi periyodunun iki katı okunduğu (harmonik hatası) görülmüş; periyot skoru, bölünmüş çizgilerin ürettiği sahte ölçümlerden etkilenmeyecek biçimde yeniden tasarlanmış ve bu durum için birim testi eklenmiştir.
 
@@ -247,7 +247,7 @@ Ayrıca 17 şerit değiştirme tespit edilmiş, ters yön ve duran araç olayı 
 
 ![Araç izlerinin yol düzlemindeki görünümü; sekiz düz şerit kolonu kalibrasyonun doğruluğunu gösterir](gorseller/kusbakisi_izler.png)
 
-**Araç rengi.** 336 aracın 326'sında renge karar verilmiş, 10 araç oyları yetersiz veya dağınık olduğu için “belirsiz” bırakılmıştır. Dağılım: siyah %33, gri/gümüş %27, beyaz %25, kırmızı %9, mavi %6. Giden yönde (araçlar arkadan ve gölgede kalan yanlarından görülür) siyah oranı gelen yöne göre belirgin biçimde yüksektir; koyu gri ve lacivert araçların bir kısmının siyaha kaydığı gözlenmiştir. İnsan etiketleriyle renk doğruluğu ölçümü bu dönemin kapsamı dışında bırakılmıştır; bunun için hazırlanan kör etiketleme aracı (`renk_etiketle.py`) gelecek çalışmada kullanılabilir.
+**Araç rengi.** 336 aracın 326'sında renge karar verilmiş, 10 araç oyları yetersiz veya dağınık olduğu için “belirsiz” bırakılmıştır. Dağılım: siyah %33, gri/gümüş %27, beyaz %25, kırmızı %9, mavi %6. Giden yönde (araçlar arkadan ve gölgede kalan yanlarından görülür) siyah oranı gelen yöne göre belirgin biçimde yüksektir; koyu gri ve lacivert araçların bir kısmının siyaha kaydığı gözlenmiştir. İnsan etiketleriyle renk doğruluğu ölçümü bu dönemin kapsamı dışında bırakılmıştır; bunun için hazırlanan kör etiketleme aracı (`araclar/renk_etiketle.py`) gelecek çalışmada kullanılabilir.
 
 ![Renk tanıma örnekleri: her renkten oy payı en yüksek dört otomobil (plaka bölgeleri gizli)](gorseller/renk_ornekleri.png)
 

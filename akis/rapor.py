@@ -12,10 +12,6 @@ from .renk import RENK_ADI
 from .trafik_modeli import HIZMET_DUZEYI_ACIKLAMA
 
 
-def _yuzde(x: float | None) -> str:
-    return "—" if x is None else f"%{x * 100:.0f}"
-
-
 # Sayının okunuşunun son kelimesine göre 3. tekil iyelik eki: kırk → kırkı, yedi → yedisi
 _BIRLER = {0: "ı", 1: "i", 2: "si", 3: "ü", 4: "ü", 5: "i", 6: "sı", 7: "si", 8: "i", 9: "u"}
 _ONLAR = {1: "u", 2: "si", 3: "u", 4: "ı", 5: "si", 6: "ı", 7: "i", 8: "i", 9: "ı"}

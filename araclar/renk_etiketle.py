@@ -18,12 +18,14 @@ bırakılsa bile etiketler kaybolmaz ve araç kalınan yerden devam eder.
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 
 import cv2
 import numpy as np
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # proje kökü: akis paketi için
 from akis.ayarlar import CIKTI_KLASORU, PROJE_KOKU
 from akis.renk import RENK_ADI
 

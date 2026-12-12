@@ -215,7 +215,7 @@ YOLOv8m, YOLOv8n'den yaklaşık beş kat yavaştır ve doğruluk farkı en çok 
 - **Hareketli kamera:** Dron gibi sürekli ilerleyen kameralarda sabitleme yer düzlemini tam yakalayamaz.
 - **Uzak ve örtülen araçlar:** Uzaktaki araçlar birkaç piksele iner; yan yana giden araçlarda kısa süreli iz kaybı olabilir.
 - **Sınıf ve renk:** COCO modeli pikap ve SUV'leri zaman zaman kamyon sanır. Gümüş–beyaz ve lacivert–siyah ayrımı ışığa duyarlıdır.
-- **Doğrulama:** Bu dönem insanla kör sayım ve renk etiketlemesi yapılmamıştır. Doğruluk, model karşılaştırması, iki bağımsız hız tahmini ve genelleme testiyle değerlendirilmiştir. Kör sayım ve etiketleme araçları hazırdır (`elle_sayim.py`, `renk_etiketle.py`).
+- **Doğrulama:** Bu dönem insanla kör sayım ve renk etiketlemesi yapılmamıştır. Doğruluk, model karşılaştırması, iki bağımsız hız tahmini ve genelleme testiyle değerlendirilmiştir. Kör sayım ve etiketleme araçları hazırdır (`araclar/elle_sayim.py`, `araclar/renk_etiketle.py`).
 - **Etik:** Sistem plaka veya yüz tanımaz, kimlik saklamaz. Bütün çıktılar yapay zekâ tahminidir; resmî ölçüm veya hukuki delil değildir.
 
 ---
@@ -250,12 +250,12 @@ Gelecek çalışmalar:
 
 ```
 pip install -r requirements.txt
-python -m streamlit run panel.py           # arayüz
-python analiz.py                           # ana video, komut satırı
-python analiz.py videolar/ingiltere_otoyol_b.mp4   # başka bir video
-python genelleme_testi.py                  # beş test videosu ve model karşılaştırması
-python degerlendir.py                      # test raporu
-python -m pytest testler                   # birim testleri
+python -m streamlit run panel.py                 # arayüz
+python analiz.py                                 # ana video, komut satırı
+python analiz.py videolar/ingiltere_otoyol_b.mp4 # başka bir video
+python -m pytest testler                         # birim testleri
+python araclar/genelleme_testi.py                # beş test videosu, model karşılaştırması
+python araclar/degerlendir.py                    # test raporu
 ```
 
 Windows'ta proje klasöründeki `BASLAT.bat` dosyasına çift tıklamak gerekli kütüphaneleri kurar ve paneli açar. Bütün kaynak kod, test videoları ve belgeler https://github.com/ademucar/Trafik-Analizi adresindedir.

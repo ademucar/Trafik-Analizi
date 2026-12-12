@@ -1,10 +1,10 @@
 """Genelleme testi: sistem hiç görmediği videolarda ayarsız çalışıyor mu?
 
-    python genelleme_testi.py                     # videolar/ klasöründeki tüm videolar
-    python genelleme_testi.py --hizli             # yalnızca analiz (model karşılaştırması yok)
-    python genelleme_testi.py --video videolar/avrupa_otoyol.mp4
-    python genelleme_testi.py --yeniden-kalibre   # kayıtlı kalibrasyonları silip baştan bulur
-    python genelleme_testi.py --sayim-uyumu yolov8s   # sayımları ikinci bir modelle de karşılaştırır
+    python araclar/genelleme_testi.py                     # videolar/ klasöründeki tüm videolar
+    python araclar/genelleme_testi.py --hizli             # yalnızca analiz (model karşılaştırması yok)
+    python araclar/genelleme_testi.py --video videolar/avrupa_otoyol.mp4
+    python araclar/genelleme_testi.py --yeniden-kalibre   # kayıtlı kalibrasyonları silip baştan bulur
+    python araclar/genelleme_testi.py --sayim-uyumu yolov8s   # sayımları ikinci bir modelle de karşılaştırır
 
 Her video için **aynı kod, aynı ayarlarla** çalışılır; videoya özel hiçbir değer
 girilmez. Kalibrasyon (kaçış noktası, trafik yönü, şerit sayısı, ölçek, sayım
@@ -37,6 +37,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # proje kökü: akis paketi için
 from akis.ayarlar import ARAC_SINIFLARI, CIKTI_KLASORU, PROJE_KOKU, AnalizAyarlari
 from akis.yol import cv2_yolu
 
@@ -180,7 +181,7 @@ def _trafik_yonu(taraf_yon: dict | None) -> str:
 
 def rapor_yaz(sonuclar: dict) -> str:
     satir = ["# AKIŞ: Genelleme Testi Raporu", "",
-             f"*Oluşturulma: {date.today():%d.%m.%Y}. Komut: `python genelleme_testi.py`.*", "",
+             f"*Oluşturulma: {date.today():%d.%m.%Y}. Komut: `python araclar/genelleme_testi.py`.*", "",
              "Sistem, geliştirilirken hiç kullanılmamış videolarda **videoya özel hiçbir ayar yapılmadan** "
              "çalıştırıldı. Kalibrasyon (kaçış noktası, trafik yönü, şerit sayısı, ölçek, sayım çizgisi) her "
              "videonun kendisinden bulundu.", "",

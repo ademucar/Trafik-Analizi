@@ -20,8 +20,8 @@ kullanıma ve değiştirmeye izin verir, atıf zorunlu değildir
 ## Nasıl test edilir
 
 ```
-python genelleme_testi.py            # tüm videolar + model karşılaştırması (yalnız CPU ile ~1,5 saat)
-python genelleme_testi.py --hizli    # yalnızca analiz (~40 dk)
+python araclar/genelleme_testi.py            # tüm videolar + model karşılaştırması (yalnız CPU ile ~1,5 saat)
+python araclar/genelleme_testi.py --hizli    # yalnızca analiz (~40 dk)
 python analiz.py videolar/ingiltere_otoyol_b.mp4   # tek video
 ```
 
@@ -29,6 +29,6 @@ Panelden de (`python -m streamlit run panel.py`) bu videolar yüklenebilir.
 
 İlk çalıştırmada her video için `<video>.kalibrasyon.json` üretilir. Bu dosya
 silinirse kalibrasyon bir sonraki çalıştırmada baştan bulunur
-(`python genelleme_testi.py --yeniden-kalibre`). Sonuçlar
+(`python araclar/genelleme_testi.py --yeniden-kalibre`). Sonuçlar
 `belgeler/GENELLEME_RAPORU.md` ve `degerlendirme/genelleme/sonuclar.json`
 dosyalarına yazılır.

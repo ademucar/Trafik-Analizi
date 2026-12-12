@@ -1,6 +1,6 @@
 """Modeli OpenVINO biçimine çevirir ve PyTorch ile hız/tutarlılık kıyası yapar.
 
-    python hizlandir.py            # dışa aktar + 150 karede kıyas
+    python araclar/hizlandir.py            # dışa aktar + 150 karede kıyas
     python analiz.py --model modeller/yolov8n_openvino_model
 
 Çıktı: degerlendirme/performans.json
@@ -11,11 +11,13 @@ from __future__ import annotations
 import json
 import shutil
 import time
+import sys
 from pathlib import Path
 
 import cv2
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # proje kökü: akis paketi için
 from akis.analizci import model_girdi_boyutu
 from akis.ayarlar import ARAC_SINIFLARI, PROJE_KOKU, VARSAYILAN_MODEL, VARSAYILAN_VIDEO
 from akis.yol import cv2_yolu

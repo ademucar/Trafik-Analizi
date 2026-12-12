@@ -70,17 +70,6 @@ class Iz:
     def taraf(self) -> str:
         return Counter(n.taraf for n in self.noktalar).most_common(1)[0][0]
 
-    def hareket_yonu(self, min_metre: float = 1.5) -> str | None:
-        """Uzaklık değişimine göre yön: Z azalıyorsa 'gelen', artıyorsa 'giden'."""
-        if len(self.noktalar) < 4:
-            return None
-        dz = self.noktalar[-1].z - self.noktalar[0].z
-        if dz < -min_metre:
-            return "gelen"
-        if dz > min_metre:
-            return "giden"
-        return None
-
     def hiz(self, pencere_sn: float = 0.8, min_nokta: int = 6) -> float | None:
         """Son ``pencere_sn`` saniyedeki Z(t) doğrusuna EKK ile eğim: km/sa."""
         if len(self.noktalar) < min_nokta:

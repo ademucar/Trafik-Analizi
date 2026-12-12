@@ -22,12 +22,14 @@ Her işaretleme anında diske yazılır; araç yarıda kesilse bile sayım kaybo
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 
 import cv2
 import numpy as np
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # proje kökü: akis paketi için
 from akis.analizci import kalibrasyon_hazirla
 from akis.ayarlar import PROJE_KOKU, VARSAYILAN_VIDEO
 from akis.kamera import GoruntuSabitleyici

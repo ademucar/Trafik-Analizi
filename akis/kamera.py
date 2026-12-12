@@ -130,10 +130,3 @@ class GoruntuSabitleyici:
         self._onceki_merkez = merkez
         sapma = float(np.linalg.norm(merkez - self.merkez[0, 0]))
         return HizalamaSonucu(self.son_h.copy(), basarili, ic, kayma, sapma)
-
-
-def noktalari_donustur(h: np.ndarray, noktalar: np.ndarray) -> np.ndarray:
-    """(N, 2) noktaları homografi ile dönüştürür."""
-    if len(noktalar) == 0:
-        return noktalar
-    return cv2.perspectiveTransform(noktalar.reshape(-1, 1, 2).astype(np.float32), h).reshape(-1, 2)

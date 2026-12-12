@@ -1,7 +1,7 @@
 """İP-4 Pilot test ve değerlendirme raporu üretici.
 
-    python degerlendir.py                    # ciktilar/trafik sonuçlarını değerlendirir
-    python degerlendir.py --klasor ciktilar/xyz
+    python araclar/degerlendir.py                    # ciktilar/trafik sonuçlarını değerlendirir
+    python araclar/degerlendir.py --klasor ciktilar/xyz
 
 Yapılan testler:
   1. Birim testleri (pytest)
@@ -27,6 +27,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # proje kökü: akis paketi için
 from akis.ayarlar import CIKTI_KLASORU, PROJE_KOKU, VARSAYILAN_VIDEO, YON_ADI
 from akis.trafik_modeli import hata_olculeri
 
@@ -162,10 +163,10 @@ def md_tablo(df: pd.DataFrame) -> str:
 
 
 def genelleme_bolumu() -> list[str]:
-    """genelleme_testi.py sonuçlarının özeti (ayrıntı: belgeler/GENELLEME_RAPORU.md)."""
+    """araclar/genelleme_testi.py sonuçlarının özeti (ayrıntı: belgeler/GENELLEME_RAPORU.md)."""
     yol = DEG / "genelleme" / "sonuclar.json"
     if not yol.exists():
-        return ["## 11. Genelleme testi", "", "Henüz çalıştırılmadı (`python genelleme_testi.py`).", ""]
+        return ["## 11. Genelleme testi", "", "Henüz çalıştırılmadı (`python araclar/genelleme_testi.py`).", ""]
     g = json.loads(yol.read_text(encoding="utf-8"))
     guven_tr = {"yuksek": "yüksek", "orta": "orta", "dusuk": "düşük"}
     r = ["## 11. Genelleme testi (hiç görülmemiş videolar)", "",
@@ -207,7 +208,7 @@ def main() -> None:
     k = Path(a.klasor)
     ozet = json.loads((k / "ozet.json").read_text(encoding="utf-8"))
     oku = lambda ad: pd.read_csv(k / ad, encoding="utf-8-sig")  # noqa: E731
-    gecisler, pencereler, anomaliler = oku("gecisler.csv"), oku("pencereler.csv"), oku("anomaliler.csv")
+    gecisler, pencereler = oku("gecisler.csv"), oku("pencereler.csv")
 
     print("Birim testleri…")
     bt = birim_testleri()
@@ -230,13 +231,13 @@ def main() -> None:
     r: list[str] = [
         "# AKIŞ – Pilot Test ve Doğrulama Raporu",
         "",
-        f"*Otomatik üretildi: {date.today():%d.%m.%Y} · `python degerlendir.py` · Analiz: `{k.name}`*",
+        f"*Otomatik üretildi: {date.today():%d.%m.%Y} · `python araclar/degerlendir.py` · Analiz: `{k.name}`*",
         "",
         "## 1. Test düzeni",
         "",
         f"- **Veri:** `{ozet['video']}` – {ozet['sure_sn']:.0f} saniye, 1920×1080, 29,97 kare/sn; iki yönlü, "
         f"yön başına {ozet['serit_sayisi']} şeritli otoyol; elde tutulan (titreşen ve eğilen) kamera.",
-        f"- **Sistem:** YOLOv8n (COCO) + ByteTrack, iki aşamalı görüntü sabitleme (ORB + RANSAC, Lucas–Kanade), "
+        "- **Sistem:** YOLOv8n (COCO) + ByteTrack, iki aşamalı görüntü sabitleme (ORB + RANSAC, Lucas–Kanade), "
         "kaçış noktası kalibrasyonu, iz bazlı renk oylaması.",
         f"- **Sayım çizgisi:** kameradan {ozet['ayarlar']['sayim_mesafesi']:.0f} m; yoğunluk bölgesi "
         f"{ozet['ayarlar']['bolge_yakin']:.0f}–{ozet['ayarlar']['bolge_uzak']:.0f} m; özet penceresi {ozet['ayarlar']['pencere_sn']:.0f} sn.",
@@ -255,7 +256,7 @@ def main() -> None:
     if sd is None:
         r += ["Bu dönem insan sayımı yapılmamıştır. Sayımın dayandığı araç tespitinin doğruluğu Bölüm 11'deki model "
               "karşılaştırmasıyla, sistemin farklı videolardaki davranışı genelleme testiyle değerlendirilmiştir. "
-              "İnsan sayımı için kör sayım aracı hazırdır (`python elle_sayim.py`); sayım yapılırsa bu bölüm otomatik dolar.", ""]
+              "İnsan sayımı için kör sayım aracı hazırdır (`python araclar/elle_sayim.py`); sayım yapılırsa bu bölüm otomatik dolar.", ""]
     else:
         g = sd["genel"]
         basarili = g["toplam_dogruluk"] >= BASARI_SAYIM
@@ -263,7 +264,7 @@ def main() -> None:
             f"{sd['senaryo']} senaryo (10 saniyelik bölüm × 2 yön). İnsan sayımı, sistemin kutuları gösterilmeden "
             "(kör) yapılmıştır.",
             "",
-            f"| Ölçüt | Değer |", "|---|---|",
+            "| Ölçüt | Değer |", "|---|---|",
             f"| Toplam sayım doğruluğu | **%{g['toplam_dogruluk']:.1f}** (hedef ≥ %{BASARI_SAYIM:.0f}: {'karşılandı' if basarili else 'karşılanmadı'}) |",
             f"| Bölüm bazında ortalama doğruluk | %{g['segment_dogrulugu']:.1f} |",
             f"| Ortalama mutlak hata (MAE) | {g['mae']:.2f} araç / bölüm |",
@@ -280,10 +281,10 @@ def main() -> None:
         karar = int((gecisler.renk != "belirsiz").sum()) if "renk" in gecisler.columns else 0
         r += [f"Bu dönem insan etiketiyle renk doğruluğu ölçülmemiştir. Sistem {len(gecisler)} araçtan {karar} tanesinde "
               f"(%{100 * karar / max(len(gecisler), 1):.0f}) renge karar vermiş, kalanını 'belirsiz' bırakmıştır. "
-              "Kör etiketleme aracı hazırdır (`python renk_etiketle.py`); etiketleme yapılırsa bu bölüm otomatik dolar.", ""]
+              "Kör etiketleme aracı hazırdır (`python araclar/renk_etiketle.py`); etiketleme yapılırsa bu bölüm otomatik dolar.", ""]
     else:
         basarili = rd["dogruluk"] is not None and rd["dogruluk"] >= BASARI_RENK
-        r += ["İnsan etiketleri, sistemin tahmini gösterilmeden (`python renk_etiketle.py`) rastgele seçilmiş "
+        r += ["İnsan etiketleri, sistemin tahmini gösterilmeden (`python araclar/renk_etiketle.py`) rastgele seçilmiş "
               "araçların görüntüsü üzerinden verilmiştir.", ""]
         r += ["| Ölçüt | Değer |", "|---|---|",
               f"| Renk doğruluğu (sistemin karar verdiği araçlar) | **%{rd['dogruluk']}** ({rd['dogru']}/{rd['karar_verilen']}; "

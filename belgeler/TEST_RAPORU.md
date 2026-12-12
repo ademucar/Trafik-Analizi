@@ -1,6 +1,6 @@
 # AKIŞ – Pilot Test ve Doğrulama Raporu
 
-*Otomatik üretildi: 12.12.2026 · `python degerlendir.py` · Analiz: `trafik`*
+*Otomatik üretildi: 12.12.2026 · `python araclar/degerlendir.py` · Analiz: `trafik`*
 
 ## 1. Test düzeni
 
@@ -11,18 +11,18 @@
 
 ## 2. Birim testleri
 
-- Sonuç: **BAŞARILI** – `60 passed in 26.03s`
+- Sonuç: **BAŞARILI** – `60 passed in 3.48s`
 - Kapsam: trafik akışı formülleri, HCM hizmet düzeyi eşikleri, Greenshields EKK uydurması, çizgi geçiş sayımı (titreşimde çift sayım olmaması), ters yön, şerit değiştirme kararlılığı, duran araç, takip aralığı, kalibrasyon dönüşümlerinin tersinirliği ve **bilinen parametrelerle çizilmiş sentetik yolda otomatik kalibrasyonun parametreleri geri bulması**.
 
 ## 3. Sayım doğruluğu (insan sayımıyla kıyas)
 
-Bu dönem insan sayımı yapılmamıştır. Sayımın dayandığı araç tespitinin doğruluğu Bölüm 11'deki model karşılaştırmasıyla, sistemin farklı videolardaki davranışı genelleme testiyle değerlendirilmiştir. İnsan sayımı için kör sayım aracı hazırdır (`python elle_sayim.py`); sayım yapılırsa bu bölüm otomatik dolar.
+Bu dönem insan sayımı yapılmamıştır. Sayımın dayandığı araç tespitinin doğruluğu Bölüm 11'deki model karşılaştırmasıyla, sistemin farklı videolardaki davranışı genelleme testiyle değerlendirilmiştir. İnsan sayımı için kör sayım aracı hazırdır (`python araclar/elle_sayim.py`); sayım yapılırsa bu bölüm otomatik dolar.
 
 ## 4. Renk tanıma doğruluğu (kör insan etiketleriyle kıyas)
 
 Renk, aracın görüldüğü tüm uygun karelerde asfalta göre ışığı düzeltilmiş gövde bölgesinden oylanır; oylar yetersiz veya dağınıksa sistem 'belirsiz' der.
 
-Bu dönem insan etiketiyle renk doğruluğu ölçülmemiştir. Sistem 336 araçtan 326 tanesinde (%97) renge karar vermiş, kalanını 'belirsiz' bırakmıştır. Kör etiketleme aracı hazırdır (`python renk_etiketle.py`); etiketleme yapılırsa bu bölüm otomatik dolar.
+Bu dönem insan etiketiyle renk doğruluğu ölçülmemiştir. Sistem 336 araçtan 326 tanesinde (%97) renge karar vermiş, kalanını 'belirsiz' bırakmıştır. Kör etiketleme aracı hazırdır (`python araclar/renk_etiketle.py`); etiketleme yapılırsa bu bölüm otomatik dolar.
 
 ## 5. İç tutarlılık: iki bağımsız hız tahmini
 

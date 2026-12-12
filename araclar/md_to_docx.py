@@ -8,7 +8,7 @@ Desteklenen: # başlıklar, paragraflar, - / 1. listeler, | tablolar |, **kalın
 *italik*, `kod`, ``` kod blokları ```, > alıntı, ![resim](yol), --- sayfa sonu,
 $...$ (düz metin olarak).
 
-    python belgeler/md_to_docx.py belgeler/PROJE_ONERISI.md
+    python araclar/md_to_docx.py belgeler/PROJE_ONERISI.md
 """
 
 from __future__ import annotations

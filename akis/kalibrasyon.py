@@ -105,10 +105,6 @@ class YolKalibrasyonu:
             return None
         return int(np.clip(yanal // self.serit_genisligi + 1, 1, n))
 
-    def goruntu_y(self, z: float) -> float:
-        """Verilen uzaklığın (m) görüntüdeki satırı (referans karede)."""
-        return self.ufuk_y + self.boyuna_k / z
-
     def goruntu_noktasi(self, z: float, yanal: float, taraf: str) -> tuple[float, float]:
         dy = self.boyuna_k / z
         if taraf == "sol":
@@ -167,15 +163,6 @@ def _isin_profili(tophat: np.ndarray, xk: float, yu: float, egim: float, ys: np.
         xs = xs[(xs >= 0) & (xs < w)]
         profil[i] = tophat[y, xs].max() if len(xs) else 0
     return profil
-
-
-def _en_parlak_egim(tophat, xk, yu, aralik, ys):
-    skorlar = []
-    for s in aralik:
-        xs = (xk + s * (ys - yu)).astype(int)
-        ok = (xs >= 0) & (xs < tophat.shape[1])
-        skorlar.append(tophat[ys[ok], xs[ok]].mean() if ok.sum() > 100 else 0)
-    return float(aralik[int(np.argmax(skorlar))])
 
 
 def _kesikli_merkezleri(profil: np.ndarray, ys: np.ndarray, esik: float = 25) -> list[float]:

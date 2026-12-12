@@ -27,7 +27,7 @@ import pandas as pd
 
 from .ayarlar import ARAC_SINIFLARI, BINEK_ARAC_ESDEGERI, CIKTI_KLASORU, AnalizAyarlari
 from .genel_kalibrasyon import genel_kalibre, goruntu_boyutu_sec, iz_topla
-from .kalibrasyon import YolKalibrasyonu, arka_plan, kalibrasyon_ciz, otomatik_kalibre
+from .kalibrasyon import YolKalibrasyonu, kalibrasyon_ciz, otomatik_kalibre
 from .kamera import GoruntuSabitleyici
 from .renk import RENK_BGR, RenkTahmincisi, yol_ornek_noktalari
 from .ozet import (ANOMALI_SUTUNLARI, GECIS_SUTUNLARI, IZ_SUTUNLARI, KARE_SUTUNLARI, genel_ozet,
@@ -501,16 +501,3 @@ def iz_hizlari(izler: pd.DataFrame, iz_idleri: pd.Series, yedek: pd.Series | Non
     if yedek is not None:
         sonuc = sonuc.fillna(yedek)
     return sonuc.astype(float)
-
-
-def sonuc_yukle(klasor: str | Path) -> AnalizSonucu:
-    """Daha önce kaydedilmiş bir analizin çıktılarını okur."""
-    klasor = Path(klasor)
-    ozet = json.loads((klasor / "ozet.json").read_text(encoding="utf-8"))
-    video = klasor / ozet["isaretli_video"] if ozet.get("isaretli_video") else None
-
-    def oku(ad):
-        return pd.read_csv(klasor / ad, encoding="utf-8-sig")
-
-    return AnalizSonucu(klasor, ozet, oku("gecisler.csv"), oku("kareler.csv"), oku("pencereler.csv"),
-                        oku("anomaliler.csv"), oku("izler.csv"), video if video and video.exists() else None)

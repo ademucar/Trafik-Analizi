@@ -1,11 +1,11 @@
 """Proje belgelerindeki sade Markdown'u basılabilir A4 PDF'e çevirir (Microsoft Edge ile).
 
-Biçim md_to_docx.py ile aynıdır: Times New Roman 12 punto, 1,5 satır aralığı, numaralı şekiller.
+Biçim araclar/md_to_docx.py ile aynıdır: Times New Roman 12 punto, 1,5 satır aralığı, numaralı şekiller.
 
-md_to_docx.py ile aynı alt kümeyi destekler. Önce yanına bir HTML yazar, sonra Edge'in
+araclar/md_to_docx.py ile aynı alt kümeyi destekler. Önce yanına bir HTML yazar, sonra Edge'in
 başsız (headless) yazdırmasıyla PDF üretir; Word gerekmez.
 
-    python belgeler/md_to_pdf.py belgeler/PROJE_RAPORU.md
+    python araclar/md_to_pdf.py belgeler/PROJE_RAPORU.md
 """
 
 from __future__ import annotations
