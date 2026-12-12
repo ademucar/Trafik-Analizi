@@ -7,7 +7,7 @@
 | Ders / öğretim üyesi | [Ders adı] / [Öğretim üyesi] |
 | Hazırlayan | Adem Uçar — [Öğrenci no] |
 | Teslim tarihi | 19 Aralık 2026 |
-| Kod deposu | [GitHub bağlantısı] |
+| Kod deposu | https://github.com/ademucar/Trafik-Analizi |
 
 # BÖLÜM 1 — PROJE ÖNERİ ÇERÇEVESİ
 
