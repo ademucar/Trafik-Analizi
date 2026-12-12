@@ -76,7 +76,7 @@ with st.sidebar:
             str(p.relative_to(PROJE_KOKU)).replace("\\", "/") for p in (PROJE_KOKU / "modeller").glob("*_openvino_model")
         ]
         model = st.selectbox("Model", model_secenek)
-    baslat = st.button("▶ Analizi başlat", type="primary", use_container_width=True,
+    baslat = st.button("▶ Analizi başlat", type="primary", width="stretch",
                        disabled=secili_video is None and yuklenen is None)
 
     st.subheader("2 · Kayıtlı analizler")
@@ -111,7 +111,7 @@ if baslat:
         sonuc = VideoAnalizci(ay).calistir(
             video,
             ilerleme=lambda o, m: cubuk.progress(o, text=m),
-            onizleme=lambda img: onizleme_alani.image(img, caption="Canlı önizleme", use_container_width=True),
+            onizleme=lambda img: onizleme_alani.image(img, caption="Canlı önizleme", width="stretch"),
             en_fazla_sn=sure or None,
         )
     except Exception as hata:
@@ -175,7 +175,7 @@ with sekmeler[0]:
         st.altair_chart(alt.Chart(sinif_df).mark_bar().encode(
             x=alt.X("adet:Q", title="Araç"), y=alt.Y("sinif:N", title=None),
             color=alt.Color("yon:N", scale=YON_RENK, title="Yön"), yOffset="yon:N",
-        ).properties(height=160), use_container_width=True)
+        ).properties(height=160), width="stretch")
 
 # ================================================================== 2. ZAMAN SERİSİ
 with sekmeler[1]:
@@ -188,7 +188,7 @@ with sekmeler[1]:
             st.altair_chart(alt.Chart(p).mark_line(point=True).encode(
                 x=alt.X("orta_sn:Q", title="Zaman (sn)"), y=alt.Y(f"{alan}:Q", title=baslik),
                 color=alt.Color("yon:N", scale=YON_RENK, title="Yön"), tooltip=list(p.columns[:12]),
-            ).properties(height=220), use_container_width=True)
+            ).properties(height=220), width="stretch")
         hiz_uzun = p.melt(id_vars=["orta_sn", "yon"], value_vars=["hiz_qk", "hiz_olculen"],
                           var_name="yontem", value_name="hiz").dropna()
         hiz_uzun["yontem"] = hiz_uzun.yontem.map({"hiz_qk": "q / k (Edie)", "hiz_olculen": "araç bazında ölçülen"})
@@ -196,11 +196,11 @@ with sekmeler[1]:
         st.altair_chart(alt.Chart(hiz_uzun).mark_line(point=True).encode(
             x=alt.X("orta_sn:Q", title="Zaman (sn)"), y=alt.Y("hiz:Q", title="km/sa", scale=alt.Scale(zero=False)),
             color=alt.Color("yon:N", scale=YON_RENK), strokeDash=alt.StrokeDash("yontem:N", title="Yöntem"),
-        ).properties(height=240), use_container_width=True)
+        ).properties(height=240), width="stretch")
         st.markdown("**Pencere tablosu**")
         st.dataframe(p.drop(columns=["orta_sn"]).style.map(
             lambda v: f"background-color: {LOS_RENK.get(v, '')}; color: white" if v in LOS_RENK else "",
-            subset=["hizmet_duzeyi"]), use_container_width=True, hide_index=True)
+            subset=["hizmet_duzeyi"]), width="stretch", hide_index=True)
 
 # ================================================================== 3. HIZ VE GÜVENLİK
 with sekmeler[2]:
@@ -213,9 +213,9 @@ with sekmeler[2]:
                 x=alt.X("hiz:Q", bin=alt.Bin(step=5), title="km/sa"), y=alt.Y("count():Q", stack=None, title="Araç"),
                 color=alt.Color("yon:N", scale=YON_RENK, title="Yön"))
             sinir = alt.Chart(pd.DataFrame({"x": [ayar["hiz_siniri"]]})).mark_rule(color="red", strokeDash=[6, 3]).encode(x="x:Q")
-            st.altair_chart((hist + sinir).properties(height=260), use_container_width=True)
+            st.altair_chart((hist + sinir).properties(height=260), width="stretch")
         tablo = pd.DataFrame({YON_ADI[y]: d["hiz"] for y, d in ozet["yonler"].items()}).T
-        st.dataframe(tablo.rename(columns={"ihlal_orani": "sınır aşımı oranı"}), use_container_width=True)
+        st.dataframe(tablo.rename(columns={"ihlal_orani": "sınır aşımı oranı"}), width="stretch")
     with sag:
         st.markdown("##### Takip aralığı (aynı şeritte ardışık araçlar)")
         t = gecisler.dropna(subset=["takip_araligi"])
@@ -225,7 +225,7 @@ with sekmeler[2]:
                 x=alt.X("takip_araligi:Q", bin=alt.Bin(step=0.5), title="sn"), y=alt.Y("count():Q", stack=None, title="Araç"),
                 color=alt.Color("yon:N", scale=YON_RENK))
             esik = alt.Chart(pd.DataFrame({"x": [ayar["takip_esigi_sn"]]})).mark_rule(color="red", strokeDash=[6, 3]).encode(x="x:Q")
-            st.altair_chart((hist + esik).properties(height=260), use_container_width=True)
+            st.altair_chart((hist + esik).properties(height=260), width="stretch")
         for y, d in ozet["yonler"].items():
             if d.get("yakin_takip_orani") is not None:
                 st.metric(f"{YON_ADI[y].split(' (')[0]}: 2 sn kuralını ihlal", f"%{d['yakin_takip_orani'] * 100:.0f}",
@@ -237,7 +237,7 @@ with sekmeler[2]:
         st.altair_chart(alt.Chart(serit).mark_bar().encode(
             x=alt.X("serit:N", title="Şerit"), y=alt.Y("count():Q", title="Araç"),
             color=alt.Color("yon:N", scale=YON_RENK), xOffset="yon:N",
-        ).properties(height=220), use_container_width=True)
+        ).properties(height=220), width="stretch")
 
 # ================================================================== 4. AKIM MODELİ
 with sekmeler[3]:
@@ -263,7 +263,7 @@ with sekmeler[3]:
     with sol:
         st.markdown("**Akım – yoğunluk (temel diyagram)**")
         if katman:
-            st.altair_chart(alt.layer(*katman).properties(height=320), use_container_width=True)
+            st.altair_chart(alt.layer(*katman).properties(height=320), width="stretch")
     with sag:
         st.markdown("**Hız – yoğunluk**")
         if not p.empty:
@@ -273,7 +273,7 @@ with sekmeler[3]:
             katmanlar = [nokta]
             if gs:
                 katmanlar.append(alt.Chart(egri).mark_line(color="gray", strokeDash=[4, 3]).encode(x="yogunluk:Q", y="hiz:Q"))
-            st.altair_chart(alt.layer(*katmanlar).properties(height=320), use_container_width=True)
+            st.altair_chart(alt.layer(*katmanlar).properties(height=320), width="stretch")
     if gs:
         c = st.columns(4)
         c[0].metric("Serbest akış hızı v_s", f"{gs['serbest_hiz']:.0f} km/sa")
@@ -289,7 +289,7 @@ with sekmeler[3]:
                                 "Açıklama": HIZMET_DUZEYI_ACIKLAMA[h]} for h, e in HIZMET_DUZEYI_ESIKLERI]
                               + [{"Hizmet düzeyi": "F", "Yoğunluk üst sınırı (BAE/km/şerit)": None,
                                   "Açıklama": HIZMET_DUZEYI_ACIKLAMA["F"]}])
-    st.dataframe(esik_tablo, hide_index=True, use_container_width=True)
+    st.dataframe(esik_tablo, hide_index=True, width="stretch")
 
 # ================================================================== 5. KUŞBAKIŞI
 with sekmeler[4]:
@@ -305,13 +305,13 @@ with sekmeler[4]:
                 x=alt.X("x:Q", title="Yanal konum (m)"), y=alt.Y("z:Q", title="Uzaklık (m)"),
                 color=alt.Color("hiz:Q", scale=alt.Scale(scheme="turbo"), title="km/sa"),
                 tooltip=["iz_id", "hiz"],
-            ).properties(height=520, title="Araç izleri (hıza göre)"), use_container_width=True)
+            ).properties(height=520, title="Araç izleri (hıza göre)"), width="stretch")
         with sag:
             st.altair_chart(alt.Chart(izler).mark_rect().encode(
                 x=alt.X("x:Q", bin=alt.Bin(step=1.0), title="Yanal konum (m)"),
                 y=alt.Y("z:Q", bin=alt.Bin(step=2.5), title="Uzaklık (m)"),
                 color=alt.Color("count():Q", scale=alt.Scale(scheme="inferno"), title="Gözlem"),
-            ).properties(height=520, title="Yoğunluk ısı haritası"), use_container_width=True)
+            ).properties(height=520, title="Yoğunluk ısı haritası"), width="stretch")
 
 # ================================================================== 6. İNSAN İNCELEMESİ
 with sekmeler[5]:
@@ -335,7 +335,7 @@ with sekmeler[5]:
             supheli_p[["yon", "baslangic_sn", "bitis_sn", "arac", "akim", "hiz_qk", "hiz_olculen", "uyarilar", "karar"]],
             column_config={"karar": st.column_config.SelectboxColumn("Karar", options=["Bekliyor", "Onaylandı", "Reddedildi"])},
             disabled=["yon", "baslangic_sn", "bitis_sn", "arac", "akim", "hiz_qk", "hiz_olculen", "uyarilar"],
-            hide_index=True, use_container_width=True,
+            hide_index=True, width="stretch",
         )
         if st.button("Kararları kaydet"):
             duzenlenen.assign(tarih=datetime.now().isoformat(timespec="seconds")).to_csv(
@@ -345,11 +345,11 @@ with sekmeler[5]:
     if anomaliler.empty:
         st.info("Şerit değiştirme / ters yön / duran araç olayı yok.")
     else:
-        st.dataframe(anomaliler, hide_index=True, use_container_width=True)
+        st.dataframe(anomaliler, hide_index=True, width="stretch")
     supheli_g = gecisler[gecisler.supheli.astype(bool)] if not gecisler.empty else gecisler
     if not supheli_g.empty:
         st.markdown(f"##### Şüpheli geçişler ({len(supheli_g)})")
-        st.dataframe(supheli_g, hide_index=True, use_container_width=True)
+        st.dataframe(supheli_g, hide_index=True, width="stretch")
 
 # ================================================================== 7. DOĞRULAMA
 with sekmeler[6]:
@@ -380,8 +380,8 @@ with sekmeler[6]:
             x=alt.X("insan:Q", title="İnsan sayımı"), y=alt.Y("sistem:Q", title="Sistem sayımı"),
             color=alt.Color("yon:N", scale=YON_RENK), tooltip=list(k.columns),
         ) + alt.Chart(pd.DataFrame({"a": [0, k[["insan", "sistem"]].max().max()]})).mark_line(
-            color="gray", strokeDash=[4, 3]).encode(x="a:Q", y="a:Q"), use_container_width=True)
-        st.dataframe(k, hide_index=True, use_container_width=True)
+            color="gray", strokeDash=[4, 3]).encode(x="a:Q", y="a:Q"), width="stretch")
+        st.dataframe(k, hide_index=True, width="stretch")
 
 # ================================================================== 8. KALİBRASYON
 with sekmeler[7]:
@@ -439,7 +439,7 @@ with sekmeler[8]:
             yOffset="yon:N",
             tooltip=["ad", "yon", "adet"],
         ).properties(height=34 * len(mevcut) + 20, title="Renk dağılımı (her renkte üst çubuk gelen, alt çubuk giden)"),
-            use_container_width=True)
+            width="stretch")
 
         st.markdown("##### Araç ara")
         f = st.columns(4)
@@ -461,7 +461,7 @@ with sekmeler[8]:
         st.caption(f"{len(sonuc)} araç bulundu.")
         tablo = sonuc[["zaman_sn", "iz_id", "yon", "serit", "sinif", "renk", "renk_payi", "hiz"]].rename(columns={
             "zaman_sn": "zaman (sn)", "renk_payi": "renk oy payı", "hiz": "hız (km/sa)"})
-        st.dataframe(tablo, hide_index=True, use_container_width=True, height=240)
+        st.dataframe(tablo, hide_index=True, width="stretch", height=240)
 
         resimler = [(r, secili_kayit / "araclar" / f"{int(r.iz_id)}.jpg") for r in sonuc.itertuples()]
         resimler = [(r, y) for r, y in resimler if y.exists()][:24]
@@ -471,4 +471,4 @@ with sekmeler[8]:
             for i, (r, yol) in enumerate(resimler):
                 hiz = "—" if pd.isna(r.hiz) else f"{r.hiz:.0f} km/sa"
                 sutunlar[i % 6].image(str(yol), caption=f"{r.zaman_sn:.1f} sn · {RENK_ADI[r.renk]} · {r.sinif} · {hiz}",
-                                      use_container_width=True)
+                                      width="stretch")

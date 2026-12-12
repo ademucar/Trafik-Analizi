@@ -179,7 +179,7 @@ def _trafik_yonu(taraf_yon: dict | None) -> str:
 
 
 def rapor_yaz(sonuclar: dict) -> str:
-    satir = ["# AKIŞ — Genelleme Testi Raporu", "",
+    satir = ["# AKIŞ: Genelleme Testi Raporu", "",
              f"*Oluşturulma: {date.today():%d.%m.%Y}. Komut: `python genelleme_testi.py`.*", "",
              "Sistem, geliştirilirken hiç kullanılmamış videolarda **videoya özel hiçbir ayar yapılmadan** "
              "çalıştırıldı. Kalibrasyon (kaçış noktası, trafik yönü, şerit sayısı, ölçek, sayım çizgisi) her "

@@ -1,4 +1,4 @@
-# AKIŞ — Genelleme Testi Raporu
+# AKIŞ: Genelleme Testi Raporu
 
 *Oluşturulma: 12.12.2026. Komut: `python genelleme_testi.py`.*
 

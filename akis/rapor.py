@@ -16,6 +16,32 @@ def _yuzde(x: float | None) -> str:
     return "—" if x is None else f"%{x * 100:.0f}"
 
 
+# Sayının okunuşunun son kelimesine göre 3. tekil iyelik eki: kırk → kırkı, yedi → yedisi
+_BIRLER = {0: "ı", 1: "i", 2: "si", 3: "ü", 4: "ü", 5: "i", 6: "sı", 7: "si", 8: "i", 9: "u"}
+_ONLAR = {1: "u", 2: "si", 3: "u", 4: "ı", 5: "si", 6: "ı", 7: "i", 8: "i", 9: "ı"}
+
+
+def iyelik(n: int) -> str:
+    """Sayıya gelecek ek, kesme işaretiyle: iyelik(40) == "'ı", iyelik(47) == "'si"."""
+    n = abs(int(n))
+    if n == 0:
+        ek = "ı"
+    elif n % 1000 == 0:
+        ek = "i"                      # bin
+    elif n % 100 == 0:
+        ek = "ü"                      # yüz
+    elif n % 10 == 0:
+        ek = _ONLAR[(n // 10) % 10]
+    else:
+        ek = _BIRLER[n % 10]
+    return "'" + ek
+
+
+def _yuzde_ekli(x: float | None) -> str:
+    """'%40'ı' gibi; değer yoksa '—'."""
+    return "—" if x is None else f"%{x * 100:.0f}{iyelik(round(x * 100))}"
+
+
 def otomatik_yorum(ozet: dict) -> list[str]:
     ay = ozet["ayarlar"]
     cumleler = [f"{ozet['sure_sn']:.0f} saniyelik videoda {ozet['toplam_arac']} araç sayıldı."]
@@ -24,7 +50,7 @@ def otomatik_yorum(ozet: dict) -> list[str]:
         hiz = ""
         if h["ortalama"] is not None:
             hiz = (f" Ölçülen ortalama hız {h['ortalama']:.0f} km/sa (v85 = {h['v85']:.0f}); "
-                   f"araçların {_yuzde(h['ihlal_orani'])}'i {ay['hiz_siniri']:.0f} km/sa sınırını aşıyor.")
+                   f"araçların {_yuzde_ekli(h['ihlal_orani'])} {ay['hiz_siniri']:.0f} km/sa sınırını aşıyor.")
         cumleler.append(
             f"{YON_ADI[yon]}: {d['arac']} araç, şerit başına {d['akim']:.0f} BAE/sa akım, "
             f"{d['yogunluk']:.1f} BAE/km/şerit yoğunluk, hizmet düzeyi {d['hizmet_duzeyi']} "
@@ -34,13 +60,13 @@ def otomatik_yorum(ozet: dict) -> list[str]:
             cumleler.append(f"{YON_ADI[yon]} kapasitesine yakın (v/c = {d['v_c']:.2f}); tıkanıklık riski yüksek.")
         if d.get("yakin_takip_orani") is not None and d["yakin_takip_orani"] > 0.2:
             cumleler.append(
-                f"{YON_ADI[yon]}: araçların {_yuzde(d['yakin_takip_orani'])}'i önündeki araçla "
+                f"{YON_ADI[yon]}: araçların {_yuzde_ekli(d['yakin_takip_orani'])} önündeki araçla "
                 f"{ay['takip_esigi_sn']:.0f} saniyeden kısa aralıkla ilerliyor (2 saniye kuralı ihlali)."
             )
         if d.get("serit_dagilimi"):
             en_cok = max(d["serit_dagilimi"].items(), key=lambda kv: kv[1])
             toplam = sum(d["serit_dagilimi"].values())
-            cumleler.append(f"{YON_ADI[yon]}: en yoğun şerit {en_cok[0]}. şerit (refüjden sayılarak), trafiğin %{en_cok[1] / toplam * 100:.0f}'i.")
+            cumleler.append(f"{YON_ADI[yon]}: en yoğun şerit {en_cok[0]}. şerit (refüjden sayılarak), trafiğin {_yuzde_ekli(en_cok[1] / toplam)}.")
 
     g, d = ozet["yonler"]["gelen"], ozet["yonler"]["giden"]
     if g["arac"] and d["arac"]:
@@ -72,7 +98,7 @@ def otomatik_yorum(ozet: dict) -> list[str]:
     oran = ozet.get("guvenilir_pencere_orani")
     if oran is not None and oran < 1:
         cumleler.append(
-            f"Pencerelerin %{(1 - oran) * 100:.0f}'i güven kontrolünden geçemedi; "
+            f"Pencerelerin {_yuzde_ekli(1 - oran)} güven kontrolünden geçemedi; "
             "bu pencereler insan incelemesine bırakıldı ve model kalibrasyonuna katılmadı."
         )
     if ozet.get("supheli_gecis"):

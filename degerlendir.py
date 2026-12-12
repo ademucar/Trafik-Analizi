@@ -217,6 +217,9 @@ def main() -> None:
     ht = hiz_tutarliligi(pencereler)
     pu = poisson_uyumu(ozet, gecisler)
     kt = None
+    onceki = DEG / "sonuclar.json"
+    if a.kalibrasyon_testi_yok and onceki.exists():   # test atlanırsa önceki ölçüm korunur
+        kt = json.loads(onceki.read_text(encoding="utf-8")).get("kalibrasyon")
     if not a.kalibrasyon_testi_yok:
         print("Kalibrasyon tekrarlanabilirliği (birkaç dakika sürebilir)…")
         kt = kalibrasyon_tekrarlanabilirligi(VARSAYILAN_VIDEO)
@@ -250,7 +253,9 @@ def main() -> None:
         "",
     ]
     if sd is None:
-        r += ["> **Bekliyor:** `python elle_sayim.py` ile elle sayım yapılıp bu rapor yeniden üretilmelidir.", ""]
+        r += ["Bu dönem insan sayımı yapılmamıştır. Sayımın dayandığı araç tespitinin doğruluğu Bölüm 11'deki model "
+              "karşılaştırmasıyla, sistemin farklı videolardaki davranışı genelleme testiyle değerlendirilmiştir. "
+              "İnsan sayımı için kör sayım aracı hazırdır (`python elle_sayim.py`); sayım yapılırsa bu bölüm otomatik dolar.", ""]
     else:
         g = sd["genel"]
         basarili = g["toplam_dogruluk"] >= BASARI_SAYIM
@@ -259,7 +264,7 @@ def main() -> None:
             "(kör) yapılmıştır.",
             "",
             f"| Ölçüt | Değer |", "|---|---|",
-            f"| Toplam sayım doğruluğu | **%{g['toplam_dogruluk']:.1f}** (hedef ≥ %{BASARI_SAYIM:.0f}: {'✅' if basarili else '❌'}) |",
+            f"| Toplam sayım doğruluğu | **%{g['toplam_dogruluk']:.1f}** (hedef ≥ %{BASARI_SAYIM:.0f}: {'karşılandı' if basarili else 'karşılanmadı'}) |",
             f"| Bölüm bazında ortalama doğruluk | %{g['segment_dogrulugu']:.1f} |",
             f"| Ortalama mutlak hata (MAE) | {g['mae']:.2f} araç / bölüm |",
             f"| Ortalama mutlak yüzde hata (MAPE) | %{g['mape']:.1f} |",
@@ -270,15 +275,19 @@ def main() -> None:
 
     r += ["## 4. Renk tanıma doğruluğu (kör insan etiketleriyle kıyas)", "",
           "Renk, aracın görüldüğü tüm uygun karelerde asfalta göre ışığı düzeltilmiş gövde bölgesinden oylanır; oylar "
-          "yetersiz veya dağınıksa sistem 'belirsiz' der. İnsan etiketleri, sistemin tahmini gösterilmeden "
-          "(`python renk_etiketle.py`) rastgele seçilmiş araçların görüntüsü üzerinden verilmiştir.", ""]
+          "yetersiz veya dağınıksa sistem 'belirsiz' der.", ""]
     if rd is None:
-        r += ["> **Bekliyor:** `python renk_etiketle.py` ile kör renk etiketlemesi yapılıp bu rapor yeniden üretilmelidir.", ""]
+        karar = int((gecisler.renk != "belirsiz").sum()) if "renk" in gecisler.columns else 0
+        r += [f"Bu dönem insan etiketiyle renk doğruluğu ölçülmemiştir. Sistem {len(gecisler)} araçtan {karar} tanesinde "
+              f"(%{100 * karar / max(len(gecisler), 1):.0f}) renge karar vermiş, kalanını 'belirsiz' bırakmıştır. "
+              "Kör etiketleme aracı hazırdır (`python renk_etiketle.py`); etiketleme yapılırsa bu bölüm otomatik dolar.", ""]
     else:
         basarili = rd["dogruluk"] is not None and rd["dogruluk"] >= BASARI_RENK
+        r += ["İnsan etiketleri, sistemin tahmini gösterilmeden (`python renk_etiketle.py`) rastgele seçilmiş "
+              "araçların görüntüsü üzerinden verilmiştir.", ""]
         r += ["| Ölçüt | Değer |", "|---|---|",
               f"| Renk doğruluğu (sistemin karar verdiği araçlar) | **%{rd['dogruluk']}** ({rd['dogru']}/{rd['karar_verilen']}; "
-              f"hedef ≥ %{BASARI_RENK:.0f}: {'✅' if basarili else '❌'}) |",
+              f"hedef ≥ %{BASARI_RENK:.0f}: {'karşılandı' if basarili else 'karşılanmadı'}) |",
               f"| Kapsam (karar verilen / etiketlenen) | %{rd['kapsam']} ({rd['karar_verilen']}/{rd['etiketli']}) |",
               f"| Katı doğruluk ('belirsiz' yanlış sayılırsa) | %{rd['kati_dogruluk']} |", "",
               "Karışıklık tablosu (satır: insan, sütun: sistem):", "", md_tablo(rd["karisiklik"]), ""]
@@ -290,7 +299,7 @@ def main() -> None:
     if ht.get("pencere"):
         r += [f"- Güvenilir pencere sayısı: {ht['pencere']}",
               f"- Ortalama fark: **%{ht['ortalama_fark_yuzde']}** (hedef ≤ %{BASARI_TUTARLILIK:.0f}: "
-              f"{'✅' if ht['ortalama_fark_yuzde'] <= BASARI_TUTARLILIK else '❌'}); en büyük fark %{ht['maks_fark_yuzde']}",
+              f"{'karşılandı' if ht['ortalama_fark_yuzde'] <= BASARI_TUTARLILIK else 'karşılanmadı'}); en büyük fark %{ht['maks_fark_yuzde']}",
               f"- Korelasyon: {ht['korelasyon']}", ""]
 
     r += ["## 6. Teorik tutarlılık: takip aralıkları ve Poisson modeli", "",

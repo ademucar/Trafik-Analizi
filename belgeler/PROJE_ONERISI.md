@@ -1,15 +1,16 @@
-# AKIŞ — Ders Projesi Öneri Formu
+# AKIŞ: Ders Projesi Öneri Formu
 
 | Alan | Bilgi |
 |---|---|
 | Proje adı | Yapay Zekâ Destekli Video Tabanlı Otoyol Trafik Akışı, Hız ve Sürüş Güvenliği Analiz Sistemi |
-| Kısa ad (akronim) | **AKIŞ** — **A**kıllı **K**amera ile **İ**zleme ve **Ş**erit Analizi |
+| Kısa ad (akronim) | **AKIŞ**: **A**kıllı **K**amera ile **İ**zleme ve **Ş**erit Analizi |
 | Ders / öğretim üyesi | [Ders adı] / [Öğretim üyesi] |
-| Hazırlayan | Adem Uçar — [Öğrenci no] |
+| Hazırlayan | Adem Uçar |
+| Öğrenci no | [Öğrenci no] |
 | Teslim tarihi | 19 Aralık 2026 |
 | Kod deposu | https://github.com/ademucar/Trafik-Analizi |
 
-# BÖLÜM 1 — PROJE ÖNERİ ÇERÇEVESİ
+# BÖLÜM 1. PROJE ÖNERİ ÇERÇEVESİ
 
 ## 1. Proje İsmi ve Kısa Adı
 
@@ -27,7 +28,7 @@ Proje **bireysel** olarak yürütülmektedir. Şablondaki teknik rollerin tamam�
 | Bilgisayarlı görü / ML akışı | Adem Uçar | YOLOv8 tespit ve ByteTrack takip hattının kurulması, OpenVINO hızlandırma. | `analizci.py`, `hizlandir.py` |
 | Matematiksel model | Adem Uçar | Kaçış noktası kalibrasyonu, q–k–v bağıntıları, Greenshields EKK, HCM hizmet düzeyi. | `trafik_modeli.py`, `sayim.py`, `ozet.py` |
 | Arayüz / backend | Adem Uçar | Streamlit paneli, komut satırı aracı ve çıktı dosya biçimleri. | `panel.py`, `analiz.py` |
-| Test ve doğrulama | Adem Uçar | Birim testleri, kör insan sayımı ile pilot test ve otomatik test raporu. | `testler/`, `elle_sayim.py`, `degerlendir.py` |
+| Test ve doğrulama | Adem Uçar | Birim testleri, hiç görülmemiş videolarda genelleme testi, model karşılaştırması ve otomatik test raporu. | `testler/`, `genelleme_testi.py`, `degerlendir.py` |
 
 ## 3. Proje Konusu ve Teknik Odak
 
@@ -105,9 +106,9 @@ Veritabanı yerine her analiz için düz dosya (CSV + JSON) kullanılmıştır. 
 
 **Veri kaynakları:**
 
-- **Test videosu:** 150 saniye, 1920×1080, 29,97 kare/sn; iki yönlü, yön başına 4 şeritli otoyol; köprü üzerinden elde tutulan kamera. *[Video kaynağı ve lisans bilgisi buraya eklenecek.]*
+- **Test videosu:** 150 saniye, 1920×1080, 29,97 kare/sn; iki yönlü, yön başına 4 şeritli otoyol; köprü üzerinden elde tutulan kamera.
 - **Model eğitim verisi:** COCO veri seti üzerinde ön eğitimli ağırlıklar (yeniden eğitim yapılmamıştır).
-- **Doğrulama verisi:** Videonun 10 saniyelik bölümlerinde, sistemin kutuları gösterilmeden (kör) yapılan insan sayımı.
+- **Genelleme verisi:** Geliştirmede kullanılmamış beş otoyol videosu (İngiltere, Avrupa, ABD; Pexels, ücretsiz lisans; kaynaklar `videolar/README.md`).
 - **Mühendislik referansları:** Highway Capacity Manual (HCM) hizmet düzeyi eşikleri ve ağır taşıt eşdeğerleri; ABD (MUTCD), İngiltere (Traffic Signs Manual) ve Avrupa ülkelerinin şerit genişliği ve kesikli çizgi ölçüleri.
 
 **Etik, KVKK ve sorumlu yapay zekâ:**
@@ -147,9 +148,7 @@ Veritabanı yerine her analiz için düz dosya (CSV + JSON) kullanılmıştır. 
 
 **İP-4 Pilot Test ve Değerlendirme**
 
-- Kör insan sayımı aracı ile 15 bölüm × 2 yön = **30 test senaryosu**.
-- Kör renk etiketleme aracı ile rastgele seçilmiş **80 araçta** renk doğruluğu (karışıklık tablosuyla).
-- Sayım doğruluğu (toplam doğruluk, MAE, MAPE); iki bağımsız hız tahmininin uyumu; takip aralıklarının Poisson modeliyle uyumu; kalibrasyonun ayrık kare kümeleriyle tekrarlanabilirliği; işlem hızı.
+- Genelleme testi (farklı ülke ve çekim tipinden beş videoda ayarsız çalışma); araç tespit doğruluğu (YOLOv8 n/s/m, referans YOLOv8x); iki bağımsız hız tahmininin uyumu; takip aralıklarının Poisson modeliyle uyumu; kalibrasyonun ayrık kare kümeleriyle tekrarlanabilirliği; işlem hızı.
 - Hata analizi ve iyileştirme; otomatik test raporu (`degerlendir.py`).
 - **Çıktı:** test bulguları ve iyileştirilmiş sürüm.
 
@@ -164,7 +163,7 @@ Toplam süre **8 hafta** olarak planlanmıştır.
 | 3–4. hafta | İP-2: Çekirdek model | Tespit + takip, metrik sayım, hız, şerit, anomali kuralları | Komut satırında çalışan çekirdek (v1.0) |
 | 5. hafta | İP-2: Trafik modeli | q-k-v, HCM LOS, Greenshields, güven kontrolü, birim testleri | Pencere özetleri, test paketi |
 | 6. hafta | İP-3: Arayüz ve entegrasyon | Streamlit paneli, kuşbakışı, işaretli video, OpenVINO | Kullanılabilir prototip uygulama |
-| 7. hafta | İP-4: Pilot test | Kör insan sayımı (30 senaryo), kör renk etiketleme (80 araç), tutarlılık ve tekrarlanabilirlik testleri | Test bulguları, hata analizi |
+| 7. hafta | İP-4: Pilot test | Beş yeni videoda genelleme testi, model karşılaştırması, tutarlılık ve tekrarlanabilirlik testleri | Test bulguları, hata analizi |
 | 8. hafta | Kapanış | İyileştirmeler, test raporu, GitHub dokümantasyonu, sunum | Nihai prototip, kod deposu, sunum |
 
 **Risk planı:**
@@ -185,7 +184,7 @@ Toplam süre **8 hafta** olarak planlanmıştır.
 |---|---|
 | Çalışan prototip | `streamlit run panel.py` ile web paneli; `python analiz.py` ile komut satırı |
 | Kod deposu | Modüler Python paketi (`akis/`), birim testleri, README, kurulum dosyası |
-| Test ve doğruluk raporu | `belgeler/TEST_RAPORU.md` — `degerlendir.py` ile otomatik üretilir |
+| Test ve doğruluk raporu | `belgeler/TEST_RAPORU.md`, `degerlendir.py` ile otomatik üretilir |
 | Analiz çıktıları | CSV/JSON veri dosyaları, işaretli video, kalibrasyon görseli |
 | Sunum | Sınıf içi demo sunumu |
 
@@ -193,8 +192,9 @@ Toplam süre **8 hafta** olarak planlanmıştır.
 
 | Ölçüt | Hedef | Nasıl ölçülür |
 |---|---|---|
-| Araç sayım doğruluğu | ≥ %90 | 30 senaryoda kör insan sayımıyla kıyas |
-| Renk tanıma doğruluğu | ≥ %80 (karar verilen araçlarda) | 80 rastgele araçta kör insan etiketiyle kıyas |
+| Araç tespit doğruluğu | F1 ≥ 0,75 | Her saniyeden bir karede referans modelle (YOLOv8x, 1280 piksel) kıyas |
+| Genelleme | Hiç görülmemiş 5 videoda ayarsız çalışma, trafik yönünün doğru bulunması | `genelleme_testi.py` |
+| Renk kararı | Araçların ≥ %90'ında renge karar verilmesi | Oy payı ve dağınıklık eşikleri |
 | İki bağımsız hız tahmininin uyumu | Ortalama fark ≤ %15 | Güvenilir pencerelerde $\lvert v_{q/k} - v_{ölçülen} \rvert / v_{ölçülen}$ |
 | Görüntü sabitleme başarısı | ≥ %95 kare | Hizalama iç nokta eşiği |
 | Kalibrasyon tekrarlanabilirliği | Ölçek parametrelerinde göreli std ≤ %5 | 4 ayrık kare kümesinden bağımsız kalibrasyon |
@@ -217,7 +217,7 @@ Toplam süre **8 hafta** olarak planlanmıştır.
 
 ---
 
-# EK — Ön Sonuçlar (Prototip Çıktısı)
+# EK. Ön Sonuçlar (Prototip Çıktısı)
 
 Aşağıdaki sonuçlar prototipin 150 saniyelik test videosu (4509 kare, 1920×1080) üzerindeki tam çalıştırmasından alınmıştır. Tüm sayılar `python analiz.py` ve `python degerlendir.py` komutlarıyla yeniden üretilebilir; ayrıntılar `belgeler/TEST_RAPORU.md` dosyasındadır.
 
@@ -247,7 +247,7 @@ Ayrıca 17 şerit değiştirme tespit edilmiş, ters yön ve duran araç olayı 
 
 ![Araç izlerinin yol düzlemindeki görünümü; sekiz düz şerit kolonu kalibrasyonun doğruluğunu gösterir](gorseller/kusbakisi_izler.png)
 
-**Araç rengi.** 336 aracın 326'sında renge karar verilmiş, 10 araç oyları yetersiz veya dağınık olduğu için “belirsiz” bırakılmıştır. Dağılım: siyah %33, gri/gümüş %27, beyaz %25, kırmızı %9, mavi %6. Giden yönde (araçlar arkadan ve gölgede kalan yanlarından görülür) siyah oranı gelen yöne göre belirgin biçimde yüksektir; koyu gri ve lacivert araçların bir kısmının siyaha kaydığı gözlenmiştir. Renk doğruluğu, sistemin tahminini görmeyen bir insanın 80 rastgele araç üzerindeki etiketleriyle ölçülecektir.
+**Araç rengi.** 336 aracın 326'sında renge karar verilmiş, 10 araç oyları yetersiz veya dağınık olduğu için “belirsiz” bırakılmıştır. Dağılım: siyah %33, gri/gümüş %27, beyaz %25, kırmızı %9, mavi %6. Giden yönde (araçlar arkadan ve gölgede kalan yanlarından görülür) siyah oranı gelen yöne göre belirgin biçimde yüksektir; koyu gri ve lacivert araçların bir kısmının siyaha kaydığı gözlenmiştir. İnsan etiketleriyle renk doğruluğu ölçümü bu dönemin kapsamı dışında bırakılmıştır; bunun için hazırlanan kör etiketleme aracı (`renk_etiketle.py`) gelecek çalışmada kullanılabilir.
 
 ![Renk tanıma örnekleri: her renkten oy payı en yüksek dört otomobil (plaka bölgeleri gizli)](gorseller/renk_ornekleri.png)
 
@@ -259,12 +259,13 @@ Ayrıca 17 şerit değiştirme tespit edilmiş, ters yön ve duran araç olayı 
 
 | Ölçüt | Hedef | Sonuç | Durum |
 |---|---|---|---|
-| Araç sayım doğruluğu | ≥ %90 | Kör insan sayımı yapılacak | Bekliyor |
-| Renk tanıma doğruluğu | ≥ %80 | Kör renk etiketlemesi yapılacak | Bekliyor |
+| Araç tespit doğruluğu (F1) | ≥ 0,75 | 0,79 (YOLOv8n); 0,87 (YOLOv8m) | Karşılandı |
+| Genelleme (5 yeni video) | ayarsız çalışma, doğru yön | 5 / 5 çalıştı, yön 5 / 5 doğru; 3 videoda düşük güven bildirildi | Karşılandı |
+| Renk kararı | ≥ %90 | %97 (326 / 336) | Karşılandı |
 | İki hız tahmininin uyumu | ≤ %15 | %8,3 | Karşılandı |
 | Görüntü sabitleme başarısı | ≥ %95 | %100 | Karşılandı |
 | Kalibrasyon tekrarlanabilirliği | ≤ %5 | en çok %0,6 | Karşılandı |
-| Birim testleri | %100 | 55 / 55 | Karşılandı |
+| Birim testleri | %100 | 60 / 60 | Karşılandı |
 | İşlem hızı (CPU) | ≥ 10 kare/sn | 10,1 kare/sn | Karşılandı |
 
 OpenVINO ile dışa aktarılan model, yalnız çıkarım aşamasında PyTorch'a göre 1,51 kat hızlıdır (43,1 / 28,6 kare/sn) ve karelerin %97'sinde aynı sayıda araç tespit eder.

@@ -1,0 +1,191 @@
+"""Proje belgelerindeki sade Markdown'u basılabilir A4 PDF'e çevirir (Microsoft Edge ile).
+
+Biçim md_to_docx.py ile aynıdır: Times New Roman 12 punto, 1,5 satır aralığı, numaralı şekiller.
+
+md_to_docx.py ile aynı alt kümeyi destekler. Önce yanına bir HTML yazar, sonra Edge'in
+başsız (headless) yazdırmasıyla PDF üretir; Word gerekmez.
+
+    python belgeler/md_to_pdf.py belgeler/PROJE_RAPORU.md
+"""
+
+from __future__ import annotations
+
+import html
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from md_to_docx import _latex_sadelestir  # noqa: E402
+
+SATIR_ICI = re.compile(r"(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`|\$[^$]+\$|https?://[^\s|)]+)")
+
+CSS = """
+@page { size: A4; margin: 25mm;
+        @bottom-center { content: counter(page); font: 10pt 'Times New Roman', serif; color: #000; } }
+body { font: 12pt/1.5 'Times New Roman', Times, serif; color: #000; }
+h1 { font-size: 14pt; font-weight: bold; margin: 0 0 10px; break-after: avoid; }
+h2, h3 { break-after: avoid; }
+h2 { font-size: 12pt; font-weight: bold; margin: 16px 0 4px; }
+h3 { font-size: 12pt; font-weight: bold; font-style: italic; margin: 12px 0 4px; }
+p { margin: 0 0 8px; text-align: justify; }
+ul, ol { margin: 0 0 8px; padding-left: 24px; text-align: justify; } li { margin-bottom: 2px; }
+table { border-collapse: collapse; margin: 8px auto 14px; font-size: 10pt; line-height: 1.25; page-break-inside: avoid;
+        border-top: 1.5pt solid #000; border-bottom: 1.5pt solid #000; }
+th, td { padding: 3px 8px; vertical-align: top; text-align: left; }
+th { border-bottom: 1pt solid #000; }
+td { border-top: 0.5pt solid #bfbfbf; }
+table.kunye { border: none; font-size: 12pt; } table.kunye td { border: none; padding: 4px 14px; }
+table.kunye td:first-child { font-weight: bold; }
+code { font: 10.5pt 'Courier New', monospace; }
+pre { font: 9.5pt/1.3 'Courier New', monospace; margin: 4px 0 12px 18px; white-space: pre-wrap; }
+blockquote { margin: 6px 36px 10px; }
+figure { margin: 10px 0 14px; text-align: center; page-break-inside: avoid; }
+figure img { max-width: 100%; max-height: 100mm; }
+figcaption { font-size: 10pt; margin-top: 4px; line-height: 1.3; }
+.formul { text-align: center; font-style: italic; margin: 8px 0; }
+.sayfa-sonu { page-break-after: always; }
+.kapak { padding-top: 60mm; text-align: center; }
+.kapak h1 { font-size: 18pt; line-height: 1.3; } .kapak p { text-align: center; font-size: 13pt; }
+.kapak table { margin-top: 35mm; }
+a { color: #000; text-decoration: none; }
+"""
+
+
+def satir_ici(metin: str) -> str:
+    cikti = []
+    for parca in SATIR_ICI.split(metin):
+        if not parca:
+            continue
+        if parca.startswith("**") and parca.endswith("**"):
+            cikti.append(f"<b>{html.escape(parca[2:-2])}</b>")
+        elif parca.startswith("`") and parca.endswith("`"):
+            cikti.append(f"<code>{html.escape(parca[1:-1])}</code>")
+        elif parca.startswith("$") and parca.endswith("$"):
+            cikti.append(f"<i>{html.escape(_latex_sadelestir(parca[1:-1]))}</i>")
+        elif parca.startswith("*") and parca.endswith("*"):
+            cikti.append(f"<i>{html.escape(parca[1:-1])}</i>")
+        elif parca.startswith("http"):
+            cikti.append(f'<a href="{html.escape(parca)}">{html.escape(parca)}</a>')
+        else:
+            cikti.append(html.escape(parca))
+    return "".join(cikti)
+
+
+def html_uret(md_yolu: Path) -> str:
+    satirlar = md_yolu.read_text(encoding="utf-8").splitlines()
+    g: list[str] = []
+    sekil_no = 0
+    i = 0
+    while i < len(satirlar):
+        s = satirlar[i].rstrip()
+        k = s.strip()
+        if not k or k.startswith(("<details", "</details", "<summary")):
+            i += 1
+            continue
+        if k.startswith("```"):
+            i += 1
+            kod = []
+            while i < len(satirlar) and not satirlar[i].strip().startswith("```"):
+                kod.append(html.escape(satirlar[i].rstrip()))
+                i += 1
+            g.append("<pre>" + "\n".join(kod) + "</pre>")
+            i += 1
+            continue
+        if k == "---":
+            g.append('<div class="sayfa-sonu"></div>')
+            i += 1
+            continue
+        if s.startswith("#"):
+            seviye = len(s) - len(s.lstrip("#"))
+            g.append(f"<h{min(seviye, 3)}>{satir_ici(s[seviye:].strip())}</h{min(seviye, 3)}>")
+            i += 1
+            continue
+        resim = re.match(r"!\[(.*?)\]\((.*?)\)", k)
+        if resim:
+            yol = (md_yolu.parent / resim.group(2)).resolve()
+            if yol.exists():
+                sekil_no += 1
+                g.append(f'<figure><img src="{yol.as_uri()}" alt="{html.escape(resim.group(1))}">'
+                         f"<figcaption><b>Şekil {sekil_no}.</b> {html.escape(resim.group(1))}</figcaption></figure>")
+            i += 1
+            continue
+        if k.startswith("|"):
+            tablo = []
+            while i < len(satirlar) and satirlar[i].lstrip().startswith("|"):
+                hucreler = [c.strip() for c in satirlar[i].strip().strip("|").split("|")]
+                if not (any(hucreler) and all(re.fullmatch(r":?-{2,}:?", c) for c in hucreler if c)):
+                    tablo.append(hucreler)
+                i += 1
+            basliksiz = not any(tablo[0])
+            if basliksiz:
+                tablo = tablo[1:]
+            g.append('<table class="kunye">' if basliksiz else "<table>")
+            for r_i, r in enumerate(tablo):
+                et = "th" if r_i == 0 and not basliksiz else "td"
+                g.append("<tr>" + "".join(f"<{et}>{satir_ici(c)}</{et}>" for c in r) + "</tr>")
+            g.append("</table>")
+            continue
+        if k.startswith(">"):
+            g.append(f"<blockquote>{satir_ici(k[1:].strip())}</blockquote>")
+            i += 1
+            continue
+        liste = re.match(r"^(\s*)([-*]|\d+\.)\s+(.*)", s)
+        if liste:
+            etiket = "ol" if liste.group(2)[0].isdigit() else "ul"
+            g.append(f"<{etiket}>")
+            while i < len(satirlar):
+                m = re.match(r"^(\s*)([-*]|\d+\.)\s+(.*)", satirlar[i].rstrip())
+                if not m or (m.group(2)[0].isdigit()) != (etiket == "ol"):
+                    break
+                g.append(f"<li>{satir_ici(m.group(3))}</li>")
+                i += 1
+            g.append(f"</{etiket}>")
+            continue
+        parca = [k]
+        i += 1
+        while i < len(satirlar) and satirlar[i].strip() and not re.match(r"^\s*(#|\||>|[-*]\s|\d+\.\s|!\[|---|```)", satirlar[i]):
+            parca.append(satirlar[i].strip())
+            i += 1
+        metin = " ".join(parca)
+        if metin.startswith("$$") and metin.endswith("$$"):
+            g.append(f'<p class="formul">{html.escape(_latex_sadelestir(metin.strip("$")))}</p>')
+        else:
+            g.append(f"<p>{satir_ici(metin)}</p>")
+    ilk_ayrac = next((k for k, x in enumerate(satirlar) if x.strip() == "---"), None)
+    kapak_var = ilk_ayrac is not None and sum(1 for x in satirlar[:ilk_ayrac] if x.strip()) <= 20
+    if kapak_var:   # ilk sayfa sonundan önceki kısa bölüm kapaktır
+        k = g.index('<div class="sayfa-sonu"></div>')
+        g = ['<div class="kapak">'] + g[:k] + ["</div>"] + g[k:]
+    baslik = html.escape(md_yolu.stem.replace("_", " ").title())
+    return (f'<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>{baslik}</title>'
+            f"<style>{CSS}</style></head><body>{''.join(g)}</body></html>")
+
+
+def edge_bul() -> str:
+    for aday in (r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+                 r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"):
+        if Path(aday).exists():
+            return aday
+    for ad in ("msedge", "google-chrome", "chromium", "chrome"):
+        if shutil.which(ad):
+            return shutil.which(ad)
+    raise SystemExit("PDF için Microsoft Edge veya Chrome gerekli.")
+
+
+def donustur(md_yolu: Path) -> Path:
+    html_yolu = md_yolu.with_suffix(".html")
+    pdf_yolu = md_yolu.with_suffix(".pdf")
+    html_yolu.write_text(html_uret(md_yolu), encoding="utf-8")
+    subprocess.run([edge_bul(), "--headless", "--disable-gpu", "--no-pdf-header-footer",
+                    f"--print-to-pdf={pdf_yolu.resolve()}", html_yolu.resolve().as_uri()],
+                   check=True, timeout=120, capture_output=True)
+    html_yolu.unlink()
+    return pdf_yolu
+
+
+if __name__ == "__main__":
+    for arg in sys.argv[1:]:
+        print("Yazildi:", donustur(Path(arg)))

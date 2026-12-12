@@ -26,3 +26,6 @@ Ogrenci_Proje_Cercevesi.pdf
 
 # Test videolarının kalibrasyonu ilk çalıştırmada videodan otomatik bulunur
 videolar/*.kalibrasyon.json
+
+# Hocaya gönderilecek teslim paketi (depodaki dosyaların kopyası)
+teslim/

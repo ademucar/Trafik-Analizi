@@ -52,6 +52,10 @@ Video → Görüntü sabitleme → YOLOv8 + ByteTrack → Genel otomatik kalibra
 
 ## Kurulum
 
+**Windows'ta en kolay yol:** proje klasöründeki `BASLAT.bat` dosyasına çift tıklayın. Gerekli kütüphaneler ilk açılışta kurulur (5–10 dakika), ardından panel tarayıcıda açılır (`http://localhost:8501`).
+
+Elle kurulum:
+
 ```bash
 pip install -r requirements.txt
 ```
@@ -64,14 +68,16 @@ Python 3.10+ ile test edilmiştir (geliştirme: Python 3.14, Windows 11, yalnız
 streamlit run panel.py                 # arayüz: analiz, grafikler, insan incelemesi, doğrulama
 python analiz.py                       # komut satırı: veri/trafik.mp4 → ciktilar/trafik/
 python analiz.py --sure 20 --video-yok # hızlı deneme
-python elle_sayim.py                   # pilot test için kör insan sayımı (g / d tuşları)
-python renk_etiketle.py                # renk doğruluğu için kör renk etiketleme (1–9 tuşları)
 python analiz.py videolar/ingiltere_otoyol_b.mp4   # başka bir video: kalibrasyon otomatik
 python genelleme_testi.py              # tüm test videoları + model karşılaştırması → belgeler/GENELLEME_RAPORU.md
 python degerlendir.py                  # test raporu → belgeler/TEST_RAPORU.md
 python hizlandir.py                    # OpenVINO dışa aktarma ve hız kıyası
 python -m pytest testler               # birim testleri
+python belgeler/md_to_docx.py belgeler/PROJE_RAPORU.md   # belgeyi Word'e çevirir
+python belgeler/md_to_pdf.py belgeler/PROJE_RAPORU.md    # belgeyi PDF'e çevirir (Edge gerekir)
 ```
+
+İsteğe bağlı doğrulama araçları (insanla kör karşılaştırma için): `python elle_sayim.py` (kör sayım, g / d tuşları) ve `python renk_etiketle.py` (kör renk etiketleme, 1–9 tuşları). Sonuçları varsa `degerlendir.py` bunları rapora otomatik ekler.
 
 ## Çıktılar (`ciktilar/<video>/`)
 
@@ -109,7 +115,7 @@ genelleme_testi.py  test videolarında genelleme ve model karşılaştırması
 videolar/         genelleme testi videoları (Pexels, kaynaklar videolar/README.md)
 hizlandir.py      OpenVINO dışa aktarma + kıyas
 testler/          pytest birim testleri
-belgeler/         proje önerisi, test raporu, sunum
+belgeler/         proje raporu, proje önerisi, test ve genelleme raporları (md, docx, pdf)
 ```
 
 ## Sınırlılıklar

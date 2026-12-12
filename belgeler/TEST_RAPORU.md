@@ -11,25 +11,25 @@
 
 ## 2. Birim testleri
 
-- Sonuç: **BAŞARILI** – `59 passed in 3.66s`
+- Sonuç: **BAŞARILI** – `60 passed in 26.03s`
 - Kapsam: trafik akışı formülleri, HCM hizmet düzeyi eşikleri, Greenshields EKK uydurması, çizgi geçiş sayımı (titreşimde çift sayım olmaması), ters yön, şerit değiştirme kararlılığı, duran araç, takip aralığı, kalibrasyon dönüşümlerinin tersinirliği ve **bilinen parametrelerle çizilmiş sentetik yolda otomatik kalibrasyonun parametreleri geri bulması**.
 
 ## 3. Sayım doğruluğu (insan sayımıyla kıyas)
 
-> **Bekliyor:** `python elle_sayim.py` ile elle sayım yapılıp bu rapor yeniden üretilmelidir.
+Bu dönem insan sayımı yapılmamıştır. Sayımın dayandığı araç tespitinin doğruluğu Bölüm 11'deki model karşılaştırmasıyla, sistemin farklı videolardaki davranışı genelleme testiyle değerlendirilmiştir. İnsan sayımı için kör sayım aracı hazırdır (`python elle_sayim.py`); sayım yapılırsa bu bölüm otomatik dolar.
 
 ## 4. Renk tanıma doğruluğu (kör insan etiketleriyle kıyas)
 
-Renk, aracın görüldüğü tüm uygun karelerde asfalta göre ışığı düzeltilmiş gövde bölgesinden oylanır; oylar yetersiz veya dağınıksa sistem 'belirsiz' der. İnsan etiketleri, sistemin tahmini gösterilmeden (`python renk_etiketle.py`) rastgele seçilmiş araçların görüntüsü üzerinden verilmiştir.
+Renk, aracın görüldüğü tüm uygun karelerde asfalta göre ışığı düzeltilmiş gövde bölgesinden oylanır; oylar yetersiz veya dağınıksa sistem 'belirsiz' der.
 
-> **Bekliyor:** `python renk_etiketle.py` ile kör renk etiketlemesi yapılıp bu rapor yeniden üretilmelidir.
+Bu dönem insan etiketiyle renk doğruluğu ölçülmemiştir. Sistem 336 araçtan 326 tanesinde (%97) renge karar vermiş, kalanını 'belirsiz' bırakmıştır. Kör etiketleme aracı hazırdır (`python renk_etiketle.py`); etiketleme yapılırsa bu bölüm otomatik dolar.
 
 ## 5. İç tutarlılık: iki bağımsız hız tahmini
 
 Ortalama hız iki farklı yoldan hesaplanır: (a) makroskopik bağıntı $v = q/k$ (sayım çizgisi + bölge doluluğu), (b) her aracın izinden doğrusal regresyonla ölçülen hız. İkisi farklı ölçümlere dayandığı için uyumları kalibrasyonun ve takibin doğruluğuna dair bağımsız bir kanıttır.
 
 - Güvenilir pencere sayısı: 19
-- Ortalama fark: **%8.3** (hedef ≤ %15: ✅); en büyük fark %24.2
+- Ortalama fark: **%8.3** (hedef ≤ %15: karşılandı); en büyük fark %24.2
 - Korelasyon: 0.535
 
 ## 6. Teorik tutarlılık: takip aralıkları ve Poisson modeli
