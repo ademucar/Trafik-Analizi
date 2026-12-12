@@ -1,0 +1,160 @@
+{
+  "video": "trafik.mp4",
+  "sure_sn": 150.5,
+  "islenen_kare": 4509,
+  "islem_suresi_sn": 446.3,
+  "islem_hizi_fps": 10.1,
+  "serit_sayisi": 4,
+  "toplam_arac": 336,
+  "supheli_gecis": 0,
+  "ortalama_tespit_guveni": 0.676,
+  "hizalama_basarisi": 1.0,
+  "anomaliler": {
+    "serit_degistirme": 17,
+    "ters_yon": 0,
+    "duran_arac": 0
+  },
+  "renkler": {
+    "toplam": {
+      "siyah": 108,
+      "gri": 87,
+      "beyaz": 83,
+      "kirmizi": 30,
+      "mavi": 18,
+      "belirsiz": 10
+    },
+    "gelen": {
+      "gri": 57,
+      "beyaz": 39,
+      "siyah": 31,
+      "kirmizi": 11,
+      "mavi": 9,
+      "belirsiz": 8
+    },
+    "giden": {
+      "siyah": 77,
+      "beyaz": 44,
+      "gri": 30,
+      "kirmizi": 19,
+      "mavi": 9,
+      "belirsiz": 2
+    }
+  },
+  "yonler": {
+    "gelen": {
+      "arac": 155,
+      "siniflar": {
+        "otomobil": 144,
+        "motosiklet": 0,
+        "otobus": 0,
+        "kamyon": 11
+      },
+      "bae": 166.0,
+      "akim": 993.0,
+      "toplam_akim": 3972.1,
+      "yogunluk": 9.16,
+      "hiz_qk": 108.4,
+      "hiz": {
+        "ortalama": 102.1,
+        "medyan": 102.4,
+        "v85": 109.4,
+        "std": 8.0,
+        "ihlal_orani": 0.068,
+        "olcum": 147
+      },
+      "hizmet_duzeyi": "B",
+      "v_c": 0.432,
+      "serit_dagilimi": {
+        "1": 21,
+        "2": 34,
+        "3": 64,
+        "4": 36
+      },
+      "yakin_takip_orani": 0.397,
+      "medyan_takip_araligi": 2.97,
+      "serit_degistirme": 6,
+      "guvenilir_pencere": 10,
+      "toplam_pencere": 10
+    },
+    "giden": {
+      "arac": 181,
+      "siniflar": {
+        "otomobil": 165,
+        "motosiklet": 0,
+        "otobus": 0,
+        "kamyon": 16
+      },
+      "bae": 197.0,
+      "akim": 1178.5,
+      "toplam_akim": 4713.8,
+      "yogunluk": 11.6,
+      "hiz_qk": 101.6,
+      "hiz": {
+        "ortalama": 94.5,
+        "medyan": 94.7,
+        "v85": 103.4,
+        "std": 8.6,
+        "ihlal_orani": 0.017,
+        "olcum": 180
+      },
+      "hizmet_duzeyi": "C",
+      "v_c": 0.512,
+      "serit_dagilimi": {
+        "1": 32,
+        "2": 50,
+        "3": 49,
+        "4": 50
+      },
+      "yakin_takip_orani": 0.469,
+      "medyan_takip_araligi": 2.14,
+      "serit_degistirme": 11,
+      "guvenilir_pencere": 9,
+      "toplam_pencere": 10
+    }
+  },
+  "greenshields": {
+    "serbest_hiz": 116.3,
+    "sikisik_yogunluk": 105.5,
+    "kapasite": 3066.0,
+    "kritik_yogunluk": 52.7,
+    "r_kare": 0.09,
+    "gozlem": 19
+  },
+  "guvenilir_pencere_orani": 0.95,
+  "ayarlar": {
+    "model_yolu": "C:\\Users\\ADEM UÇAR\\Desktop\\Sembolik proje\\modeller\\yolov8n.pt",
+    "goruntu_boyutu": 640,
+    "guven_esigi": 0.3,
+    "takipci": "bytetrack.yaml",
+    "sayim_mesafesi": 30.0,
+    "bolge_yakin": 20.0,
+    "bolge_uzak": 60.0,
+    "gecerli_yakin": 12.0,
+    "gecerli_uzak": 75.0,
+    "pencere_sn": 15.0,
+    "kapasite": 2300.0,
+    "hiz_siniri": 113.0,
+    "takip_esigi_sn": 2.0,
+    "min_hiz": 20.0,
+    "max_hiz": 180.0,
+    "tutarlilik_esigi": 0.3,
+    "hizli_pan_px": 20.0,
+    "kare_atlama": 1,
+    "isaretli_video": true
+  },
+  "kalibrasyon": {
+    "kacis_x": 979.14,
+    "ufuk_y": 335.4,
+    "boyuna_k": 8875.5,
+    "sol_sari_egim": -0.5667,
+    "sag_sari_egim": 0.551,
+    "sol_olcek": 7.187,
+    "sag_olcek": 7.431,
+    "serit_sayisi": 4,
+    "serit_genisligi": 3.66,
+    "referans_kare": 0,
+    "kaynak": "otomatik (31 karelik arka plan)",
+    "boyuna_k_goreli_std": 0.0212
+  },
+  "isaretli_video": "isaretli_video.mp4"
+}

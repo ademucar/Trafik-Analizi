@@ -1,0 +1,9 @@
+﻿yon,baslangic_sn,bitis_sn,arac,bae,akim,yogunluk,hiz_qk,hiz_olculen,v85,hiz_ihlali,yakin_takip_orani,serit_degistirme,hizmet_duzeyi,v_c,hizalama_orani,guvenilir,uyarilar,otomobil,motosiklet,otobus,kamyon
+gelen,0.0,15.0,4,5.0,0.0,0.0,,10.5,12.8,0,,0,A,0.0,0.138,False,Görüntü sabitleme başarısı düşük (%14); 2 şüpheli geçiş,3,0,1,0
+giden,0.0,15.0,2,3.0,360.0,41.11,8.8,15.2,15.7,0,1.0,2,F,0.157,0.138,False,Görüntü sabitleme başarısı düşük (%14); Düşük örneklem,1,0,0,1
+gelen,15.0,30.0,1,2.0,0.0,0.0,,8.8,8.8,0,,0,A,0.0,0.0,False,Görüntü sabitleme başarısı düşük (%0); Düşük örneklem; 1 şüpheli geçiş,0,0,1,0
+giden,15.0,30.0,0,0.0,0.0,23.03,0.0,,,0,,0,E,0.0,0.0,False,Görüntü sabitleme başarısı düşük (%0); Düşük örneklem,0,0,0,0
+gelen,30.0,45.0,5,6.0,0.0,0.0,,11.3,13.0,0,,0,A,0.0,0.0,False,Görüntü sabitleme başarısı düşük (%0); 2 şüpheli geçiş,4,0,0,1
+giden,30.0,45.0,2,2.0,240.0,43.7,5.5,10.1,10.3,0,0.5,1,F,0.104,0.0,False,Görüntü sabitleme başarısı düşük (%0); Düşük örneklem,2,0,0,0
+gelen,45.0,60.0,4,4.0,0.0,0.0,,9.1,11.8,0,0.5,0,A,0.0,0.0,False,Görüntü sabitleme başarısı düşük (%0); 2 şüpheli geçiş,4,0,0,0
+giden,45.0,60.0,2,2.0,240.0,41.39,5.8,11.3,11.5,0,0.5,0,F,0.104,0.0,False,Görüntü sabitleme başarısı düşük (%0); Düşük örneklem,2,0,0,0

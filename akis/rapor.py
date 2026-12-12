@@ -1,0 +1,93 @@
+"""Analiz özetinden kural tabanlı Türkçe yorum üretir.
+
+Bu metinler bir dil modeli tarafından değil, sabit kurallarla üretilir;
+bu nedenle her cümle doğrudan ölçülen bir sayıya dayanır ve uydurma
+(halüsinasyon) içermez. Arayüzde "otomatik yorum" olarak etiketlenir.
+"""
+
+from __future__ import annotations
+
+from .ayarlar import YON_ADI
+from .renk import RENK_ADI
+from .trafik_modeli import HIZMET_DUZEYI_ACIKLAMA
+
+
+def _yuzde(x: float | None) -> str:
+    return "—" if x is None else f"%{x * 100:.0f}"
+
+
+def otomatik_yorum(ozet: dict) -> list[str]:
+    ay = ozet["ayarlar"]
+    cumleler = [f"{ozet['sure_sn']:.0f} saniyelik videoda {ozet['toplam_arac']} araç sayıldı."]
+    for yon, d in ozet["yonler"].items():
+        h = d["hiz"]
+        hiz = ""
+        if h["ortalama"] is not None:
+            hiz = (f" Ölçülen ortalama hız {h['ortalama']:.0f} km/sa (v85 = {h['v85']:.0f}); "
+                   f"araçların {_yuzde(h['ihlal_orani'])}'i {ay['hiz_siniri']:.0f} km/sa sınırını aşıyor.")
+        cumleler.append(
+            f"{YON_ADI[yon]}: {d['arac']} araç, şerit başına {d['akim']:.0f} BAE/sa akım, "
+            f"{d['yogunluk']:.1f} BAE/km/şerit yoğunluk, hizmet düzeyi {d['hizmet_duzeyi']} "
+            f"({HIZMET_DUZEYI_ACIKLAMA[d['hizmet_duzeyi']].rstrip('.')}).{hiz}"
+        )
+        if d["v_c"] >= 0.85:
+            cumleler.append(f"{YON_ADI[yon]} kapasitesine yakın (v/c = {d['v_c']:.2f}); tıkanıklık riski yüksek.")
+        if d.get("yakin_takip_orani") is not None and d["yakin_takip_orani"] > 0.2:
+            cumleler.append(
+                f"{YON_ADI[yon]}: araçların {_yuzde(d['yakin_takip_orani'])}'i önündeki araçla "
+                f"{ay['takip_esigi_sn']:.0f} saniyeden kısa aralıkla ilerliyor (2 saniye kuralı ihlali)."
+            )
+        if d.get("serit_dagilimi"):
+            en_cok = max(d["serit_dagilimi"].items(), key=lambda kv: kv[1])
+            toplam = sum(d["serit_dagilimi"].values())
+            cumleler.append(f"{YON_ADI[yon]}: en yoğun şerit {en_cok[0]}. şerit (refüjden sayılarak), trafiğin %{en_cok[1] / toplam * 100:.0f}'i.")
+
+    g, d = ozet["yonler"]["gelen"], ozet["yonler"]["giden"]
+    if g["arac"] and d["arac"]:
+        oran = max(g["arac"], d["arac"]) / min(g["arac"], d["arac"])
+        if oran >= 1.3:
+            yogun = "gelen" if g["arac"] > d["arac"] else "giden"
+            cumleler.append(f"Trafik yönler arasında dengesiz: {YON_ADI[yogun].split(' (')[0].lower()} {oran:.1f} kat daha yoğun.")
+
+    an = ozet.get("anomaliler", {})
+    if an:
+        cumleler.append(
+            f"Davranış olayları: {an.get('serit_degistirme', 0)} şerit değiştirme, "
+            f"{an.get('ters_yon', 0)} ters yön, {an.get('duran_arac', 0)} duran araç tespit edildi."
+        )
+
+    renkler = (ozet.get("renkler") or {}).get("toplam")
+    if renkler:
+        belirsiz = renkler.get("belirsiz", 0)
+        kesin = {r: n for r, n in renkler.items() if r != "belirsiz"}
+        toplam = sum(kesin.values())
+        if toplam:
+            sirali = sorted(kesin.items(), key=lambda kv: -kv[1])
+            liste = ", ".join(f"{RENK_ADI[r].lower()} %{n / toplam * 100:.0f}" for r, n in sirali[:5])
+            cumle = f"Araç renkleri (rengi belirlenen {toplam} araç): {liste}."
+            if belirsiz:
+                cumle += f" {belirsiz} aracın rengi, oylar yetersiz veya dağınık olduğu için belirsiz bırakıldı."
+            cumleler.append(cumle)
+
+    oran = ozet.get("guvenilir_pencere_orani")
+    if oran is not None and oran < 1:
+        cumleler.append(
+            f"Pencerelerin %{(1 - oran) * 100:.0f}'i güven kontrolünden geçemedi; "
+            "bu pencereler insan incelemesine bırakıldı ve model kalibrasyonuna katılmadı."
+        )
+    if ozet.get("supheli_gecis"):
+        cumleler.append(f"{ozet['supheli_gecis']} geçiş yön/taraf tutarsızlığı nedeniyle şüpheli olarak işaretlendi.")
+
+    gs = ozet.get("greenshields")
+    if gs:
+        guc = "güçlü" if gs["r_kare"] >= 0.6 else "zayıf"
+        cumleler.append(
+            f"Greenshields modeli: serbest akış hızı {gs['serbest_hiz']:.0f} km/sa, teorik kapasite "
+            f"{gs['kapasite']:.0f} BAE/sa/şerit (R² = {gs['r_kare']:.2f}, {guc} uyum, {gs['gozlem']} pencere)."
+        )
+    else:
+        cumleler.append(
+            "Greenshields modeli kalibre edilemedi: gözlenen yoğunluk aralığı dar (yalnızca serbest akış). "
+            "Kalibrasyon için zirve saat verisi gerekir."
+        )
+    return cumleler

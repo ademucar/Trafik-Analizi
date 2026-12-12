@@ -1,0 +1,8 @@
+{
+  "kare": 150,
+  "pytorch_fps": 28.6,
+  "openvino_fps": 43.1,
+  "hizlanma": 1.51,
+  "tespit_sayisi_ayni_kare_orani": 0.967,
+  "ortalama_tespit_farki": 0.033
+}

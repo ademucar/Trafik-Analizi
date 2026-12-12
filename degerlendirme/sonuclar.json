@@ -1,0 +1,83 @@
+{
+  "birim_testleri": {
+    "basarili": true,
+    "ozet": "59 passed in 3.66s"
+  },
+  "hiz_tutarliligi": {
+    "pencere": 19,
+    "ortalama_fark_yuzde": 8.3,
+    "maks_fark_yuzde": 24.2,
+    "korelasyon": 0.535
+  },
+  "poisson": [
+    {
+      "yon": "gelen",
+      "olculen": 0.397,
+      "poisson_beklenen": 0.402,
+      "olcum": 151
+    },
+    {
+      "yon": "giden",
+      "olculen": 0.469,
+      "poisson_beklenen": 0.452,
+      "olcum": 177
+    }
+  ],
+  "kalibrasyon": {
+    "deneme": 4,
+    "ortalama": {
+      "K": 8880.25,
+      "L_sol": 7.29,
+      "L_sag": 7.45,
+      "x_k": 978.94,
+      "y_u": 335.24
+    },
+    "goreli_std_yuzde": {
+      "K": 0.29,
+      "L_sol": 0.56,
+      "L_sag": 0.12,
+      "x_k": 0.01,
+      "y_u": 0.01
+    },
+    "tum": [
+      {
+        "K": 8882.9,
+        "L_sol": 7.34,
+        "L_sag": 7.44,
+        "x_k": 978.92,
+        "y_u": 335.28
+      },
+      {
+        "K": 8920.6,
+        "L_sol": 7.34,
+        "L_sag": 7.46,
+        "x_k": 979.05,
+        "y_u": 335.24
+      },
+      {
+        "K": 8861.8,
+        "L_sol": 7.25,
+        "L_sag": 7.46,
+        "x_k": 978.86,
+        "y_u": 335.19
+      },
+      {
+        "K": 8855.7,
+        "L_sol": 7.25,
+        "L_sag": 7.46,
+        "x_k": 978.94,
+        "y_u": 335.24
+      }
+    ]
+  },
+  "performans": {
+    "kare": 150,
+    "pytorch_fps": 28.6,
+    "openvino_fps": 43.1,
+    "hizlanma": 1.51,
+    "tespit_sayisi_ayni_kare_orani": 0.967,
+    "ortalama_tespit_farki": 0.033
+  },
+  "renk": null,
+  "sayim": null
+}

@@ -1,0 +1,15 @@
+﻿zaman_sn,kare,iz_id,yon,taraf,serit,sinif,hiz,guven,supheli,renk,renk_payi,takip_araligi,yakin_takip
+1.08,27,3,giden,sag,1,otomobil,109.1,0.679,False,siyah,1.0,,False
+4.8,120,85,gelen,sol,2,otomobil,113.7,0.607,False,mavi,1.0,,False
+7.96,199,287,giden,sag,2,otomobil,119.9,0.704,False,mavi,1.0,,False
+8.32,208,290,giden,sag,1,otomobil,124.9,0.7,False,mavi,1.0,7.24,False
+8.4,210,288,gelen,sol,2,otomobil,110.8,0.73,False,mavi,1.0,3.6,False
+10.88,272,289,gelen,sol,2,otomobil,105.5,0.736,False,kirmizi,1.0,2.48,False
+22.88,572,460,gelen,sol,2,otomobil,118.8,0.698,False,siyah,1.0,12.0,False
+26.6,665,837,giden,sag,2,otomobil,117.7,0.497,False,belirsiz,0.0,18.64,False
+26.64,666,836,gelen,sol,2,otomobil,110.0,0.742,False,mavi,1.0,3.76,False
+27.28,682,835,giden,sag,1,otomobil,91.2,0.762,False,siyah,1.0,18.96,False
+27.84,696,834,giden,sag,1,otomobil,117.0,0.849,False,mavi,0.684,0.56,True
+28.56,714,839,gelen,sol,2,otomobil,116.7,0.75,False,kirmizi,0.596,1.92,True
+32.32,808,1342,giden,sag,2,otomobil,120.2,0.718,False,siyah,1.0,5.72,False
+33.36,834,1341,gelen,sol,2,otomobil,107.6,0.733,False,mavi,1.0,4.8,False

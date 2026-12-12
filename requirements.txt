@@ -1,0 +1,11 @@
+ultralytics>=8.3
+opencv-python>=4.10
+numpy>=2.0
+pandas>=2.2
+streamlit>=1.40
+altair>=5.0
+imageio-ffmpeg>=0.5
+lap>=0.5
+pytest>=8.0
+# İsteğe bağlı: Intel CPU'da hızlandırma (python hizlandir.py)
+openvino>=2024.0

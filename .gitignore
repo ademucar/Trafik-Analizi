@@ -1,0 +1,28 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+ciktilar/deneme*/
+ciktilar/kiyas/
+veri/yuklenen/
+*.log
+.venv/
+
+# Karşılaştırma modelleri ilk kullanımda Ultralytics'ten otomatik indirilir (yolov8x 137 MB > GitHub sınırı)
+modeller/yolov8s.pt
+modeller/yolov8m.pt
+modeller/yolov8x.pt
+*.pt
+!modeller/yolov8n.pt
+
+# İşaretli videolar yeniden üretilebilir; yalnızca ana videonunki örnek olarak tutulur
+ciktilar/*/isaretli_video.mp4
+!ciktilar/trafik/isaretli_video.mp4
+
+# Hocanın şablon belgesi depoya konmaz
+Ogrenci_Proje_Cercevesi.pdf
+
+# Yerel Claude Code ayarları
+.claude/
+
+# Test videolarının kalibrasyonu ilk çalıştırmada videodan otomatik bulunur
+videolar/*.kalibrasyon.json
