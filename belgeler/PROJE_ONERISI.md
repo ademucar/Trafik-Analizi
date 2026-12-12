@@ -4,9 +4,9 @@
 |---|---|
 | Proje adı | Yapay Zekâ Destekli Video Tabanlı Otoyol Trafik Akışı, Hız ve Sürüş Güvenliği Analiz Sistemi |
 | Kısa ad (akronim) | **AKIŞ**: **A**kıllı **K**amera ile **İ**zleme ve **Ş**erit Analizi |
-| Ders / öğretim üyesi | [Ders adı] / [Öğretim üyesi] |
+| Ders / öğretim üyesi | Sembolik Hesaplama / Doç. Dr. Ahmet Faruk ASLAN |
 | Hazırlayan | Adem Uçar |
-| Öğrenci no | [Öğrenci no] |
+| Öğrenci no | 821620241069 |
 | Teslim tarihi | 19 Aralık 2026 |
 | Kod deposu | https://github.com/ademucar/Trafik-Analizi |
 

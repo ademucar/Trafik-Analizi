@@ -6,10 +6,10 @@
 
 | | |
 |---|---|
-| Ders | [Ders adı] |
-| Öğretim üyesi | [Öğretim üyesi] |
+| Ders | Sembolik Hesaplama |
+| Öğretim üyesi | Doç. Dr. Ahmet Faruk ASLAN |
 | Hazırlayan | Adem Uçar |
-| Öğrenci no | [Öğrenci no] |
+| Öğrenci no | 821620241069 |
 | Teslim tarihi | 19 Aralık 2026 |
 | Kod deposu | https://github.com/ademucar/Trafik-Analizi |
 
