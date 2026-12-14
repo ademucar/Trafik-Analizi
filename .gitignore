@@ -29,3 +29,6 @@ videolar/*.kalibrasyon.json
 
 # Hocaya gönderilecek teslim paketi (depodaki dosyaların kopyası)
 teslim/
+
+# Word açıkken oluşan geçici kilit dosyaları
+~$*
