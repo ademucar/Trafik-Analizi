@@ -31,41 +31,42 @@
       },
       "analiz": {
         "arac": {
-          "gelen": 23,
-          "giden": 13
+          "gelen": 22,
+          "giden": 5
         },
-        "toplam": 36,
-        "ortanca_hiz": 13.1,
-        "hiz_olcum": 36,
+        "toplam": 27,
+        "ortanca_hiz": 51.2,
+        "hiz_olcum": 26,
         "guvenilir_pencere_orani": 0.0,
         "hizalama": 1.0,
-        "islem_hizi_fps": 3.0,
+        "islem_hizi_fps": 2.6,
         "goruntu_boyutu": 1280,
-        "sayim_mesafesi": 23.3,
+        "sayim_mesafesi": 132.4,
         "kalibrasyon": {
-          "guven": "orta",
+          "guven": "yuksek",
           "taraf_yon": {
             "sol": "gelen",
             "sag": "giden"
           },
           "sol_serit_sayisi": 6,
           "sag_serit_sayisi": 4,
-          "kesikli_periyot_m": 12.0,
-          "boyuna_k": 8038.3,
-          "sol_olcek": 40.541,
+          "kesikli_periyot_m": 12.19,
+          "boyuna_k": 45603.2,
+          "sol_olcek": 40.802,
           "olcum_araligi": {
-            "gecerli_yakin": 12.3,
-            "gecerli_uzak": 31.6,
-            "sayim_mesafesi": 23.3,
-            "bolge_yakin": 15.9,
-            "bolge_uzak": 28.9,
-            "sayim_kapsami": 0.55
+            "gecerli_yakin": 69.2,
+            "gecerli_uzak": 179.5,
+            "sayim_mesafesi": 132.4,
+            "bolge_yakin": 93.1,
+            "bolge_uzak": 160.1,
+            "sayim_kapsami": 0.57
           },
           "notlar": [
-            "Kaçış noktası 23 araç izi ve 315 şerit çizgisi parçasından bulundu.",
-            "Trafik serbest akışta görünmüyor ya da iz az; kesikli çizgi standardı hızdan seçilemedi, en yaygın standart (12 m) kullanıldı. Mesafe ve hızlar ±%35 kayabilir; gerekirse --kesikli-periyot ile verin.",
-            "Boyuna ölçek kesikli şerit çizgilerinden (periyot 12 m, Avrupa yaygın (3 m + 9 m / 4,5 m + 7,5 m); ölçüm saçılımı %7.3).",
-            "Kalibrasyon bölümündeki ortanca araç hızı 10 km/sa."
+            "Kaçış noktası 32 araç izi ve 293 şerit çizgisi parçasından bulundu.",
+            "Kesikli çizgi periyodu, ardışık çizgi çiftlerinin en sık verdiği aralıktan bulundu (periyot uyumu alışılmadık bir kamera açısı veriyordu).",
+            "Boyuna ölçek kesikli şerit çizgilerinden (periyot 12.19 m, ABD (3 m + 9 m); ölçüm saçılımı %3.6).",
+            "Kalibrasyon bölümündeki ortanca araç hızı 57 km/sa.",
+            "1 şerit sınırı yoldaki boyalı çizgiye ayrıca oturtuldu (şerit genişlikleri eşit değil, birleşen şerit ya da genişleyen kenar var); şeritler bu çizgilere göre atanır."
           ],
           "kaynak": "genel otomatik kalibrasyon"
         }
@@ -110,7 +111,7 @@
         "hiz_olcum": 20,
         "guvenilir_pencere_orani": 0.5,
         "hizalama": 1.0,
-        "islem_hizi_fps": 7.4,
+        "islem_hizi_fps": 6.9,
         "goruntu_boyutu": 1280,
         "sayim_mesafesi": 89.7,
         "kalibrasyon": {
@@ -136,7 +137,8 @@
             "Kaçış noktası 9 araç izi ve 124 şerit çizgisi parçasından bulundu.",
             "Yol virajlı (sağa kıvrılıyor, yarıçap ≈ 3.994 m); şerit çizgileri uzağa doğru izlenip ortak eğriye oturtuldu (ölçüm hatası 3.4 → 1.9 px). Şeritler eğri olarak kullanılır.",
             "Boyuna ölçek kesikli şerit çizgilerinden (periyot 13 m, Fransa (3 m + 10 m); ölçüm saçılımı %9.0).",
-            "Kalibrasyon bölümündeki ortanca araç hızı 94 km/sa."
+            "Kalibrasyon bölümündeki ortanca araç hızı 94 km/sa.",
+            "3 şerit sınırı yoldaki boyalı çizgiye ayrıca oturtuldu (şerit genişlikleri eşit değil, birleşen şerit ya da genişleyen kenar var); şeritler bu çizgilere göre atanır."
           ],
           "kaynak": "genel otomatik kalibrasyon"
         }
@@ -181,7 +183,7 @@
         "hiz_olcum": 21,
         "guvenilir_pencere_orani": 0.5,
         "hizalama": 1.0,
-        "islem_hizi_fps": 15.0,
+        "islem_hizi_fps": 14.1,
         "goruntu_boyutu": 640,
         "sayim_mesafesi": 67.8,
         "kalibrasyon": {
@@ -206,7 +208,8 @@
           "notlar": [
             "Kaçış noktası 14 araç izi ve 178 şerit çizgisi parçasından bulundu.",
             "Boyuna ölçek kesikli şerit çizgilerinden (periyot 9 m, İngiltere otoyol (2 m + 7 m); ölçüm saçılımı %7.8).",
-            "Kalibrasyon bölümündeki ortanca araç hızı 107 km/sa."
+            "Kalibrasyon bölümündeki ortanca araç hızı 107 km/sa.",
+            "1 şerit sınırı yoldaki boyalı çizgiye ayrıca oturtuldu (şerit genişlikleri eşit değil, birleşen şerit ya da genişleyen kenar var); şeritler bu çizgilere göre atanır."
           ],
           "kaynak": "genel otomatik kalibrasyon"
         }
@@ -251,7 +254,7 @@
         "hiz_olcum": 35,
         "guvenilir_pencere_orani": 0.333,
         "hizalama": 1.0,
-        "islem_hizi_fps": 6.6,
+        "islem_hizi_fps": 8.2,
         "goruntu_boyutu": 1280,
         "sayim_mesafesi": 82.4,
         "kalibrasyon": {
@@ -276,7 +279,8 @@
           "notlar": [
             "Kaçış noktası 26 araç izi ve 186 şerit çizgisi parçasından bulundu.",
             "Boyuna ölçek kesikli şerit çizgilerinden (periyot 9 m, İngiltere otoyol (2 m + 7 m); ölçüm saçılımı %3.5).",
-            "Kalibrasyon bölümündeki ortanca araç hızı 101 km/sa."
+            "Kalibrasyon bölümündeki ortanca araç hızı 101 km/sa.",
+            "2 şerit sınırı yoldaki boyalı çizgiye ayrıca oturtuldu (şerit genişlikleri eşit değil, birleşen şerit ya da genişleyen kenar var); şeritler bu çizgilere göre atanır."
           ],
           "kaynak": "genel otomatik kalibrasyon"
         }
@@ -321,7 +325,7 @@
         "hiz_olcum": 86,
         "guvenilir_pencere_orani": 0.0,
         "hizalama": 1.0,
-        "islem_hizi_fps": 7.2,
+        "islem_hizi_fps": 8.3,
         "goruntu_boyutu": 960,
         "sayim_mesafesi": 40.7,
         "kalibrasyon": {
@@ -347,7 +351,8 @@
             "Kaçış noktası yolun 129 çizgi parçasından bulundu; araç izlerinin gösterdiği nokta çizgilerce desteklenmiyor (sıkışık trafikte kutu tabanı örtülür).",
             "Trafik serbest akışta görünmüyor ya da iz az; kesikli çizgi standardı hızdan seçilemedi, en yaygın standart (12 m) kullanıldı. Mesafe ve hızlar ±%35 kayabilir; gerekirse --kesikli-periyot ile verin.",
             "Boyuna ölçek kesikli şerit çizgilerinden (periyot 12 m, Avrupa yaygın (3 m + 9 m / 4,5 m + 7,5 m); ölçüm saçılımı %6.6).",
-            "Kalibrasyon bölümündeki ortanca araç hızı 6 km/sa."
+            "Kalibrasyon bölümündeki ortanca araç hızı 6 km/sa.",
+            "2 şerit sınırı yoldaki boyalı çizgiye ayrıca oturtuldu (şerit genişlikleri eşit değil, birleşen şerit ya da genişleyen kenar var); şeritler bu çizgilere göre atanır."
           ],
           "kaynak": "genel otomatik kalibrasyon"
         }

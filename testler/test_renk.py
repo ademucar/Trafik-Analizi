@@ -34,21 +34,60 @@ def test_golgeli_beyaz_arac_beyaz_kalir():
 
 def test_gumuste_gokyuzu_yansimasi_mavi_sayilmaz():
     """Gümüş boyanın küçük bir kısmının mavimsi görünmesi aracı mavi yapmamalı."""
-    bolge = duz((150, 150, 150))
+    bolge = duz((135, 135, 135))
     bolge[:12] = (190, 120, 80)  # %30 mavimsi yansıma
     assert piksel_rengi(bolge) == "gri"
+
+
+def test_koyu_mavi_arac_siyah_sayilmaz():
+    """Koyu gövdede mavi pikseller gökyüzü yansıması olamaz: düşük mavi oranı da yeter."""
+    bolge = duz((45, 40, 38))
+    bolge[:12] = (150, 80, 35)  # %25 belirgin mavi
+    assert piksel_rengi(bolge) == "mavi"
 
 
 def test_isik_duzeltmesi_renk_kaymasini_giderir():
     """Sıcak (sarımsı) ışıkta gri asfalt ve gri araç: düzeltmeden sonra araç yine gri."""
     kare = np.full((400, 600, 3), (90, 110, 130), np.uint8)  # sarımsı ışık altında gri asfalt
-    kare[100:220, 200:380] = (120, 150, 185)                 # aynı ışıkta gri araç
+    kare[100:220, 200:380] = (98, 122, 148)                  # aynı ışıkta gri araç
     yol = np.float32([[x, y] for x in range(10, 590, 20) for y in range(250, 390, 10)])
     rt = RenkTahmincisi()
     rt.kare_basla(kare, yol, np.array([[200, 100, 380, 220]]))
     assert rt.kazanc[2] < 1 < rt.kazanc[0]  # kırmızı bastırılır, mavi güçlendirilir
     x1, y1, x2, y2 = kaporta_bolgesi(200, 100, 380, 220)
-    assert piksel_rengi(rt.duzelt(kare[y1:y2, x1:x2])) == "gri"
+    assert piksel_rengi(rt.duzelt(kare[y1:y2, x1:x2]), yol_L=rt.yol_L) == "gri"
+    assert piksel_rengi(kare[y1:y2, x1:x2], yol_L=rt.yol_L) != "gri"   # düzeltmesiz: sarımsı
+
+
+@pytest.mark.parametrize("yol_bgr", [(60, 60, 60), (130, 130, 130), (190, 190, 190)])
+def test_beyaz_gri_siyah_yol_parlakligina_gore(yol_bgr):
+    """Karanlık ya da aşırı pozlanmış videoda da araç asfalta göre değerlendirilir."""
+    yol = duz(yol_bgr)
+    yol_L = float(cv2.cvtColor(yol, cv2.COLOR_BGR2LAB)[..., 0].mean())
+    o = np.array(yol_bgr, float)
+    assert piksel_rengi(duz(np.clip(o * 1.6, 0, 255)), yol_L=yol_L) == "beyaz"
+    assert piksel_rengi(duz(o * 1.0), yol_L=yol_L) == "gri"
+    assert piksel_rengi(duz(o * 0.3), yol_L=yol_L) == "siyah"
+
+
+def test_videonun_mavi_kaymasi_cikarilir():
+    """Yüksek açıda bütün araçlar gökyüzünü yansıtıp mavimsi görünür: çoğunluk renksiz
+    kabul edilir, kayma çıkarılır; gerçekten mavi olan araç yine mavi kalır."""
+    kare = np.full((720, 1280, 3), 128, np.uint8)
+    rt = RenkTahmincisi()
+    mavimsi_beyaz, mavimsi_siyah, mavi = (235, 205, 190), (70, 45, 35), (200, 90, 20)
+    kutular = {}
+    for i, renk in enumerate([mavimsi_beyaz] * 4 + [mavimsi_siyah] * 3 + [mavi]):
+        kutu = (60 + 150 * i, 300, 190 + 150 * i, 420)
+        cv2.rectangle(kare, kutu[:2], (kutu[2] - 1, kutu[3] - 1), renk, -1)
+        kutular[i + 1] = kutu
+    tum = np.array(list(kutular.values()))
+    for _ in range(12):
+        for iz, kutu in kutular.items():
+            rt.gozlem(iz, kare, kutu, tum)
+    renkler = [rt.sonuc(iz)[0] for iz in kutular]
+    assert renkler == ["beyaz"] * 4 + ["siyah"] * 3 + ["mavi"]
+    assert rt.kayma[1] < -5   # b ekseninde mavi yönde kayma bulundu
 
 
 def test_iz_boyunca_oylama_ve_belirsiz():

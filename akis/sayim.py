@@ -88,6 +88,9 @@ class Iz:
     def yanal_medyan(self, adet: int = 5) -> float:
         return float(np.median([n.yanal for n in list(self.noktalar)[-adet:]]))
 
+    def z_medyan(self, adet: int = 5) -> float:
+        return float(np.median([n.z for n in list(self.noktalar)[-adet:]]))
+
 
 @dataclass
 class GecisOlayi:
@@ -116,9 +119,10 @@ class AnomaliOlayi:
 class IzYoneticisi:
     """Tüm izleri günceller; geçiş, şerit değiştirme ve anomali olaylarını üretir.
 
-    * Geçiş: iz, Z = ``cizgi_z`` mesafesini kestiğinde bir kez sayılır.
-      Kesme yönü taraf ile çelişirse (ör. sağ yolda yaklaşan araç) olay
-      'şüpheli' işaretlenir.
+    * Geçiş: iz, Z = ``cizgi_z`` mesafesini kestiğinde bir kez sayılır
+      (``cizgi_z`` kare kare güncellenebilir; bkz. ``analizci.KayanBolge``).
+      Aracın yerdeki hareket yönü taraf ile çelişirse (ör. sağ yolda
+      yaklaşan araç) olay 'şüpheli' işaretlenir.
     * Şerit değiştirme: araç en az ``kararlilik`` kare boyunca yeni şeritte
       kalırsa kabul edilir (sınır üzerinde titreşen kutular yanlış alarm vermez).
     * Ters yön: taraftaki beklenen yöne ters, en az ``ters_metre`` hareket.
@@ -139,9 +143,11 @@ class IzYoneticisi:
         import inspect
 
         self.cizgi_z = cizgi_z
-        # serit_fn(yanal) ya da serit_fn(yanal, taraf): taşıt yollarının şerit sayısı farklı olabilir
-        iki_arguman = len(inspect.signature(serit_fn).parameters) >= 2
-        self.serit_fn = serit_fn if iki_arguman else (lambda yanal, taraf: serit_fn(yanal))
+        # serit_fn(yanal), serit_fn(yanal, taraf) ya da serit_fn(yanal, taraf, z): taşıt yollarının
+        # şerit sayısı farklı olabilir; z verilirse şerit, gerçek çizgilerin o uzaklıktaki yerine göre bulunur
+        arguman = len(inspect.signature(serit_fn).parameters)
+        self.serit_fn = (serit_fn if arguman >= 3 else (lambda yanal, taraf, z: serit_fn(yanal, taraf)) if arguman == 2
+                         else (lambda yanal, taraf, z: serit_fn(yanal)))
         self.yon_fn = yon_fn or TARAF_YON.get
         self.gecerli_z = gecerli_z
         self.kararlilik = kararlilik
@@ -168,10 +174,11 @@ class IzYoneticisi:
 
         gecis = None
         if onceki_z is not None and not iz.sayildi:
-            if onceki_z > self.cizgi_z >= z:
-                kesisme = "gelen"
-            elif onceki_z < self.cizgi_z <= z:
-                kesisme = "giden"
+            if onceki_z > self.cizgi_z >= z or onceki_z < self.cizgi_z <= z:
+                # Yön, çizgiyi kesiş yönünden değil aracın yerdeki hareketinden alınır: hareket
+                # eden kamerada sayım çizgisi de kamerayla ilerler ve kameradan yavaş giden araç
+                # çizgiyi geriye doğru keser. Sabit kamerada ikisi aynıdır.
+                kesisme = "gelen" if z - iz.noktalar[0].z < 0 else "giden"
             else:
                 kesisme = None
             if kesisme:
@@ -179,14 +186,14 @@ class IzYoneticisi:
                 beklenen = self.yon_fn(iz.taraf)
                 gecis = GecisOlayi(
                     kare=kare, zaman=zaman, iz_id=iz_id, yon=kesisme, taraf=iz.taraf,
-                    serit=self.serit_fn(iz.yanal_medyan(), iz.taraf), sinif=iz.sinif, hiz=iz.hiz(),
+                    serit=self.serit_fn(iz.yanal_medyan(), iz.taraf, iz.z_medyan()), sinif=iz.sinif, hiz=iz.hiz(),
                     guven=iz.ortalama_guven, supheli=kesisme != beklenen,
                 )
         return gecis, anomaliler
 
     # ------------------------------------------------------------ kurallar
     def _serit_takibi(self, iz: Iz, kare: int, zaman: float) -> list[AnomaliOlayi]:
-        serit = self.serit_fn(iz.yanal_medyan(3), iz.taraf)
+        serit = self.serit_fn(iz.yanal_medyan(3), iz.taraf, iz.z_medyan(3))
         if serit is None:
             return []
         if iz.kararli_serit is None:

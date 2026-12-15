@@ -7,11 +7,11 @@
 - **Veri:** `trafik.mp4` – 150 saniye, 1920×1080, 29,97 kare/sn; iki yönlü, yön başına {'gelen': 4, 'giden': 4} şeritli otoyol; elde tutulan (titreşen ve eğilen) kamera.
 - **Sistem:** YOLOv8n (COCO) + ByteTrack, iki aşamalı görüntü sabitleme (ORB + RANSAC, Lucas–Kanade), kaçış noktası kalibrasyonu, iz bazlı renk oylaması.
 - **Sayım çizgisi:** kameradan 68 m; yoğunluk bölgesi 39–107 m; özet penceresi 15 sn.
-- **Donanım:** yalnızca CPU; işlem hızı 5.0 kare/sn.
+- **Donanım:** yalnızca CPU; işlem hızı 6.6 kare/sn.
 
 ## 2. Birim testleri
 
-- Sonuç: **BAŞARILI** – `70 passed in 11.26s`
+- Sonuç: **BAŞARILI** – `77 passed in 22.45s`
 - Kapsam: trafik akışı formülleri, HCM hizmet düzeyi eşikleri, Greenshields EKK uydurması, çizgi geçiş sayımı (titreşimde çift sayım olmaması), ters yön, şerit değiştirme kararlılığı, duran araç, takip aralığı, kalibrasyon dönüşümlerinin tersinirliği ve **bilinen parametrelerle çizilmiş sentetik yolda otomatik kalibrasyonun parametreleri geri bulması**.
 
 ## 3. Sayım doğruluğu (insan sayımıyla kıyas)
@@ -22,7 +22,7 @@ Bu dönem insan sayımı yapılmamıştır. Sayımın dayandığı araç tespiti
 
 Renk, aracın görüldüğü tüm uygun karelerde asfalta göre ışığı düzeltilmiş gövde bölgesinden oylanır; oylar yetersiz veya dağınıksa sistem 'belirsiz' der.
 
-Bu dönem insan etiketiyle renk doğruluğu ölçülmemiştir. Sistem 329 araçtan 309 tanesinde (%94) renge karar vermiş, kalanını 'belirsiz' bırakmıştır. Kör etiketleme aracı hazırdır (`python araclar/renk_etiketle.py`); etiketleme yapılırsa bu bölüm otomatik dolar.
+Bu dönem insan etiketiyle renk doğruluğu ölçülmemiştir. Sistem 329 araçtan 308 tanesinde (%94) renge karar vermiş, kalanını 'belirsiz' bırakmıştır. Kör etiketleme aracı hazırdır (`python araclar/renk_etiketle.py`); etiketleme yapılırsa bu bölüm otomatik dolar.
 
 ## 5. İç tutarlılık: iki bağımsız hız tahmini
 
@@ -76,7 +76,7 @@ Video 4 ayrık kare kümesine bölündü; her kümeden ayrı arka plan üretilip
 
 ## 10. Performans
 
-- Uçtan uca işlem hızı (PyTorch, CPU): 5.0 kare/sn
+- Uçtan uca işlem hızı (PyTorch, CPU): 6.6 kare/sn
 - Yalnız model çıkarımı: PyTorch 28.6 → OpenVINO 43.1 kare/sn (**1.51×**); iki modelin tespit sayısı karelerin %97'inde birebir aynı.
 
 ## 11. Genelleme testi (hiç görülmemiş videolar)
@@ -85,7 +85,7 @@ Sistem, geliştirmede kullanılmamış beş videoda (İngiltere, Avrupa, ABD; k�
 
 | Video | Trafik yönü (bulunan) | Kalibrasyon güveni | Gelen / giden | Ortanca hız | Sabitleme |
 |---|---|---|---|---|---|
-| abd_otoyol_drone | sağdan akan | orta | 23 / 13 | 13.1 km/sa | %100 |
+| abd_otoyol_drone | sağdan akan | yüksek | 22 / 5 | 51.2 km/sa | %100 |
 | avrupa_otoyol | sağdan akan | orta | 9 / 11 | 95.9 km/sa | %100 |
 | avrupa_otoyol_tek_yon | sağdan akan | orta | 21 / 0 | 108.5 km/sa | %100 |
 | ingiltere_otoyol_b | soldan akan | orta | 25 / 10 | 104.1 km/sa | %100 |

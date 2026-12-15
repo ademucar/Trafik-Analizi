@@ -26,10 +26,9 @@ import numpy as np
 import pandas as pd
 
 from .ayarlar import ARAC_SINIFLARI, BINEK_ARAC_ESDEGERI, CIKTI_KLASORU, AnalizAyarlari
-from .genel_kalibrasyon import arac_maskesi, genel_kalibre, goruntu_boyutu_sec, iz_topla, takipciyi_sifirla
+from .genel_kalibrasyon import genel_kalibre, goruntu_boyutu_sec, iz_topla, sabitleyici_kur, takipciyi_sifirla
 from .kalibrasyon import YolKalibrasyonu, kalibrasyon_ciz, otomatik_kalibre
-from .kamera import GoruntuSabitleyici
-from .renk import RenkTahmincisi, yol_ornek_noktalari
+from .renk import BELIRSIZ, RENK_BGR, RenkTahmincisi, yol_ornek_noktalari
 from .ozet import (ANOMALI_SUTUNLARI, GECIS_SUTUNLARI, IZ_SUTUNLARI, KARE_SUTUNLARI, genel_ozet,
                    nan_temizle, pencere_ozetleri, takip_araligi_ekle)
 from .sayim import IzYoneticisi
@@ -166,30 +165,87 @@ def plaka_bulaniklastir(kare: np.ndarray, kutular, min_genislik: int = 120) -> N
             kare[by1:by2, bx1:bx2] = cv2.resize(kucuk, (bolge.shape[1], bolge.shape[0]), interpolation=cv2.INTER_NEAREST)
 
 
+@dataclass
+class Bolge:
+    """Bir karedeki ölçüm uzaklıkları (m, referans karenin yol koordinatlarında)."""
+    sayim: float
+    bolge_yakin: float
+    bolge_uzak: float
+    gecerli_yakin: float
+    gecerli_uzak: float
+
+
+class KayanBolge:
+    """Ölçüm bölgesi ve sayım çizgisi görüntü satırlarına bağlıdır, yere değil.
+
+    Yalnızca ilerleyen kamerada (ileri uçan dron) kullanılır: referans karede bölge hangi
+    görüntü satırlarındaysa, her karede o satırların gördüğü yer ölçülür (satır noktası
+    kare -> referans homografisiyle yola taşınır); bölge kamerayla birlikte ilerler ve
+    görüntüden çıkmaz. Uzaklıklar referans karenin yol koordinatlarında olduğundan hızlar
+    yine yere göre ölçülür. Yerinde duran kamera dönse ya da titrese de bölge yerde sabit
+    kalır (``ilerliyor=False``); aksi hâlde dönen kamerada sayım çizgisi yolda kayardı.
+    """
+
+    def __init__(self, kal: YolKalibrasyonu, ay: AnalizAyarlari):
+        self.kal = kal
+        self.temel = Bolge(ay.sayim_mesafesi, ay.bolge_yakin, ay.bolge_uzak, ay.gecerli_yakin, ay.gecerli_uzak)
+        taraf = "sol" if kal.serit_adedi("sol") else "sag"
+        self._noktalar = np.float32([[kal.goruntu_noktasi(z, 0.0, taraf)] for z in vars(self.temel).values()])
+        self.son = self.temel
+
+    def guncelle(self, h: np.ndarray, ilerliyor: bool = True) -> Bolge:
+        if not ilerliyor:
+            self.son = self.temel
+            return self.son
+        y = cv2.perspectiveTransform(self._noktalar, h)[:, 0, 1] - self.kal.ufuk_y
+        if (y > 1.0).all():
+            z = self.kal.boyuna_k / y
+            if np.all(np.diff(z[[3, 1, 0, 2, 4]]) >= 0):   # sıra korunmuş (yakın < sayım < uzak)
+                self.son = Bolge(*map(float, z))
+        return self.son
+
+    def uzunluk_orani(self) -> float:
+        """Temel yoğunluk bölgesi uzunluğunun anlık uzunluğa oranı (yoğunluk düzeltmesi)."""
+        return (self.temel.bolge_uzak - self.temel.bolge_yakin) / max(self.son.bolge_uzak - self.son.bolge_yakin, 1e-6)
+
+
 class _Cizici:
     """Referans karede tanımlı yol geometrisini anlık kareye geri yansıtır."""
 
     def __init__(self, kal: YolKalibrasyonu, ay: AnalizAyarlari):
         self.kal, self.ay = kal, ay
         self.cizgiler: list[tuple[np.ndarray, tuple, int]] = []
+        self._bolge: Bolge | None = None
+        self.bolge = Bolge(ay.sayim_mesafesi, ay.bolge_yakin, ay.bolge_uzak, ay.gecerli_yakin, ay.gecerli_uzak)
+        self._kur(self.bolge)
+
+    def _kur(self, b: Bolge) -> None:
+        """Çizgileri verilen bölge için hazırlar (bölge belirgin biçimde değişmediyse yeniden kurmaz)."""
+        if self._bolge is not None and max(abs(u - v) for u, v in zip(vars(b).values(), vars(self._bolge).values())) < 0.2:
+            return
+        kal = self.kal
+        self._bolge = self.bolge = b
+        self.cizgiler = []
         for taraf in ("sol", "sag"):
             n_serit = kal.serit_adedi(taraf)
             if n_serit == 0:
                 continue
-            genislik = n_serit * kal.serit_genisligi
-            for z, renk, kalinlik in ((ay.sayim_mesafesi, (0, 0, 255), 3),
-                                      (ay.bolge_yakin, (80, 220, 80), 2), (ay.bolge_uzak, (80, 220, 80), 2)):
-                p = np.array([kal.goruntu_noktasi(z, 0, taraf), kal.goruntu_noktasi(z, genislik, taraf)], np.float32)
+            for z, renk, kalinlik in ((b.sayim, (0, 0, 255), 3),
+                                      (b.bolge_yakin, (80, 220, 80), 2), (b.bolge_uzak, (80, 220, 80), 2)):
+                p = np.array([kal.goruntu_noktasi(z, kal.sinir_yanal(taraf, 0, z), taraf),
+                              kal.goruntu_noktasi(z, kal.sinir_yanal(taraf, n_serit, z), taraf)], np.float32)
                 self.cizgiler.append((p, renk, kalinlik))
-            for n in range(n_serit + 1):   # şerit sınırları: açık sarı (virajda eğri)
-                p = kal.serit_cizgisi(n * kal.serit_genisligi, taraf, ay.gecerli_yakin, ay.gecerli_uzak)
+            for n in range(n_serit + 1):   # şerit sınırları: açık sarı, yoldaki boyalı çizgilerin üstünde
+                p = kal.sinir_cizgisi(taraf, n, b.gecerli_yakin, b.gecerli_uzak)
                 self.cizgiler.append((p, (110, 225, 255), 2))
 
-    def ciz(self, kare, h_ters, kutular, sayac, ozet_satir) -> np.ndarray:
+    def ciz(self, kare, h_ters, kutular, sayac, ozet_satir, bolge: Bolge | None = None) -> np.ndarray:
         """Sade işaretleme: ince kutular, yalnızca okunabilir büyüklükteki araçlara küçük
         hız etiketi (etiketler üst üste binmez), yarı saydam yol çizgileri ve sayaç.
         Bütün boyutlar kare yüksekliğine göre ölçeklenir (720p ile 4K aynı görünür)."""
         plaka_bulaniklastir(kare, kutular)
+        if bolge is not None:
+            self._kur(bolge)
         s = kare.shape[0] / 1080.0
         yazi = cv2.FONT_HERSHEY_SIMPLEX
         ince = max(1, round(1.5 * s))
@@ -210,11 +266,13 @@ class _Cizici:
         for x1, y1, x2, y2, iz_id, sinif, yon, hiz, serit, arac_rengi in sorted(kutular, key=lambda k: -k[3]):
             if hiz is None or (y2 - y1) < 40 * s:
                 continue
-            etiket = f"{hiz:.0f} km/sa" + (f"  S{serit}" if serit else "")
+            renkli = arac_rengi is not None and arac_rengi in RENK_BGR and arac_rengi != BELIRSIZ
+            etiket = f"{hiz:.0f} km/sa" + (f"  S{serit}" if serit else "") + (f"  {arac_rengi}" if renkli else "")
             (tw, th), taban = cv2.getTextSize(etiket, yazi, olcek_yazi, kalin_yazi)
             bosluk = max(2, round(4 * s))
+            kare_boy = th if renkli else 0          # rengin küçük örnek karesi
             ex1, ey2 = x1, y1 - 1
-            ex2, ey1 = ex1 + tw + 2 * bosluk, ey2 - th - taban - 2 * bosluk
+            ex2, ey1 = ex1 + tw + 2 * bosluk + (kare_boy + bosluk if renkli else 0), ey2 - th - taban - 2 * bosluk
             if ey1 < 0:
                 ey1, ey2 = y1 + 1, y1 + th + taban + 2 * bosluk + 1
             dikdortgen = (ex1, ey1, ex2, ey2)
@@ -222,7 +280,13 @@ class _Cizici:
                 continue
             dolu.append(dikdortgen)
             cv2.rectangle(kare, (ex1, ey1), (ex2, ey2), (30, 30, 30), -1)
-            cv2.putText(kare, etiket, (ex1 + bosluk, ey2 - bosluk - taban // 2), yazi, olcek_yazi,
+            yx = ex1 + bosluk
+            if renkli:
+                ky = ey2 - bosluk - taban // 2
+                cv2.rectangle(kare, (yx, ky - kare_boy), (yx + kare_boy, ky), RENK_BGR[arac_rengi], -1)
+                cv2.rectangle(kare, (yx, ky - kare_boy), (yx + kare_boy, ky), (200, 200, 200), 1)
+                yx += kare_boy + bosluk
+            cv2.putText(kare, etiket, (yx, ey2 - bosluk - taban // 2), yazi, olcek_yazi,
                         (245, 245, 245), kalin_yazi, cv2.LINE_AA)
 
         # sayaç: sol üstte küçük, yarı saydam kutu
@@ -248,7 +312,8 @@ class _Cizici:
         refuj = 2.0
         yarim = max(kal.serit_adedi("sol"), kal.serit_adedi("sag"), 1) * kal.serit_genisligi + refuj
         w = int(2 * yarim * olcek) + 20
-        z0, z1 = ay.gecerli_yakin, ay.gecerli_uzak
+        b = self.bolge
+        z0, z1 = b.gecerli_yakin, b.gecerli_uzak
         olcek = min(olcek, 240.0 / max(z1 - z0, 1.0))  # uzun aralıkta harita ekrana sığsın
         h = int((z1 - z0) * olcek) + 20
         tuval = np.full((h, w, 3), 45, np.uint8)
@@ -256,12 +321,13 @@ class _Cizici:
         def px(x, z):
             return int(10 + (x + yarim) * olcek), int(10 + (z1 - z) * olcek)
 
+        zs = np.linspace(z0, z1, 30)
         for taraf, isaret in (("sol", -1), ("sag", 1)):
             for n in range(kal.serit_adedi(taraf) + 1):
-                x = isaret * (refuj + n * kal.serit_genisligi)
+                q = np.int32([px(isaret * (refuj + kal.sinir_yanal(taraf, n, float(z))), float(z)) for z in zs])
                 renk = (0, 200, 255) if n == 0 else (170, 170, 170)
-                cv2.line(tuval, px(x, z0), px(x, z1), renk, 1)
-        for z, renk in ((ay.sayim_mesafesi, (0, 0, 255)), (ay.bolge_yakin, (80, 220, 80)), (ay.bolge_uzak, (80, 220, 80))):
+                cv2.polylines(tuval, [q], False, renk, 1)
+        for z, renk in ((b.sayim, (0, 0, 255)), (b.bolge_yakin, (80, 220, 80)), (b.bolge_uzak, (80, 220, 80))):
             cv2.line(tuval, px(-yarim, z), px(yarim, z), renk, 1)
         for yanal, z, taraf, hiz in noktalar:
             if not (z0 <= z <= z1):
@@ -329,10 +395,12 @@ class VideoAnalizci:
         ay = olcum_ayarlarini_uygula(self.ay, kal)
         if not (klasor / "kalibrasyon.jpg").exists():
             _jpg_yaz(klasor / "kalibrasyon.jpg", kalibrasyon_ciz(referans, kal, _ciz_uzakliklari(kal)))
-        sabitleyici = GoruntuSabitleyici(referans, maske=arac_maskesi(referans, self.model, self.imgsz))
+        sabitleyici = sabitleyici_kur(video_yolu, referans, self.model, self.imgsz)
         cizici = _Cizici(kal, ay)
+        kayan = KayanBolge(kal, ay)
         renkci = RenkTahmincisi()
         yol_noktalari = yol_ornek_noktalari(kal, (ay.bolge_yakin, ay.bolge_uzak)).reshape(-1, 1, 2)
+        yol_bolgesi = kayan.temel
 
         video = cv2.VideoCapture(cv2_yolu(video_yolu))
         fps = video.get(cv2.CAP_PROP_FPS) or 30.0
@@ -374,6 +442,11 @@ class VideoAnalizci:
                                      imgsz=self.imgsz, classes=siniflar, verbose=False)[0]
             # tespit hizalamadan önce: araçlar hizalamada öznitelik olarak kullanılmaz
             hz = sabitleyici.hizala(kare, None if sonuc.boxes is None else sonuc.boxes.xyxy.cpu().numpy())
+            b = kayan.guncelle(hz.h, sabitleyici.yol_kipi)
+            yonetici.cizgi_z, yonetici.gecerli_z = b.sayim, (b.gecerli_yakin, b.gecerli_uzak)
+            if abs(b.bolge_yakin - yol_bolgesi.bolge_yakin) + abs(b.bolge_uzak - yol_bolgesi.bolge_uzak) > 1.0:
+                yol_noktalari = yol_ornek_noktalari(kal, (b.bolge_yakin, b.bolge_uzak)).reshape(-1, 1, 2)
+                yol_bolgesi = b
 
             bolge_bae = {"gelen": 0.0, "giden": 0.0}
             bolge_adet = {"gelen": 0, "giden": 0}
@@ -409,20 +482,23 @@ class VideoAnalizci:
                                          round(gecis.guven, 3), gecis.supheli])
                     for a in yeni_anomali:
                         anomaliler.append([round(a.zaman, 3), a.kare, a.iz_id, a.tur, a.yon, a.detay])
-                    if ay.bolge_yakin <= z <= ay.bolge_uzak:
+                    if b.bolge_yakin <= z <= b.bolge_uzak:
                         bolge_bae[yon] += BINEK_ARAC_ESDEGERI[iz.sinif]
                         bolge_adet[yon] += 1
                     kenarda = y2 >= yukseklik - 3 or x1 <= 2 or x2 >= genislik - 3  # kutu kesik: yer noktası yanlış
-                    if ay.gecerli_yakin <= z <= ay.gecerli_uzak and not kenarda:
+                    olculur = b.gecerli_yakin <= z <= b.gecerli_uzak
+                    if olculur and not kenarda:
                         iz_kayit.append([round(zaman, 3), int(iz_id), round(z, 2),
                                          round(-yanal if taraf == "sol" else yanal, 2), yon,
                                          None if hiz is None else round(hiz, 1)])
                         kus.append((yanal, z, taraf, hiz))
-                    serit = kal.serit(yanal, taraf) if ay.gecerli_yakin <= z <= ay.gecerli_uzak else None
-                    cizilecek.append((x1, y1, x2, y2, int(iz_id), iz.sinif, yon,
-                                      hiz if ay.gecerli_yakin <= z <= ay.gecerli_uzak else None, serit,
+                    serit = kal.serit(yanal, taraf, z) if olculur else None
+                    cizilecek.append((x1, y1, x2, y2, int(iz_id), iz.sinif, yon, hiz if olculur else None, serit,
                                       renkci.anlik(int(iz_id))))
 
+            # bölge uzunluğu kamera hareketiyle değişebilir: yoğunluk temel uzunluğa göre ölçeklenir
+            oran = kayan.uzunluk_orani()
+            bolge_bae = {k: v * oran for k, v in bolge_bae.items()}
             kare_kayit.append([round(zaman, 3), kare_no, bolge_bae["gelen"], bolge_bae["giden"],
                                bolge_adet["gelen"], bolge_adet["giden"], len(guvenler),
                                round(float(np.mean(guvenler)), 3) if guvenler else None,
@@ -433,7 +509,7 @@ class VideoAnalizci:
             gorsel_gerekli = yazici is not None or (onizleme and islenen % onizleme_araligi == 0)
             if gorsel_gerekli:
                 durum = f"t={zaman:5.1f}s  sabitleme {'OK' if hz.basarili else 'YOK'}  sapma {hz.sapma:.0f}px"
-                isaretli = cizici.ciz(kare, np.linalg.inv(hz.h), cizilecek, sayac, durum)
+                isaretli = cizici.ciz(kare, np.linalg.inv(hz.h), cizilecek, sayac, durum, b)
                 isaretli = cv2.resize(isaretli, cikti_boyut, interpolation=cv2.INTER_AREA)
                 harita = cizici.kusbakisi(kus)
                 hh, hw = harita.shape[:2]

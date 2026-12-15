@@ -61,3 +61,25 @@ def test_ani_sicramada_kaba_hizalamaya_doner(sahne):
     r = sab.hizala(cv2.warpPerspective(sahne, sicrama, (G, Y), borderMode=cv2.BORDER_REFLECT))
     assert r.basarili
     assert hata(r.h, np.linalg.inv(sicrama)) < 0.5
+
+
+def test_ilerleyen_kamerada_yol_bolgesine_gecer(sahne):
+    """Sabit kamera bütün sahneyi kullanır; görüntü referansa göre belirgin büyüyünce
+    (ileri uçan dron) sabitleyici öznitelikleri yalnızca yol bölgesinden almaya geçer."""
+    yol = np.zeros((Y, G), np.uint8)
+    yol[300:, 200:1080] = 255
+    merkez = np.array([[1, 0, -G / 2], [0, 1, -Y / 2], [0, 0, 1]])
+
+    def yakinlas(o):
+        return np.linalg.inv(merkez) @ np.diag([o, o, 1.0]) @ merkez
+
+    sab = GoruntuSabitleyici(sahne, yol_maskesi=yol)
+    for t in np.linspace(0, 2, 10):
+        sab.hizala(cv2.warpPerspective(sahne, kamera_hareketi(t), (G, Y), borderMode=cv2.BORDER_REFLECT))
+    assert not sab.yol_kipi
+    for o in np.linspace(1.0, 1.3, 16):
+        hareket = yakinlas(o)
+        r = sab.hizala(cv2.warpPerspective(sahne, hareket, (G, Y), borderMode=cv2.BORDER_REFLECT))
+        assert r.basarili
+    assert sab.yol_kipi
+    assert hata(r.h, np.linalg.inv(hareket)) < 1.0

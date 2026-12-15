@@ -36,6 +36,12 @@ Adımlar:
      uydurulur. Viraj ölçüm hatasını belirgin biçimde azaltıyorsa arka plan
      ve izler bu kayma çıkarılarak “düzeltilir” ve 3–6. adımlar düzeltilmiş
      görüntüde yinelenir; şeritler videoda eğri olarak çizilir.
+  8. **Çizgiye oturtma.** Eşit aralıklı model gerçek yolda her sınırı tam
+     tutturamaz (şeritler eşit genişlikte değildir, şerit birleşir, kenar
+     genişler). Her sınır, modelin öngördüğü yerden başlayarak boyalı çizgi
+     boyunca ayrı ayrı izlenir; modele bir yerde değen, model çizgisinden
+     belirgin biçimde daha çok boya üstünden geçen ve komşusunu kesmeyen
+     çizgi kabul edilir. Şerit ataması ve çizim bu çizgilere göre yapılır.
 """
 
 from __future__ import annotations
@@ -47,7 +53,7 @@ import warnings
 import cv2
 import numpy as np
 
-from .kamera import GoruntuSabitleyici
+from .kamera import GoruntuSabitleyici, sabitleme_maskesi
 from .yol import cv2_yolu
 
 OTOMOBIL = 2
@@ -89,8 +95,28 @@ def takipciyi_sifirla(model) -> None:
                                  if getattr(getattr(f, "func", f), "__module__", "") != "ultralytics.trackers.track"]
 
 
-def arac_maskesi(kare: np.ndarray, model, imgsz: int | tuple = 960) -> np.ndarray:
-    """Görüntü sabitleme için öznitelik maskesi: araç kutuları (biraz genişletilmiş) 0, kalan 255.
+def sabitleyici_kur(video_yolu, referans: np.ndarray, model, imgsz: int | tuple = 960,
+                    bakis_sn: float = 5.0) -> GoruntuSabitleyici:
+    """Referans kareye görüntü sabitleyici kurar. Referans, ``bakis_sn`` saniye sonraki
+    kareyle karşılaştırılır; görüntü belirgin büyümüş ya da küçülmüşse kamera ilerliyordur
+    ve sabitleyici ilk kareden itibaren yalnızca yol yüzeyini kullanır."""
+    sahne, yol = arac_maskesi(referans, model, imgsz)
+    sabitleyici = GoruntuSabitleyici(referans, maske=sahne, yol_maskesi=yol)
+    video = cv2.VideoCapture(cv2_yolu(video_yolu))
+    fps = video.get(cv2.CAP_PROP_FPS) or 30.0
+    toplam = int(video.get(cv2.CAP_PROP_FRAME_COUNT)) or 1
+    video.set(cv2.CAP_PROP_POS_FRAMES, max(0, min(toplam - 1, int(bakis_sn * fps))))
+    ok, kare = video.read()
+    video.release()
+    if ok and sabitleyici.ilerliyor_mu(kare):
+        sabitleyici.yol_kipine_gec()
+    return sabitleyici
+
+
+def arac_maskesi(kare: np.ndarray, model, imgsz: int | tuple = 960) -> tuple[np.ndarray, np.ndarray]:
+    """Görüntü sabitleme için referans karenin öznitelik maskeleri: (araçlar hariç bütün sahne,
+    araçlar hariç yol bölgesi); bkz. ``kamera.sabitleme_maskesi``. Sırasıyla
+    ``GoruntuSabitleyici``'nin ``maske`` ve ``yol_maskesi`` parametrelerine verilir.
 
     Küçük araçlar da maskelensin diye en az 960 piksellik çıkarım yapılır; sabit girdili
     (OpenVINO) modelde ``imgsz`` bir (yükseklik, genişlik) çiftidir ve olduğu gibi kullanılır.
@@ -99,11 +125,8 @@ def arac_maskesi(kare: np.ndarray, model, imgsz: int | tuple = 960) -> np.ndarra
         imgsz = max(int(imgsz), 960)
     kutular = model.predict(kare, imgsz=imgsz, conf=0.2, classes=ARAC_SINIFLARI, verbose=False)[0].boxes
     takipciyi_sifirla(model)   # sonraki track çağrısı temiz bir takipçiyle başlasın
-    maske = np.full(kare.shape[:2], 255, np.uint8)
-    for x1, y1, x2, y2 in (kutular.xyxy.cpu().numpy() if kutular is not None else []):
-        gx, gy = 0.15 * (x2 - x1), 0.15 * (y2 - y1)
-        maske[max(0, int(y1 - gy)):int(y2 + gy) + 1, max(0, int(x1 - gx)):int(x2 + gx) + 1] = 0
-    return maske
+    k = kutular.xyxy.cpu().numpy() if kutular is not None else None
+    return sabitleme_maskesi(k, kare.shape[:2], min_arac=10 ** 9), sabitleme_maskesi(k, kare.shape[:2])
 
 
 def iz_topla(video_yolu: str | Path, model, en_fazla_sn: float = 60.0, hedef_fps: float = 10.0,
@@ -121,7 +144,7 @@ def iz_topla(video_yolu: str | Path, model, en_fazla_sn: float = 60.0, hedef_fps
     son = min(toplam, int(en_fazla_sn * fps))
     adim = max(1, int(round(fps / hedef_fps)))
     h, w = referans.shape[:2]
-    sabitleyici = GoruntuSabitleyici(referans, maske=arac_maskesi(referans, model, imgsz))
+    sabitleyici = sabitleyici_kur(video_yolu, referans, model, imgsz)
     arka_kareler: list[np.ndarray] = []
     arka_adim = max(1, (son // adim) // arka_plan_adedi)
 
@@ -672,11 +695,17 @@ HEDEF_SERBEST_HIZ = 105.0
 
 
 def kesikli_farklari(goruntu: np.ndarray, xk: float, yu: float, egimler: list[float], ys: np.ndarray,
-                     tolerans: float) -> list[float]:
-    """Verilen çizgiler boyunca ardışık kesikli çizgi merkezleri arasındaki 1/(y−y_u) farkları."""
+                     tolerans: float, agirlikli: bool = False):
+    """Verilen çizgiler boyunca ardışık kesikli çizgi merkezleri arasındaki 1/(y−y_u) farkları.
+
+    ``agirlikli``: (farklar, ağırlıklar) döner. Görüntüde birbirine çok yakın (kare
+    yüksekliğinin %3'ünden az) çiftler atılır: uzakta çizgiler sıkışır, kıvrılan yolda ışından
+    ayrılır ve merkezleri birkaç piksel hatayla ölçülür. Kalan çiftlerin ağırlığı piksel
+    uzaklığıdır (yakındaki, büyük görünen çizgiler daha kesin ölçülür)."""
     from .kalibrasyon import _isin_profili, _kesikli_merkezleri
 
-    farklar = []
+    farklar, agirliklar = [], []
+    min_px = 0.03 * goruntu.shape[0]
     for egim in egimler:
         profil = _isin_profili(goruntu, xk, yu, egim, ys, tolerans)
         if profil.max() <= 0:
@@ -685,17 +714,92 @@ def kesikli_farklari(goruntu: np.ndarray, xk: float, yu: float, egimler: list[fl
         merkezler = _kesikli_merkezleri(profil, ys, esik)
         if len(merkezler) < 3:
             continue
-        ters = [1 / (m - yu) for m in merkezler]
-        farklar += [ters[i] - ters[i + 1] for i in range(len(ters) - 1)]
-    return farklar
+        for a, b in zip(merkezler[:-1], merkezler[1:]):
+            if agirlikli and b - a < min_px:
+                continue
+            farklar.append(1 / (a - yu) - 1 / (b - yu))
+            agirliklar.append(b - a)
+    return (farklar, agirliklar) if agirlikli else farklar
 
 
-def k_kesikliden(farklar: list[float]) -> tuple[float, float] | None:
-    """Kesikli çizgi periyodu başına K (K / periyot_m) ve göreli saçılım."""
+def k_fiziksel_aralik(l_olcek: float, yu: float, w: int, h: int,
+                      gorus_acisi: tuple[float, float] = (19.0, 110.0)) -> tuple[float, float]:
+    """Yanal ölçekle tutarlı boyuna ölçek (K) aralığı.
+
+    İğne deliği kamerada, odak uzaklığı f (piksel) ve kameranın aşağı bakış açısı θ ise
+    yoldaki bir noktanın ufka uzaklığı y − y_u = f·H / (cos θ · Z_c) olur (H: kamera yüksekliği).
+    Buradan yanal ölçek H / cos θ, boyuna ölçek K = f·H / cos² θ ve tan θ = (h/2 − y_u) / f
+    bulunur; yani K = yanal ölçek · √(f² + (h/2 − y_u)²). Yatay görüş açısı makul bir aralıkta
+    tutulunca K'nın alabileceği değerler sınırlanır: kesikli çizgi periyodunun yanlış katına
+    (harmoniğine) kilitlenen ölçüm, örneğin dron görüntüsünde, böylece elenir.
+    """
+    d = h / 2 - yu
+    f = [0.5 * w / np.tan(np.radians(a / 2)) for a in (gorus_acisi[1], gorus_acisi[0])]
+    return float(l_olcek * np.hypot(f[0], d)), float(l_olcek * np.hypot(f[1], d))
+
+
+def gorus_acisi(k: float, l_olcek: float, yu: float, w: int, h: int) -> float | None:
+    """Boyuna ve yanal ölçeğin birlikte gerektirdiği yatay görüş açısı (derece); bkz.
+    ``k_fiziksel_aralik``. İki ölçek hiçbir kamerayla tutarlı değilse None."""
+    q = (k / l_olcek) ** 2 - (h / 2 - yu) ** 2
+    return float(2 * np.degrees(np.arctan(0.5 * w / np.sqrt(q)))) if q > 0 else None
+
+
+def _olagan_aci(k: float, l_olcek: float, yu: float, w: int, h: int, aralik=(25.0, 100.0)) -> bool:
+    a = gorus_acisi(k, l_olcek, yu, w, h)
+    return a is not None and aralik[0] <= a <= aralik[1]
+
+
+def k_yogunluktan(farklar: list[float], agirliklar: list[float],
+                  k_aralik: tuple[float, float]) -> tuple[float, float] | None:
+    """Ardışık kesikli çizgi çiftlerinin en sık verdiği tek-periyot ölçeği (K / periyot_m).
+
+    Her çift (piksel uzaklığıyla ağırlıklı) bir K önerir; fiziksel aralıkta önerilerin
+    yoğunluk tepesi alınır. Tepe, bir çizginin atlandığı 2–3 periyotluk çiftlerden geliyorsa
+    (tepenin yarısında / üçte birinde de yeterli destek varsa) o alınır."""
+    from .kalibrasyon import KESIKLI_PERIYOT_M
+
+    if len(farklar) < 3:
+        return None
+    oneri = KESIKLI_PERIYOT_M / np.asarray(farklar, float)
+    w = np.asarray(agirliklar, float)
+    alt = k_aralik[0] * KESIKLI_PERIYOT_M / max(KESIKLI_STANDARTLARI.values())
+    ust = k_aralik[1] * KESIKLI_PERIYOT_M / min(KESIKLI_STANDARTLARI.values())
+    secili = (oneri >= alt / 4) & (oneri <= ust)   # 4 periyottan uzun ya da bir periyottan kısa çift gürültüdür
+    oneri, w = oneri[secili], w[secili]
+    if len(oneri) < 3:
+        return None
+    izgara = np.exp(np.arange(np.log(alt), np.log(ust), 0.002))
+    yogunluk = (w[None] * np.exp(-0.5 * ((np.log(izgara)[:, None] - np.log(oneri)[None]) / 0.06) ** 2)).sum(1)
+    tepe = izgara[int(np.argmax(yogunluk))]
+    for bol in (3, 2):
+        if tepe / bol >= alt and yogunluk[int(np.argmin(np.abs(izgara - tepe / bol)))] >= 0.5 * yogunluk.max():
+            tepe /= bol
+            break
+    yakin = np.abs(np.log(oneri / tepe)) < 0.12
+    if yakin.sum() < 3:
+        return None
+    k = float(np.average(oneri[yakin], weights=w[yakin]))
+    return k / KESIKLI_PERIYOT_M, float(np.std(oneri[yakin]) / k)
+
+
+def k_kesikliden(farklar, k_aralik: tuple[float, float] | None = None) -> tuple[float, float] | None:
+    """Kesikli çizgi periyodu başına K (K / periyot_m) ve göreli saçılım.
+
+    ``farklar``: farklar listesi ya da (farklar, ağırlıklar). ``k_aralik``: boyuna ölçeğin
+    (metre cinsinden K) fiziksel aralığı; periyot bilinmediği için en kısa ve en uzun standart
+    periyotla genişletilerek kullanılır."""
     from .kalibrasyon import KESIKLI_PERIYOT_M, _periyot_k
 
+    aralik = None
+    if k_aralik:
+        periyotlar = KESIKLI_STANDARTLARI.values()
+        aralik = (k_aralik[0] * KESIKLI_PERIYOT_M / max(periyotlar), k_aralik[1] * KESIKLI_PERIYOT_M / min(periyotlar))
     try:
-        k, std = _periyot_k(farklar)
+        if isinstance(farklar, tuple):
+            k, std = _periyot_k(farklar[0], aralik, farklar[1])
+        else:
+            k, std = _periyot_k(farklar, aralik)
     except RuntimeError:
         return None
     if not np.isfinite(std):
@@ -766,7 +870,23 @@ def genel_kalibre(izler: list[IzVerisi], zemin: np.ndarray, serit_genisligi: flo
 
     Önce yol düz kabul edilerek kalibre edilir; ardından şerit çizgileri izlenip
     viraj aranır. Viraj varsa görüntü ve izler düzeltilip kalibrasyon yinelenir.
+    Son olarak her şerit sınırı yoldaki boyalı çizgiye ayrı ayrı oturtulur.
     """
+    kal, ayrinti = _geometri_kalibre(izler, zemin, serit_genisligi, kesikli_periyot)
+    kal.serit_sinirlari = serit_sinirlarini_oturt(zemin, kal, ayrinti.get("goruntu_turu", "parlak"))
+    oturan = sum(1 for sinirlar in (kal.serit_sinirlari or {}).values() for n, sinir in enumerate(sinirlar)
+                 if max(abs(p[1] - n * kal.serit_genisligi) for p in sinir) > 0.05)
+    if oturan:
+        kal.notlar = (kal.notlar or []) + [
+            f"{oturan} şerit sınırı yoldaki boyalı çizgiye ayrıca oturtuldu (şerit genişlikleri eşit "
+            f"değil, birleşen şerit ya da genişleyen kenar var); şeritler bu çizgilere göre atanır."]
+    ayrinti["oturan_sinir"] = oturan
+    return kal, ayrinti
+
+
+def _geometri_kalibre(izler: list[IzVerisi], zemin: np.ndarray, serit_genisligi: float,
+                      kesikli_periyot: float | None):
+    """Eşit aralıklı şerit modeli (düz ya da virajlı yol); bkz. ``genel_kalibre``."""
     xk, yu, notlar, vp_zayif = _kacis_noktasi(izler, zemin)
     kal, ayrinti = _duz_kalibre(izler, zemin, xk, yu, list(notlar), vp_zayif, serit_genisligi, kesikli_periyot)
     egri = egrilik_kestir(zemin, kal, ayrinti)
@@ -919,10 +1039,23 @@ def _duz_kalibre(izler: list[IzVerisi], zemin: np.ndarray, xk: float, yu: float,
                       if (y := taraflar.get(t)) for ic in [y[0]] for k in range(y[2] + 1)]
     km, km_std, km_kaynak = None, None, None
     for tur in sira:
-        sonuc = k_kesikliden(kesikli_farklari(gorseller[tur], xk, yu, cizgi_egimleri, ys, 0.02 * adim / 0.5))
+        sonuc = k_kesikliden(kesikli_farklari(gorseller[tur], xk, yu, cizgi_egimleri, ys, 0.02 * adim / 0.5),
+                             k_fiziksel_aralik(l_olcek, yu, w, h))
         if sonuc and sonuc[1] < 0.12:
             km, km_std, km_kaynak = sonuc[0], sonuc[1], tur
             break
+    # Periyot uyumu alışılmadık bir kamera açısı gerektiriyorsa (ör. dron görüntüsünde uzaktaki
+    # sıkışık ya da kıvrılan çizgiler harmoniği yanıltır), ardışık çizgi çiftlerinin en sık
+    # verdiği periyoda bakılır; o makul bir açı veriyorsa alınır.
+    if km is None or not _olagan_aci(km * 12.0, l_olcek, yu, w, h):
+        for tur in sira:
+            yedek = k_yogunluktan(*kesikli_farklari(gorseller[tur], xk, yu, cizgi_egimleri, ys, 0.02 * adim / 0.5,
+                                                    agirlikli=True), k_fiziksel_aralik(l_olcek, yu, w, h))
+            if yedek and _olagan_aci(yedek[0] * 12.0, l_olcek, yu, w, h):
+                notlar.append("Kesikli çizgi periyodu, ardışık çizgi çiftlerinin en sık verdiği aralıktan bulundu "
+                              "(periyot uyumu alışılmadık bir kamera açısı veriyordu).")
+                km, km_std, km_kaynak = yedek[0], yedek[1], tur
+                break
 
     degisim = _hiz_degisimleri(ozetler, yu, h)
     sari = _sari_kenar_var_mi(zemin, xk, yu, [y[0] for y in taraflar.values() if y], ys)
@@ -1116,6 +1249,203 @@ def egri_duzelt_izler(izler: list[IzVerisi], yu: float, c: float, sinir: float) 
     from .kalibrasyon import egri_kaymasi
 
     return [replace(iz, x=list(iz.dizi("x") - egri_kaymasi(iz.dizi("y") - yu, c, sinir))) for iz in izler]
+
+
+def _bant_puanlari(goruntu: np.ndarray, yb: np.ndarray, x_tahmin: np.ndarray, kaydir: np.ndarray) -> np.ndarray:
+    """Tahmin edilen çizginin ``kaydir`` kadar yana kaydırılmış hallerinin bant içindeki parlaklığı
+    (bandın en parlak yarısının ortalaması: kesikli çizginin boşlukları puanı düşürmez)."""
+    w = goruntu.shape[1]
+    xs = np.rint(x_tahmin)[None, :] + kaydir[:, None]
+    icerde = (xs >= 1) & (xs < w - 1)
+    xs = np.clip(xs, 1, w - 2).astype(int)
+    yy = np.broadcast_to(yb, xs.shape)
+    v = np.maximum(np.maximum(goruntu[yy, xs - 1], goruntu[yy, xs]), goruntu[yy, xs + 1]) * icerde
+    k = max(1, len(yb) // 2)
+    puan = np.partition(v, -k, axis=1)[:, -k:].mean(1)
+    return np.where(icerde.mean(1) >= 0.8, puan, 0.0)
+
+
+def _cizgi_puani(goruntu: np.ndarray, y_merkez: np.ndarray, x_merkez: np.ndarray, yari: int = 4) -> float:
+    """Bir çizginin boyunca ortalama boya şiddeti (her noktada ±``yari`` satırın en parlak yarısı)."""
+    h = goruntu.shape[0]
+    puanlar = []
+    for y, x in zip(y_merkez, x_merkez):
+        yb = np.arange(max(0, int(y) - yari), min(h, int(y) + yari + 1))
+        puanlar.append(_bant_puanlari(goruntu, yb, np.full(len(yb), x), np.array([0]))[0])
+    return float(np.mean(puanlar)) if puanlar else 0.0
+
+
+def cizgiyi_izle(goruntu: np.ndarray, x_model, ys: np.ndarray, genislik_px, bant_sayisi: int = 24) -> list[tuple]:
+    """Modelin öngördüğü bir şerit sınırını görüntüdeki boyalı çizgiye oturtur.
+
+    ``x_model(y)``: modelin çizgisi, ``genislik_px(y)``: o satırda bir şeridin piksel genişliği.
+    Önce her bantta modelin ±0,14 şerit yakınındaki çizgiler aranır; modele en yakın, güçlü
+    ve kameraya yakın eşleşme tohum olur. Oradan yakına ve uzağa doğru bant bant ilerlenir; her bantta
+    çizgi, son ölçümlerin model çizgisinden sapma eğilimiyle öngörülen yerin ±0,14 şerit
+    yakınında aranır (birleşen şerit, genişleyen kenar ve viraj böylece adım adım izlenir).
+    Dar pencere ve yakınlık ağırlığı, refüj bariyeri ya da bordür gibi komşu parlak yapılara
+    atlamayı önler.
+    Döndürür: (bant orta satırı, ölçülen x, puan) listesi.
+    """
+    sinirlar = np.linspace(ys[0], ys[-1] + 1, bant_sayisi + 1).astype(int)
+    bantlar = [np.arange(sinirlar[b], sinirlar[b + 1]) for b in range(bant_sayisi)]
+    bantlar = [yb for yb in bantlar if len(yb) >= 2]
+    if len(bantlar) < 4:
+        return []
+
+    def ara(b: int, kayma: float, yaricap: float):
+        yb = bantlar[b]
+        yc = float(yb.mean())
+        r = max(2, int(yaricap * genislik_px(yc)))
+        # Zemin düzeyi (medyan) daha geniş bir komşulukta ölçülür: uzakta dar pencereyi
+        # çizginin kendisi doldurur ve tepe medyandan ayrışmaz.
+        r_cevre = max(r, int(0.3 * genislik_px(yc)), 12)
+        kaydir = np.arange(-r_cevre, r_cevre + 1) + int(round(kayma))
+        puan = _bant_puanlari(goruntu, yb, x_model(yb.astype(float)), kaydir)
+        # Aranan yere yakın çizgi yeğlenir: refüj bariyeri ya da bordür gibi parlak ama
+        # uzaktaki yapılar, yakındaki daha sönük boya çizgisinin önüne geçmesin.
+        yakinlik = np.exp(-0.5 * ((kaydir - kayma) / (0.06 * genislik_px(yc))) ** 2)
+        ic = puan[1:-1]
+        aday = ((ic >= puan[:-2]) & (ic >= puan[2:]) & (ic >= max(12.0, 1.6 * float(np.median(puan))))
+                & (np.abs(kaydir[1:-1] - kayma) <= r))
+        if not aday.any():
+            return None
+        i = 1 + int(np.argmax(np.where(aday, ic * yakinlik[1:-1], -1.0)))
+        # çizgi birkaç piksel geniştir: tepe platosunun ağırlık merkezi alınır
+        a, b = i, i
+        while a > 0 and puan[a - 1] >= 0.8 * puan[i]:
+            a -= 1
+        while b < len(puan) - 1 and puan[b + 1] >= 0.8 * puan[i]:
+            b += 1
+        merkez = float(np.average(kaydir[a:b + 1], weights=puan[a:b + 1]))
+        return yc, float(x_model(np.array([yc]))[0] + merkez), float(puan[i])
+
+    tohumlar = []
+    for b in range(len(bantlar)):
+        o = ara(b, 0.0, 0.14)
+        if o is not None:
+            sapma = abs(o[1] - x_model(np.array([o[0]]))[0]) / genislik_px(o[0])
+            if sapma <= 0.12:
+                # Tohum: modele yakın, güçlü ve tercihen yakın bölgede (çizgilerin piksel olarak
+                # birbirinden ayrık olduğu yerde); uzakta bariyer ile kenar çizgisi üst üste biner.
+                puan = o[2] * np.exp(-0.5 * (sapma / 0.06) ** 2) * np.sqrt(genislik_px(o[0]) / genislik_px(ys[-1]))
+                tohumlar.append((puan, b, o))
+    if not tohumlar:
+        return []
+    _, b0, o0 = max(tohumlar)
+    olcumler = {b0: o0}
+    for adim in (1, -1):
+        son: list[tuple] = [o0]
+        kacan, b = 0, b0 + adim
+        while 0 <= b < len(bantlar) and kacan < 4:
+            yc = float(bantlar[b].mean())
+            sapmalar = np.array([(o[0], o[1] - x_model(np.array([o[0]]))[0]) for o in son[-4:]])
+            if len(sapmalar) >= 2 and np.ptp(sapmalar[:, 0]) > 0:
+                kayma = float(np.polyval(np.polyfit(sapmalar[:, 0], sapmalar[:, 1], 1), yc))
+            else:
+                kayma = float(sapmalar[-1, 1])
+            o = ara(b, kayma, 0.14)
+            if o is None:
+                kacan += 1
+            else:
+                kacan = 0
+                olcumler[b] = o
+                son.append(o)
+            b += adim
+    return [olcumler[b] for b in sorted(olcumler)]
+
+
+def serit_sinirlarini_oturt(zemin: np.ndarray, kal, goruntu_turu: str = "parlak") -> dict | None:
+    """Eşit aralıklı şerit modelinin her sınırını yoldaki gerçek boyalı çizgiye oturtur.
+
+    Gerçek yolda şeritler her zaman eşit genişlikte değildir (birleşen şerit, geniş dış şerit,
+    emniyet şeridi). Her sınır ayrı ayrı izlenir; ölçümlere modelden sapma olarak sağlam
+    (aykırı değere dayanıklı) bir ikinci derece eğri uydurulur. Yeterince izlenemeyen ya da
+    komşusuyla kesişen sınır için model çizgisi kalır.
+    Döndürür: ``YolKalibrasyonu.serit_sinirlari`` biçiminde sözlük ya da hiçbiri izlenemediyse None.
+    """
+    h = zemin.shape[0]
+    goruntu = cizgi_goruntuleri(zemin)[goruntu_turu]
+    ay = kal.olcum_araligi or {}
+    z_uzak = 1.15 * float(ay.get("gecerli_uzak", 80.0))
+    y_ust = max(kal.ufuk_y + kal.boyuna_k / z_uzak, kal.ufuk_y + 8, 0)
+    ys = np.arange(int(np.ceil(y_ust)), h - 2)
+    if len(ys) < 40:
+        return None
+    sonuc, oturan = {}, 0
+    for taraf in ("sol", "sag"):
+        n_serit = kal.serit_adedi(taraf)
+        if n_serit == 0:
+            continue
+        olcek = kal.sol_olcek if taraf == "sol" else kal.sag_olcek
+
+        def genislik_px(y, olcek=olcek):
+            return kal.serit_genisligi / olcek * (np.asarray(y, float) - kal.ufuk_y)
+
+        z_ornek = kal.boyuna_k / (np.linspace(ys[0], ys[-1], 30) - kal.ufuk_y)
+        sinirlar = []
+        for n in range(n_serit + 1):
+            yanal_m = n * kal.serit_genisligi
+
+            def x_model(y, yanal_m=yanal_m):
+                return np.array([kal.goruntu_noktasi(kal.boyuna_k / (yy - kal.ufuk_y), yanal_m, taraf)[0]
+                                 for yy in np.atleast_1d(y)])
+
+            olc = cizgiyi_izle(goruntu, x_model, ys, genislik_px)
+            model_siniri = [[round(float(z), 2), round(yanal_m, 3)] for z in z_ornek[::-1]]
+            if len(olc) < 6:
+                sinirlar.append((model_siniri, 0))
+                continue
+            yc = np.array([o[0] for o in olc])
+            sapma = (np.array([o[1] for o in olc]) - x_model(yc)) / genislik_px(yc)   # şerit genişliği biriminde
+            kapsam = np.ptp(yc) / np.ptp(ys)
+            if kapsam < 0.35:
+                sinirlar.append((model_siniri, 0))
+                continue
+            t = (yc - ys[0]) / np.ptp(ys)
+            derece = 2 if len(olc) >= 10 else 1
+            agirlik = np.ones_like(t)
+            for _ in range(5):       # Huber ağırlıklı en küçük kareler
+                kat = np.polyfit(t, sapma, derece, w=np.sqrt(agirlik))
+                artik = np.abs(sapma - np.polyval(kat, t))
+                agirlik = np.where(artik < 0.06, 1.0, 0.06 / np.maximum(artik, 1e-9))
+            # İzlenen çizgi modele bir yerde değmeli: bariyer ya da bordür modele paralel kalır,
+            # birleşen şerit / genişleyen kenar / viraj ise modelle bir yerde çakışıp sonra ayrılır.
+            degme = np.percentile(np.abs(sapma), 20)
+            if np.median(artik) > 0.08 or degme > 0.1:
+                sinirlar.append((model_siniri, 0))
+                continue
+            # Oturtulan çizgi, model çizgisinden belirgin biçimde daha çok boya üstünden geçmeli;
+            # yoksa (ör. sıkışık trafikte araç izlerinin bıraktığı lekeyi izlediyse) model kalır.
+            y_bant = np.linspace(yc.min(), yc.max(), 16)
+            t_bant = (y_bant - ys[0]) / np.ptp(ys)
+            puan_oturan = _cizgi_puani(goruntu, y_bant, x_model(y_bant) + np.polyval(kat, t_bant) * genislik_px(y_bant))
+            puan_model = _cizgi_puani(goruntu, y_bant, x_model(y_bant))
+            if puan_oturan < 1.15 * puan_model:
+                sinirlar.append((model_siniri, 0))
+                continue
+            # ölçülen aralığın dışında sapma (metre olarak) uçtaki değerinde sabit tutulur
+            t_ornek = np.clip((kal.ufuk_y + kal.boyuna_k / z_ornek - ys[0]) / np.ptp(ys), t.min(), t.max())
+            y_ornek = kal.ufuk_y + kal.boyuna_k / z_ornek
+            x_ornek = x_model(y_ornek) + np.polyval(kat, t_ornek) * genislik_px(y_ornek)
+            yanal_ornek = kal.yanal(x_ornek, y_ornek, taraf)
+            sinirlar.append(([[round(float(z), 2), round(float(v), 3)] for z, v in zip(z_ornek[::-1], yanal_ornek[::-1])],
+                             len(olc)))
+        # komşusunu kesen (0,3 m'den fazla yaklaşan) izlenmiş sınır modele döner; zayıf olan önce
+        for _ in range(n_serit + 1):
+            yanallar = np.array([[p[1] for p in s] for s, _ in sinirlar])
+            dar = np.diff(yanallar, axis=0).min(1) < 0.3
+            if not dar.any():
+                break
+            i = int(np.argmax(dar))
+            j = i if sinirlar[i][1] and (not sinirlar[i + 1][1] or sinirlar[i][1] <= sinirlar[i + 1][1]) else i + 1
+            if not sinirlar[j][1]:
+                break
+            z_m = [p[0] for p in sinirlar[j][0]]
+            sinirlar[j] = ([[z, round(j * kal.serit_genisligi, 3)] for z in z_m], 0)
+        oturan += sum(1 for _, d in sinirlar if d)
+        sonuc[taraf] = [s for s, _ in sinirlar]
+    return sonuc if oturan else None
 
 
 def goruntu_boyutu_sec(video_yolu: str | Path, model, ornek: int = 6) -> int:

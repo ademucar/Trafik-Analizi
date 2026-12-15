@@ -8,7 +8,7 @@ Sistem, geliştirilirken hiç kullanılmamış videolarda **videoya özel hiçbi
 
 | Video | Çözünürlük | Süre | Trafik yönü | Şerit (sol / sağ) | Kesikli çizgi | Kalibrasyon güveni |
 |---|---|---|---|---|---|---|
-| abd_otoyol_drone | 1280×720 | 12 sn | sağdan akan | 6 / 4 | 12 m | orta |
+| abd_otoyol_drone | 1280×720 | 12 sn | sağdan akan | 6 / 4 | 12.19 m | yüksek |
 | avrupa_otoyol | 1280×720 | 35 sn | sağdan akan | 2 / 2 | 13 m | orta |
 | avrupa_otoyol_tek_yon | 1280×720 | 31 sn | sağdan akan | 3 / 0 | 9 m | orta |
 | ingiltere_otoyol_b | 1280×720 | 39 sn | soldan akan (İngiltere tipi) | 2 / 2 | 9 m | orta |
@@ -18,11 +18,11 @@ Sistem, geliştirilirken hiç kullanılmamış videolarda **videoya özel hiçbi
 
 | Video | Gelen | Giden | Ortanca hız (km/sa) | Güvenilir pencere | Sabitleme | Görüntü boyutu | İşlem hızı |
 |---|---|---|---|---|---|---|---|
-| abd_otoyol_drone | 23 | 13 | 13.1 | %0 | %100 | 1280 | 3.0 kare/sn |
-| avrupa_otoyol | 9 | 11 | 95.9 | %50 | %100 | 1280 | 7.4 kare/sn |
-| avrupa_otoyol_tek_yon | 21 | 0 | 108.5 | %50 | %100 | 640 | 15.0 kare/sn |
-| ingiltere_otoyol_b | 25 | 10 | 104.1 | %33 | %100 | 1280 | 6.6 kare/sn |
-| ingiltere_yogun_trafik | 50 | 38 | 5.7 | %0 | %100 | 960 | 7.2 kare/sn |
+| abd_otoyol_drone | 22 | 5 | 51.2 | %0 | %100 | 1280 | 2.6 kare/sn |
+| avrupa_otoyol | 9 | 11 | 95.9 | %50 | %100 | 1280 | 6.9 kare/sn |
+| avrupa_otoyol_tek_yon | 21 | 0 | 108.5 | %50 | %100 | 640 | 14.1 kare/sn |
+| ingiltere_otoyol_b | 25 | 10 | 104.1 | %33 | %100 | 1280 | 8.2 kare/sn |
+| ingiltere_yogun_trafik | 50 | 38 | 5.7 | %0 | %100 | 960 | 8.3 kare/sn |
 
 ## 3. Model karşılaştırması (referans: YOLOv8x, 1280 piksel)
 
@@ -40,30 +40,35 @@ Her videonun her saniyesinden bir karede, küçük modellerin bulduğu araç kut
 ## 4. Kalibrasyon notları
 
 **abd_otoyol_drone**
-- Kaçış noktası 23 araç izi ve 315 şerit çizgisi parçasından bulundu.
-- Trafik serbest akışta görünmüyor ya da iz az; kesikli çizgi standardı hızdan seçilemedi, en yaygın standart (12 m) kullanıldı. Mesafe ve hızlar ±%35 kayabilir; gerekirse --kesikli-periyot ile verin.
-- Boyuna ölçek kesikli şerit çizgilerinden (periyot 12 m, Avrupa yaygın (3 m + 9 m / 4,5 m + 7,5 m); ölçüm saçılımı %7.3).
-- Kalibrasyon bölümündeki ortanca araç hızı 10 km/sa.
+- Kaçış noktası 32 araç izi ve 293 şerit çizgisi parçasından bulundu.
+- Kesikli çizgi periyodu, ardışık çizgi çiftlerinin en sık verdiği aralıktan bulundu (periyot uyumu alışılmadık bir kamera açısı veriyordu).
+- Boyuna ölçek kesikli şerit çizgilerinden (periyot 12.19 m, ABD (3 m + 9 m); ölçüm saçılımı %3.6).
+- Kalibrasyon bölümündeki ortanca araç hızı 57 km/sa.
+- 1 şerit sınırı yoldaki boyalı çizgiye ayrıca oturtuldu (şerit genişlikleri eşit değil, birleşen şerit ya da genişleyen kenar var); şeritler bu çizgilere göre atanır.
 
 **avrupa_otoyol**
 - Kaçış noktası 9 araç izi ve 124 şerit çizgisi parçasından bulundu.
 - Yol virajlı (sağa kıvrılıyor, yarıçap ≈ 3.994 m); şerit çizgileri uzağa doğru izlenip ortak eğriye oturtuldu (ölçüm hatası 3.4 → 1.9 px). Şeritler eğri olarak kullanılır.
 - Boyuna ölçek kesikli şerit çizgilerinden (periyot 13 m, Fransa (3 m + 10 m); ölçüm saçılımı %9.0).
 - Kalibrasyon bölümündeki ortanca araç hızı 94 km/sa.
+- 3 şerit sınırı yoldaki boyalı çizgiye ayrıca oturtuldu (şerit genişlikleri eşit değil, birleşen şerit ya da genişleyen kenar var); şeritler bu çizgilere göre atanır.
 
 **avrupa_otoyol_tek_yon**
 - Kaçış noktası 14 araç izi ve 178 şerit çizgisi parçasından bulundu.
 - Boyuna ölçek kesikli şerit çizgilerinden (periyot 9 m, İngiltere otoyol (2 m + 7 m); ölçüm saçılımı %7.8).
 - Kalibrasyon bölümündeki ortanca araç hızı 107 km/sa.
+- 1 şerit sınırı yoldaki boyalı çizgiye ayrıca oturtuldu (şerit genişlikleri eşit değil, birleşen şerit ya da genişleyen kenar var); şeritler bu çizgilere göre atanır.
 
 **ingiltere_otoyol_b**
 - Kaçış noktası 26 araç izi ve 186 şerit çizgisi parçasından bulundu.
 - Boyuna ölçek kesikli şerit çizgilerinden (periyot 9 m, İngiltere otoyol (2 m + 7 m); ölçüm saçılımı %3.5).
 - Kalibrasyon bölümündeki ortanca araç hızı 101 km/sa.
+- 2 şerit sınırı yoldaki boyalı çizgiye ayrıca oturtuldu (şerit genişlikleri eşit değil, birleşen şerit ya da genişleyen kenar var); şeritler bu çizgilere göre atanır.
 
 **ingiltere_yogun_trafik**
 - Kaçış noktası yolun 129 çizgi parçasından bulundu; araç izlerinin gösterdiği nokta çizgilerce desteklenmiyor (sıkışık trafikte kutu tabanı örtülür).
 - Trafik serbest akışta görünmüyor ya da iz az; kesikli çizgi standardı hızdan seçilemedi, en yaygın standart (12 m) kullanıldı. Mesafe ve hızlar ±%35 kayabilir; gerekirse --kesikli-periyot ile verin.
 - Boyuna ölçek kesikli şerit çizgilerinden (periyot 12 m, Avrupa yaygın (3 m + 9 m / 4,5 m + 7,5 m); ölçüm saçılımı %6.6).
 - Kalibrasyon bölümündeki ortanca araç hızı 6 km/sa.
+- 2 şerit sınırı yoldaki boyalı çizgiye ayrıca oturtuldu (şerit genişlikleri eşit değil, birleşen şerit ya da genişleyen kenar var); şeritler bu çizgilere göre atanır.
 

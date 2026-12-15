@@ -216,3 +216,37 @@ def test_takipci_sifirlaninca_geri_cagirmalar_birikmez():
     assert model.predictor is None
     assert sum(isinstance(f, partial) for f in model.callbacks["on_predict_postprocess_end"]) == 1
     assert print in model.callbacks["on_predict_start"]          # başka geri çağırmalar korunur
+
+
+def test_serit_siniri_gercek_cizgiye_oturur():
+    """Dış kenar kameraya yaklaştıkça daralıyor (eşit aralıklı model tutturamaz): sınır gerçek
+    çizgiye oturtulur, diğer sınırlar yerinde kalır ve şerit ataması gerçek çizgiye göre yapılır."""
+    from akis.genel_kalibrasyon import serit_sinirlarini_oturt
+
+    kal = _gercek("gelen")
+    kal.olcum_araligi = {"gecerli_yakin": 15.0, "gecerli_uzak": 80.0}
+    img = np.full((H, W, 3), 85, np.uint8)
+    for taraf in ("sol", "sag"):
+        for k in range(4):
+            if taraf == "sol" and k == 3:
+                continue
+            _cizgi_ciz(img, kal, k * kal.serit_genisligi, taraf, kalinlik=5)
+
+    def dis_kenar(z):
+        return 3 * kal.serit_genisligi - 1.2 * float(np.clip((60 - z) / 45, 0, 1))
+
+    zs = 1 / np.linspace(1 / 9, 1 / 300, 200)
+    p = np.float32([kal.goruntu_noktasi(float(z), dis_kenar(z), "sol") for z in zs])
+    cv2.polylines(img, [np.int32(np.rint(p))], False, (250, 250, 250), 5)
+
+    kal.serit_sinirlari = serit_sinirlarini_oturt(img, kal)
+    assert kal.serit_sinirlari is not None
+    for z in (30.0, 40.0, 70.0):
+        assert kal.sinir_yanal("sol", 3, z) == pytest.approx(dis_kenar(z), abs=0.25)
+        for n in range(3):
+            assert kal.sinir_yanal("sol", n, z) == pytest.approx(n * kal.serit_genisligi, abs=0.2)
+            assert kal.sinir_yanal("sag", n, z) == pytest.approx(n * kal.serit_genisligi, abs=0.2)
+    # daralan kenarın dışında kalan nokta yol dışıdır; eşit aralıklı model onu 3. şeride koyardı
+    assert kal.serit(10.9, "sol", z=30.0) is None
+    assert kal.serit(10.9, "sol") == 3
+    assert kal.serit(9.4, "sol", z=30.0) == 3

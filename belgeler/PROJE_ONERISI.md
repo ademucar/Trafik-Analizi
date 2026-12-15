@@ -247,7 +247,7 @@ Ayrıca 15 şerit değiştirme tespit edilmiş, ters yön ve duran araç olayı 
 
 ![Araç izlerinin yol düzlemindeki görünümü; sekiz düz şerit kolonu kalibrasyonun doğruluğunu gösterir](gorseller/kusbakisi_izler.png)
 
-**Araç rengi.** 329 aracın 309'unda renge karar verilmiş, 20 araç oyları yetersiz veya dağınık olduğu için “belirsiz” bırakılmıştır. Dağılım: siyah %32, gri/gümüş %27, beyaz %25, kırmızı %10, mavi %6. Giden yönde (araçlar arkadan ve gölgede kalan yanlarından görülür) siyah oranı gelen yöne göre belirgin biçimde yüksektir; koyu gri ve lacivert araçların bir kısmının siyaha kaydığı gözlenmiştir. İnsan etiketleriyle renk doğruluğu ölçümü bu dönemin kapsamı dışında bırakılmıştır; bunun için hazırlanan kör etiketleme aracı (`araclar/renk_etiketle.py`) gelecek çalışmada kullanılabilir.
+**Araç rengi.** 329 aracın 308'inde renge karar verilmiş, 21 araç oyları yetersiz veya dağınık olduğu için “belirsiz” bırakılmıştır. Dağılım: siyah %56, gri/gümüş %23, beyaz %11, kırmızı %8, mavi %1. Giden yönde (araçlar arkadan ve gölgede kalan yanlarından görülür) siyah oranı gelen yöne göre belirgin biçimde yüksektir; koyu gri ve lacivert araçların bir kısmının siyaha kaydığı gözlenmiştir. İnsan etiketleriyle renk doğruluğu ölçümü bu dönemin kapsamı dışında bırakılmıştır; bunun için hazırlanan kör etiketleme aracı (`araclar/renk_etiketle.py`) gelecek çalışmada kullanılabilir.
 
 ![Renk tanıma örnekleri: her renkten oy payı en yüksek dört otomobil (plaka bölgeleri gizli)](gorseller/renk_ornekleri.png)
 
@@ -261,11 +261,11 @@ Ayrıca 15 şerit değiştirme tespit edilmiş, ters yön ve duran araç olayı 
 |---|---|---|---|
 | Araç tespit doğruluğu (F1) | ≥ 0,75 | 0,79 (YOLOv8n); 0,87 (YOLOv8m) | Karşılandı |
 | Genelleme (5 yeni video) | ayarsız çalışma, doğru yön | 5 / 5 çalıştı, yön 5 / 5 doğru; 2 videoda sonuçlar güvenilmez işaretlendi | Karşılandı |
-| Renk kararı | ≥ %90 | %94 (309 / 329) | Karşılandı |
+| Renk kararı | ≥ %90 | %94 (308 / 329) | Karşılandı |
 | İki hız tahmininin uyumu | ≤ %15 | %8,7 | Karşılandı |
 | Görüntü sabitleme başarısı | ≥ %95 | %100 | Karşılandı |
 | Kalibrasyon tekrarlanabilirliği | ≤ %5 | en çok %0,8 | Karşılandı |
 | Birim testleri | %100 | 70 / 70 | Karşılandı |
-| İşlem hızı (CPU) | ≥ 10 kare/sn | 640 pikselde ≈10 kare/sn; otomatik seçilen 1280 pikselde 5,0 kare/sn | Kısmen |
+| İşlem hızı (CPU) | ≥ 10 kare/sn | 640 pikselde ≈10 kare/sn; otomatik seçilen 1280 pikselde 6,6 kare/sn | Kısmen |
 
 OpenVINO ile dışa aktarılan model, yalnız çıkarım aşamasında PyTorch'a göre 1,51 kat hızlıdır (43,1 / 28,6 kare/sn) ve karelerin %97'sinde aynı sayıda araç tespit eder.

@@ -75,6 +75,9 @@ class YolKalibrasyonu:
     notlar: list | None = None
     egrilik: float | None = None             # viraj: x kayması = egrilik / (y - y_u)  (px²); None/0: düz yol
     egrilik_siniri: float | None = None      # bu (y - y_u) değerinden ufka doğru kayma teğetle sürer (px)
+    # Boyalı çizgilere tek tek oturtulmuş şerit sınırları: {"sol": [sınır0, sınır1, ...], "sag": [...]};
+    # her sınır [[z, yanal], ...] (z artan). Sınır 0 iç kenardır. Yoksa eşit aralıklı model kullanılır.
+    serit_sinirlari: dict | None = None
 
     # ------------------------------------------------------------------ yapı
     def serit_adedi(self, taraf: str) -> int:
@@ -114,18 +117,41 @@ class YolKalibrasyonu:
             return None
         z = self.boyuna_k / dy
         s = (x - self.kacis_x - self.egri_kaymasi(dy)) / dy
-        if s < (self.sol_sari_egim + self.sag_sari_egim) / 2:
-            taraf, yanal = "sol", (self.sol_sari_egim - s) * self.sol_olcek
-            ham_x = -yanal
-        else:
-            taraf, yanal = "sag", (s - self.sag_sari_egim) * self.sag_olcek
-            ham_x = yanal
-        return z, yanal, taraf, ham_x
+        taraf = "sol" if s < (self.sol_sari_egim + self.sag_sari_egim) / 2 else "sag"
+        yanal = self.yanal(x, y, taraf)
+        return z, yanal, taraf, -yanal if taraf == "sol" else yanal
 
-    def serit(self, yanal: float, taraf: str | None = None) -> int | None:
-        """1 = refüje (iç kenara) en yakın şerit. Yol dışı ise None."""
+    def yanal(self, x, y, taraf: str):
+        """Görüntü noktasının verilen taşıt yolunun iç kenarından dışa doğru uzaklığı (m)."""
+        dy = np.asarray(y, float) - self.ufuk_y
+        s = (np.asarray(x, float) - self.kacis_x - self.egri_kaymasi(dy)) / dy
+        if taraf == "sol":
+            return (self.sol_sari_egim - s) * self.sol_olcek
+        return (s - self.sag_sari_egim) * self.sag_olcek
+
+    def sinir_yanal(self, taraf: str, n: int, z: float) -> float:
+        """n. şerit sınırının z uzaklığındaki yanal konumu (m); 0 = iç kenar."""
+        sinirlar = (self.serit_sinirlari or {}).get(taraf)
+        if not sinirlar or n >= len(sinirlar):
+            return n * self.serit_genisligi
+        p = np.asarray(sinirlar[n], float)
+        return float(np.interp(z, p[:, 0], p[:, 1]))
+
+    def serit(self, yanal: float, taraf: str | None = None, z: float | None = None) -> int | None:
+        """1 = refüje (iç kenara) en yakın şerit. Yol dışı ise None.
+
+        Şerit sınırları boyalı çizgilere oturtulmuşsa (``serit_sinirlari``) ve uzaklık
+        verilmişse şerit, aracın o uzaklıktaki gerçek çizgilere göre konumundan bulunur.
+        """
         n = self.serit_adedi(taraf) if taraf else self.serit_sayisi
-        if n <= 0 or yanal < -0.5 or yanal > n * self.serit_genisligi + 0.5:
+        if n <= 0:
+            return None
+        if z is not None and taraf and (self.serit_sinirlari or {}).get(taraf):
+            b = [self.sinir_yanal(taraf, k, z) for k in range(n + 1)]
+            if yanal < b[0] - 0.5 or yanal > b[-1] + 0.5:
+                return None
+            return int(np.clip(np.searchsorted(b[1:-1], yanal) + 1, 1, n))
+        if yanal < -0.5 or yanal > n * self.serit_genisligi + 0.5:
             return None
         return int(np.clip(yanal // self.serit_genisligi + 1, 1, n))
 
@@ -141,6 +167,13 @@ class YolKalibrasyonu:
         """İç kenardan ``yanal`` m uzaktaki boyuna çizginin görüntüdeki noktaları (virajda eğri)."""
         zs = 1 / np.linspace(1 / z_yakin, 1 / z_uzak, adet if self.egrilik else 2)
         return np.float32([self.goruntu_noktasi(float(z), yanal, taraf) for z in zs])
+
+    def sinir_cizgisi(self, taraf: str, n: int, z_yakin: float, z_uzak: float, adet: int = 40) -> np.ndarray:
+        """n. şerit sınırının görüntüdeki noktaları: varsa boyalı çizgiye oturtulmuş hali."""
+        if not (self.serit_sinirlari or {}).get(taraf):
+            return self.serit_cizgisi(n * self.serit_genisligi, taraf, z_yakin, z_uzak, adet)
+        zs = 1 / np.linspace(1 / z_yakin, 1 / z_uzak, adet)
+        return np.float32([self.goruntu_noktasi(float(z), self.sinir_yanal(taraf, n, float(z)), taraf) for z in zs])
 
     def homografi(self, taraf: str = "sag") -> np.ndarray:
         """(x, y, 1) -> (X, Z, 1) homografi matrisi (rapor için; viraj kayması çıkarılmış x ile)."""
@@ -210,7 +243,8 @@ def _kesikli_merkezleri(profil: np.ndarray, ys: np.ndarray, esik: float = 25) ->
     return merkezler
 
 
-def _periyot_k(farklar: list[float]) -> tuple[float, float]:
+def _periyot_k(farklar: list[float], k_aralik: tuple[float, float] | None = None,
+               agirliklar: list[float] | None = None) -> tuple[float, float]:
     """Ardışık kesikli çizgi merkezleri için 1/(y-y_u) farkları n·12,19/K'dır.
 
     Önce periyodiklik skoruyla kaba K bulunur (harmonik belirsizliği en küçük
@@ -221,14 +255,21 @@ def _periyot_k(farklar: list[float]) -> tuple[float, float]:
     çekirdeğinin ortalamasıdır. Bölünmüş bir kesikli çizginin ürettiği yarım
     periyotluk sahte farklar böylece skora sıfır katkı yapar; kosinüs skorunda
     olduğu gibi doğru K'yı aşağı, onun 2 katını yukarı itemez.
+
+    ``k_aralik`` verilirse K yalnızca bu aralıkta aranır (bkz. ``genel_kalibrasyon.k_fiziksel_aralik``:
+    yanal ölçekle tutarlı, makul görüş açılı bir kamera). ``agirliklar``: farkların skora
+    katkısı (ör. görüntüde birbirinden uzak, yani kesin ölçülmüş çizgi çiftleri daha ağır).
     """
-    farklar = np.asarray([f for f in farklar if f > 5e-4])  # titreşim/gürültü
+    w = np.ones(len(farklar)) if agirliklar is None else np.asarray(agirliklar, float)
+    secili = np.asarray(farklar) > 5e-4                     # titreşim/gürültü
+    farklar, w = np.asarray(farklar)[secili], w[secili]
     if len(farklar) < 3:
         raise RuntimeError("Yeterli kesikli çizgi bulunamadı; kalibrasyonu elle girin.")
-    adaylar = np.arange(3000, 40000, 10.0)
+    k_alt, k_ust = k_aralik if k_aralik else (3000.0, 40000.0)
+    adaylar = np.exp(np.arange(np.log(k_alt), np.log(k_ust), 1e-3))
     faz = farklar[None, :] * adaylar[:, None] / KESIKLI_PERIYOT_M
     uzaklik = np.abs(faz - np.round(faz))
-    skor = np.where(np.round(faz) >= 1, np.exp(-0.5 * (uzaklik / 0.08) ** 2), 0.0).mean(axis=1)
+    skor = (np.where(np.round(faz) >= 1, np.exp(-0.5 * (uzaklik / 0.08) ** 2), 0.0) * w).sum(axis=1) / w.sum()
     esik = 0.85 * skor.max()
     kaba = adaylar[int(np.argmax(skor))]
     for i in range(1, len(adaylar) - 1):  # eşiği geçen ilk yerel tepe
@@ -326,12 +367,13 @@ def kalibrasyon_ciz(kare: np.ndarray, kal: YolKalibrasyonu, uzakliklar=(15, 20, 
     for taraf in ("sol", "sag"):
         if kal.serit_adedi(taraf) == 0:
             continue
-        for n in range(kal.serit_adedi(taraf) + 1):
-            p = kal.serit_cizgisi(n * kal.serit_genisligi, taraf, min(uzakliklar), max(uzakliklar))
+        n_serit = kal.serit_adedi(taraf)
+        for n in range(n_serit + 1):
+            p = kal.sinir_cizgisi(taraf, n, min(uzakliklar), max(uzakliklar))
             cv2.polylines(cikti, [np.int32(np.rint(p))], False, (0, 255, 0), 2, cv2.LINE_AA)
         for z in uzakliklar:
-            a = kal.goruntu_noktasi(z, 0, taraf)
-            b = kal.goruntu_noktasi(z, kal.serit_adedi(taraf) * kal.serit_genisligi, taraf)
+            a = kal.goruntu_noktasi(z, kal.sinir_yanal(taraf, 0, z), taraf)
+            b = kal.goruntu_noktasi(z, kal.sinir_yanal(taraf, n_serit, z), taraf)
             cv2.line(cikti, tuple(map(int, a)), tuple(map(int, b)), (255, 0, 255), 2)
             if taraf == "sag":
                 cv2.putText(cikti, f"{z} m", (int(b[0]) + 8, int(b[1]) + 6), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 0, 255), 2)

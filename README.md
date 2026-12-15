@@ -33,7 +33,7 @@ Sol kenar çubuğunda iki bölüm vardır:
 
 | Bölüm | Ne yapar |
 |---|---|
-| **1 · Yeni analiz** | Listeden bir video seçin (`trafik.mp4` ana videodur) ya da kendi videonuzu yükleyin, **Analizi başlat**'a basın. Hiçbir ayar girmek gerekmez; kalibrasyon videodan otomatik bulunur. *Analiz ayarları* içinden hız sınırı, süre (ör. yalnızca ilk 20 saniye) gibi seçenekler değiştirilebilir. Yalnızca işlemciyle 150 saniyelik ana video yaklaşık 8 dakikada analiz edildi; daha yavaş bilgisayarlarda süre uzar. |
+| **1 · Yeni analiz** | Listeden bir video seçin (`trafik.mp4` ana videodur) ya da kendi videonuzu yükleyin, **Analizi başlat**'a basın. Hiçbir ayar girmek gerekmez; kalibrasyon videodan otomatik bulunur. *Analiz ayarları* içinden hız sınırı, süre (ör. yalnızca ilk 20 saniye) gibi seçenekler değiştirilebilir. Yalnızca işlemciyle 150 saniyelik ana video yaklaşık 12 dakikada analiz edildi; dizüstü bilgisayar sessiz/pil tasarrufu güç modundaysa süre birkaç katına çıkar. |
 | **2 · Kayıtlı analizler** | Daha önce yapılmış analizlerin sonuçlarını beklemeden açar. Ana video ve beş test videosunun sonuçları hazırdır. |
 
 Sonuç ekranındaki sekmeler:
@@ -65,7 +65,7 @@ AKIŞ/
 │   ├── genel_kalibrasyon.py her videoda ayarsız kalibrasyon: kaçış noktası, trafik yönü, şerit, ölçek
 │   ├── kalibrasyon.py      yol düzlemi modeli, arka plan modeli, kesikli çizgi periyodu
 │   ├── sayim.py            araç izleri: geçiş, hız, şerit, şerit değiştirme, ters yön, duran araç
-│   ├── renk.py             araç rengi: ışık düzeltmesi, gövde bölgesi, iz boyunca oylama
+│   ├── renk.py             araç rengi: videoya göre eşik, renk kayması düzeltmesi, iz boyunca oylama
 │   ├── trafik_modeli.py    q = k·v, HCM hizmet düzeyi, Greenshields, hata ölçüleri
 │   ├── ozet.py             pencere özetleri ve güven kontrolü
 │   ├── rapor.py            kural tabanlı Türkçe yorum
@@ -77,7 +77,7 @@ AKIŞ/
 ├── modeller/           YOLOv8n ağırlıkları ve hızlandırılmış OpenVINO sürümü
 ├── ciktilar/           Her videonun analiz sonuçları (ciktilar/<video adı>/)
 ├── degerlendirme/      Test ve genelleme ölçümlerinin ham sonuçları (json)
-├── testler/            Birim testleri (pytest, 70 test)
+├── testler/            Birim testleri (pytest, 76 test)
 │
 ├── belgeler/           Teslim belgeleri
 │   ├── PROJE_RAPORU        proje raporu (md, docx, pdf)
