@@ -1,9 +1,9 @@
 ﻿yon,baslangic_sn,bitis_sn,arac,bae,akim,yogunluk,hiz_qk,hiz_olculen,v85,hiz_ihlali,yakin_takip_orani,serit_degistirme,hizmet_duzeyi,v_c,hizalama_orani,guvenilir,uyarilar,otomobil,motosiklet,otobus,kamyon
-gelen,0.0,15.0,4,5.0,0.0,0.0,,10.5,12.8,0,,0,A,0.0,0.138,False,Görüntü sabitleme başarısı düşük (%14); 2 şüpheli geçiş,3,0,1,0
-giden,0.0,15.0,2,3.0,360.0,41.11,8.8,15.2,15.7,0,1.0,2,F,0.157,0.138,False,Görüntü sabitleme başarısı düşük (%14); Düşük örneklem,1,0,0,1
-gelen,15.0,30.0,1,2.0,0.0,0.0,,8.8,8.8,0,,0,A,0.0,0.0,False,Görüntü sabitleme başarısı düşük (%0); Düşük örneklem; 1 şüpheli geçiş,0,0,1,0
-giden,15.0,30.0,0,0.0,0.0,23.03,0.0,,,0,,0,E,0.0,0.0,False,Görüntü sabitleme başarısı düşük (%0); Düşük örneklem,0,0,0,0
-gelen,30.0,45.0,5,6.0,0.0,0.0,,11.3,13.0,0,,0,A,0.0,0.0,False,Görüntü sabitleme başarısı düşük (%0); 2 şüpheli geçiş,4,0,0,1
-giden,30.0,45.0,2,2.0,240.0,43.7,5.5,10.1,10.3,0,0.5,1,F,0.104,0.0,False,Görüntü sabitleme başarısı düşük (%0); Düşük örneklem,2,0,0,0
-gelen,45.0,60.0,4,4.0,0.0,0.0,,9.1,11.8,0,0.5,0,A,0.0,0.0,False,Görüntü sabitleme başarısı düşük (%0); 2 şüpheli geçiş,4,0,0,0
-giden,45.0,60.0,2,2.0,240.0,41.39,5.8,11.3,11.5,0,0.5,0,F,0.104,0.0,False,Görüntü sabitleme başarısı düşük (%0); Düşük örneklem,2,0,0,0
+gelen,0.0,15.0,14,16.0,1920.0,255.22,7.5,5.6,7.1,0,0.455,0,F,0.835,1.0,False,q/k hızı makul aralık dışında (8 km/sa); İki hız tahmini tutarsız (q/k 8 – ölçülen 6 km/sa),12,0,1,1
+giden,0.0,15.0,9,9.0,1080.0,71.6,15.1,5.5,7.3,0,0.571,2,F,0.47,1.0,False,q/k hızı makul aralık dışında (15 km/sa); İki hız tahmini tutarsız (q/k 15 – ölçülen 6 km/sa); 1 şüpheli geçiş,9,0,0,0
+gelen,15.0,30.0,6,8.0,960.0,238.76,4.0,5.1,5.7,0,0.167,0,F,0.417,1.0,False,q/k hızı makul aralık dışında (4 km/sa); 1 şüpheli geçiş,4,0,1,1
+giden,15.0,30.0,8,9.0,1080.0,70.47,15.3,5.4,6.5,0,0.625,4,F,0.47,1.0,False,q/k hızı makul aralık dışında (15 km/sa); İki hız tahmini tutarsız (q/k 15 – ölçülen 5 km/sa); 2 şüpheli geçiş,7,0,0,1
+gelen,30.0,45.0,12,15.0,1800.0,267.31,6.7,6.6,8.4,0,0.667,0,F,0.783,1.0,False,q/k hızı makul aralık dışında (7 km/sa),9,0,0,3
+giden,30.0,45.0,12,12.0,1440.0,100.19,14.4,6.2,7.7,0,1.0,1,F,0.626,1.0,False,q/k hızı makul aralık dışında (14 km/sa); İki hız tahmini tutarsız (q/k 14 – ölçülen 6 km/sa),12,0,0,0
+gelen,45.0,60.0,18,18.0,2160.0,226.55,9.5,6.3,8.2,0,0.556,0,F,0.939,1.0,False,q/k hızı makul aralık dışında (10 km/sa); İki hız tahmini tutarsız (q/k 10 – ölçülen 6 km/sa),18,0,0,0
+giden,45.0,60.0,9,9.0,1080.0,81.77,13.2,6.9,8.2,0,0.778,1,F,0.47,1.0,False,q/k hızı makul aralık dışında (13 km/sa); İki hız tahmini tutarsız (q/k 13 – ölçülen 7 km/sa),9,0,0,0

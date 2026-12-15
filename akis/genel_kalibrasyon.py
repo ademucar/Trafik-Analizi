@@ -4,8 +4,8 @@
 çizgileri, yön başına 4 şerit, sağdan akan trafik ve ABD kesikli çizgi
 standardı varsayılıyordu. Bu modül aynı geometrik modeli (bkz.
 ``kalibrasyon.YolKalibrasyonu``) bu varsayımlar olmadan, videonun kendisinden
-kurar. Kullanılan tek varsayım, kameranın düz bir yol kesimine yol
-doğrultusunda baktığıdır.
+kurar. Kullanılan tek varsayım, kameranın yola yol doğrultusunda baktığıdır;
+yol düz ya da sabit yarıçaplı virajlı olabilir.
 
 Adımlar:
   1. **Araç izleri.** Videonun bir bölümünde YOLO + ByteTrack çalıştırılır;
@@ -31,12 +31,18 @@ Adımlar:
      olarak işaretlenir.
   6. **Ölçüm aralığı.** Araçların güvenilir biçimde görüldüğü uzaklık aralığı
      izlerden çıkarılır; sayım çizgisi ve yoğunluk bölgesi buna göre konur.
+  7. **Viraj.** Bulunan şerit çizgileri kameradan uzağa doğru bant bant
+     izlenir ve hepsine ortak bir viraj terimi (x kayması = c / (y − y_u))
+     uydurulur. Viraj ölçüm hatasını belirgin biçimde azaltıyorsa arka plan
+     ve izler bu kayma çıkarılarak “düzeltilir” ve 3–6. adımlar düzeltilmiş
+     görüntüde yinelenir; şeritler videoda eğri olarak çizilir.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
+import warnings
 
 import cv2
 import numpy as np
@@ -69,6 +75,37 @@ class IzVerisi:
         return bool(self.sinif) and max(set(self.sinif), key=self.sinif.count) == OTOMOBIL
 
 
+def takipciyi_sifirla(model) -> None:
+    """Modeli yeni bir takip oturumuna hazırlar.
+
+    Ultralytics, ``predictor`` sıfırlandıktan sonraki ilk ``track`` çağrısında takip geri
+    çağırmalarını modele yeniden ekler; eskileri silinmez. Aynı model ikinci kez takipte
+    kullanılırsa (kalibrasyondan sonra analiz) takipçi her karede iki kez güncellenir ve
+    izler kopar. Bu yüzden eski takip geri çağırmaları da temizlenir.
+    """
+    model.predictor = None
+    for olay in ("on_predict_start", "on_predict_postprocess_end"):
+        model.callbacks[olay] = [f for f in model.callbacks.get(olay, [])
+                                 if getattr(getattr(f, "func", f), "__module__", "") != "ultralytics.trackers.track"]
+
+
+def arac_maskesi(kare: np.ndarray, model, imgsz: int | tuple = 960) -> np.ndarray:
+    """Görüntü sabitleme için öznitelik maskesi: araç kutuları (biraz genişletilmiş) 0, kalan 255.
+
+    Küçük araçlar da maskelensin diye en az 960 piksellik çıkarım yapılır; sabit girdili
+    (OpenVINO) modelde ``imgsz`` bir (yükseklik, genişlik) çiftidir ve olduğu gibi kullanılır.
+    """
+    if not isinstance(imgsz, (tuple, list)):
+        imgsz = max(int(imgsz), 960)
+    kutular = model.predict(kare, imgsz=imgsz, conf=0.2, classes=ARAC_SINIFLARI, verbose=False)[0].boxes
+    takipciyi_sifirla(model)   # sonraki track çağrısı temiz bir takipçiyle başlasın
+    maske = np.full(kare.shape[:2], 255, np.uint8)
+    for x1, y1, x2, y2 in (kutular.xyxy.cpu().numpy() if kutular is not None else []):
+        gx, gy = 0.15 * (x2 - x1), 0.15 * (y2 - y1)
+        maske[max(0, int(y1 - gy)):int(y2 + gy) + 1, max(0, int(x1 - gx)):int(x2 + gx) + 1] = 0
+    return maske
+
+
 def iz_topla(video_yolu: str | Path, model, en_fazla_sn: float = 60.0, hedef_fps: float = 10.0,
              imgsz: int = 640, arka_plan_adedi: int = 31, ilerleme=None):
     """Video başından en çok ``en_fazla_sn`` saniyeyi işler.
@@ -84,12 +121,12 @@ def iz_topla(video_yolu: str | Path, model, en_fazla_sn: float = 60.0, hedef_fps
     son = min(toplam, int(en_fazla_sn * fps))
     adim = max(1, int(round(fps / hedef_fps)))
     h, w = referans.shape[:2]
-    sabitleyici = GoruntuSabitleyici(referans)
+    sabitleyici = GoruntuSabitleyici(referans, maske=arac_maskesi(referans, model, imgsz))
     arka_kareler: list[np.ndarray] = []
     arka_adim = max(1, (son // adim) // arka_plan_adedi)
 
     video.set(cv2.CAP_PROP_POS_FRAMES, 0)
-    model.predictor = None
+    takipciyi_sifirla(model)
     izler: dict[int, IzVerisi] = {}
     no, islenen = -1, 0
     while no + 1 < son:
@@ -99,13 +136,17 @@ def iz_topla(video_yolu: str | Path, model, en_fazla_sn: float = 60.0, hedef_fps
         no += 1
         if no % adim:
             continue
-        hz = sabitleyici.hizala(kare)
-        if islenen % arka_adim == 0 and hz.basarili:
-            arka_kareler.append(cv2.warpPerspective(kare, hz.h, (w, h)))
-        islenen += 1
         sonuc = model.track(kare, persist=True, tracker="bytetrack.yaml", conf=0.3, imgsz=imgsz,
                             classes=ARAC_SINIFLARI, verbose=False)[0]
         kutular = sonuc.boxes
+        # tespit hizalamadan önce: araçlar hizalamada öznitelik olarak kullanılmaz
+        hz = sabitleyici.hizala(kare, None if kutular is None else kutular.xyxy.cpu().numpy())
+        if islenen % arka_adim == 0 and hz.basarili:
+            # kapsam maskesi: hizalanan karenin referans görüntüde gerçekten kapladığı yer
+            kapsam = cv2.warpPerspective(np.full((h, w), 255, np.uint8), hz.h, (w, h), flags=cv2.INTER_NEAREST)
+            kapsam = cv2.erode(kapsam, np.ones((5, 5), np.uint8))
+            arka_kareler.append((cv2.warpPerspective(kare, hz.h, (w, h)), kapsam > 0))
+        islenen += 1
         if kutular is None or kutular.id is None or not len(kutular) or not hz.basarili:
             continue
         xyxy = kutular.xyxy.cpu().numpy()
@@ -132,8 +173,30 @@ def iz_topla(video_yolu: str | Path, model, en_fazla_sn: float = 60.0, hedef_fps
         if ilerleme and islenen % 20 == 0:
             ilerleme(min(no / son, 1.0), f"Kalibrasyon için araç izleri toplanıyor ({no}/{son} kare)")
     video.release()
-    zemin = np.median(np.stack(arka_kareler), axis=0).astype(np.uint8) if len(arka_kareler) >= 5 else referans
+    zemin = kapsamli_medyan(arka_kareler, referans) if len(arka_kareler) >= 5 else referans
     return list(izler.values()), referans, zemin, islenen
+
+
+def kapsamli_medyan(kareler: list[tuple[np.ndarray, np.ndarray]], referans: np.ndarray,
+                    blok: int = 64) -> np.ndarray:
+    """Hizalanmış karelerin piksel piksel medyanı; yalnızca pikseli gerçekten gören kareler
+    sayılır. Kamera kaydığında ya da ilerlediğinde (dron) karelerin bir kısmı referansın
+    kenarlarını kapsamaz; düz medyan bu boş (siyah) pikselleri de sayıp yolun yakın kısmını
+    karartır. Hiçbir karenin görmediği piksel referans kareden alınır. Bellek için satır
+    blokları hâlinde hesaplanır."""
+    h = referans.shape[0]
+    zemin = referans.copy()
+    for y0 in range(0, h, blok):
+        y1 = min(h, y0 + blok)
+        yigin = np.stack([k[y0:y1] for k, _ in kareler]).astype(np.float32)
+        maske = np.stack([m[y0:y1] for _, m in kareler])
+        yigin[~maske] = np.nan
+        gorulen = maske.any(axis=0)
+        with warnings.catch_warnings():               # hiç görülmeyen piksel: "All-NaN slice"
+            warnings.simplefilter("ignore", RuntimeWarning)
+            medyan = np.nanmedian(yigin, axis=0)
+        zemin[y0:y1][gorulen] = np.clip(np.rint(medyan[gorulen]), 0, 255).astype(np.uint8)
+    return zemin
 
 
 # ================================================================ kaçış noktası
@@ -242,6 +305,19 @@ def parca_dogrulari(parcalar: np.ndarray, h: int) -> list[dict]:
     return dogrular
 
 
+def parca_destegi(p: np.ndarray, parcalar: np.ndarray, tolerans_derece: float = 1.0) -> float:
+    """Kaçış noktasına yönelen (yatay olmayan) çizgi parçalarının toplam uzunluğu."""
+    if len(parcalar) == 0:
+        return 0.0
+    a, b = parcalar[:, :2], parcalar[:, 2:]
+    m, d = (a + b) / 2, b - a
+    uz = np.linalg.norm(d, axis=1)
+    d = d / np.maximum(uz, 1e-9)[:, None]
+    ic = ((_aci_hatasi(p, m, d) < tolerans_derece) & (m[:, 1] > p[1] + 10)
+          & (np.abs(d[:, 1]) > np.sin(np.radians(12))))
+    return float(uz[ic].sum())
+
+
 def kacis_noktasi_incelt(p: np.ndarray, parcalar: np.ndarray, tolerans_derece: float = 1.0,
                          en_fazla_kayma: float = 60.0) -> tuple[np.ndarray, int]:
     """Kaçış noktasını ona yönelen uzun çizgi parçalarıyla inceltir."""
@@ -330,8 +406,12 @@ def cizgi_goruntuleri(zemin: np.ndarray) -> dict[str, np.ndarray]:
     gri = cv2.cvtColor(zemin, cv2.COLOR_BGR2GRAY)
     k = max(9, int(w / 80) | 1)
     cekirdek = cv2.getStructuringElement(cv2.MORPH_RECT, (k, k))
+    hsv = cv2.cvtColor(zemin, cv2.COLOR_BGR2HSV)
+    sari = cv2.dilate(cv2.inRange(hsv, (15, 70, 110), (40, 255, 255)), np.ones((3, 3), np.uint8))
     return {"parlak": cv2.morphologyEx(gri, cv2.MORPH_TOPHAT, cekirdek).astype(np.float32),
-            "koyu": cv2.morphologyEx(gri, cv2.MORPH_BLACKHAT, cekirdek).astype(np.float32)}
+            "koyu": cv2.morphologyEx(gri, cv2.MORPH_BLACKHAT, cekirdek).astype(np.float32),
+            # sarı boya açık betonda gri tonda görünmeyebilir; ayrı maske olarak tutulur
+            "sari": sari.astype(np.float32)}
 
 
 def egim_profili(goruntu: np.ndarray, xk: float, yu: float, egimler: np.ndarray, ys: np.ndarray) -> np.ndarray:
@@ -365,46 +445,211 @@ def serit_cizgileri(profil: np.ndarray, egimler: np.ndarray, en_az_aralik: float
     return egimler[tepeler]
 
 
-def serit_yapisi(cizgiler: np.ndarray, araclar: np.ndarray, isaret: int, adim_tahmini: float,
-                 en_fazla_serit: int = 6) -> tuple[float, float, int, int] | None:
-    """Bir taşıt yolunun iç kenarı, şerit adımı (eğim cinsinden) ve şerit sayısı.
+def _kanit_profili(profil: np.ndarray, pencere: int, yumusak: bool = False) -> np.ndarray:
+    """Çizgi profilini doyumlu 0–1 kanıta çevirir ve ±pencere içinde en büyük değeri alır.
 
-    ``isaret``: yol bölücüden dışa doğru eğimin değişim yönü (sol: −1, sağ: +1).
-    Araçların bulunduğu bölgeyi örten, eşit aralıklı bir çizgi dizisi aranır.
-    Puan = bulunan çizgi − 0,6 × eksik çizgi; böylece iki kat adım (her ikinci
-    çizgiyi atlayan çözüm) daha az çizgi açıkladığı için kaybeder. İç kenar,
-    araçların iç sınırına en yakın çizgi olmaya zorlanır (direk, bariyer gibi
-    yol ortasındaki dikey yapılar böylece kenar sanılmaz).
-    Döndürür: (iç kenar eğimi, adım, şerit sayısı, bulunan çizgi sayısı)
+    Gürültü tabanının (ortanca + 4 × MAD) belirgin üstündeki her çizgi tam kanıt (1)
+    sayılır. Böylece refüj bariyeri, beton kenar gibi çok parlak yapılar soluk bir şerit
+    çizgisinden "daha çok çizgi" sayılmaz; tarak çizgi gücüne değil varlığına bakar.
+    ``yumusak``: sert kırpma yerine 1 − e^(−1,5x). İnce ayar için: kalın bir çizginin
+    ortası kenarından biraz daha yüksek kalır, tarak çizgi ortasına oturur.
     """
-    if len(araclar) < 3 or len(cizgiler) < 2:
-        return None
-    a = isaret * np.asarray(araclar)
-    c = np.sort(isaret * np.asarray(cizgiler))
-    p10, p90 = np.percentile(a, 10), np.percentile(a, 90)
-    en_iyi = None
-    for adim in np.arange(0.5 * adim_tahmini, 1.5 * adim_tahmini, adim_tahmini * 0.004):
-        for ic in c[(c > p10 - 1.1 * adim) & (c < p10 - 0.05 * adim)]:
-            n = int(np.ceil((p90 - ic) / adim - 0.2))
+    from scipy.ndimage import maximum_filter1d
+
+    taban = float(np.median(profil))
+    mad = float(np.median(np.abs(profil - taban)))
+    esik = taban + max(4.0 * mad, 0.2 * (float(np.percentile(profil, 99.5)) - taban), 1e-6)
+    x = np.maximum((profil - taban) / (esik - taban), 0.0)
+    olcekli = 1.0 - np.exp(-1.5 * x) if yumusak else np.minimum(x, 1.0)
+    return maximum_filter1d(olcekli, size=2 * max(1, pencere) + 1, mode="constant")
+
+
+def cizgi_kesikli_mi(gorseller: dict, sira: list[str], xk: float, yu: float, egim: float,
+                     ys: np.ndarray, pay: float = 0.0) -> bool | None:
+    """Işın boyunca çizgi kesikli mi (şerit ayırıcı) yoksa düz mü (yol kenarı)?
+
+    Kameraya yakın yarıda ışın üzerindeki çizgi şiddetine bakılır (±2 px içinde en büyük).
+    Düz çizgide şiddet hep yüksektir; kesikli çizgide boşluklar zemine iner, bu yüzden
+    alt çeyrek (%25) üst değerin (%90) yarısının altında kalır. Çizgi yoksa None.
+
+    Tarak çizgisi gerçek çizginin birkaç piksel yanına oturabilir. Bu yüzden ±``pay`` eğim
+    bandı (≈ ±30 cm) taranır: test, bant içinde çizginin en belirgin olduğu ışında yapılır
+    (yanındaki beton derzi ya da titreşim bandı yerine çizginin kendisinde). Bantta sarı
+    çizgi varsa (Kuzey Amerika'da iç kenar) kenar her zaman düz kabul edilir.
+    """
+    yakin = ys[ys >= ys[0] + 0.4 * (ys[-1] - ys[0])]
+    u = yakin - yu
+    egimler = egim + np.linspace(-pay, pay, 9) if pay > 0 else np.array([egim])
+    if "sari" in gorseller:
+        g = gorseller["sari"]
+        for e in egimler:
+            xs = np.clip(np.rint(xk + e * u).astype(int), 3, g.shape[1] - 4)
+            if np.mean(np.max(np.stack([g[yakin, xs + d] for d in range(-3, 4)]), axis=0) > 0) > 0.5:
+                return False
+    for ad in sira:
+        g = gorseller[ad]
+        w = g.shape[1]
+        en_iyi = None                       # (üst değer, alt çeyrek) en belirgin ışında
+        for e in egimler:
+            xs = np.rint(xk + e * u).astype(int)
+            ok = (xs >= 2) & (xs < w - 2)
+            if ok.sum() < 20:
+                continue
+            v = np.max(np.stack([g[yakin[ok], xs[ok] + d] for d in range(-2, 3)]), axis=0)
+            ust = float(np.percentile(v, 90))
+            if en_iyi is None or ust > en_iyi[0]:
+                en_iyi = (ust, float(np.percentile(v, 25)))
+        if en_iyi is None:
+            return None
+        if en_iyi[0] < 15:                  # bu görüntüde çizgi yok; diğerine bak
+            continue
+        return bool(en_iyi[1] < 0.5 * en_iyi[0])
+    return None
+
+
+def serit_taragi(kanit: np.ndarray, egimler: np.ndarray, yollar: dict, adim0: float,
+                 en_fazla_serit: int = 6, kanit_ince: np.ndarray | None = None,
+                 kesikli_mi=None) -> dict:
+    """İki taşıt yolunun şerit tarağını (iç kenar, şerit adımı, şerit sayısı) birlikte bulur.
+
+    Kaçış noktasından çıkan ışınlar üzerinde yanal konum eğimle doğru orantılıdır;
+    bu yüzden bir taşıt yolunun şerit çizgileri eğim ekseninde eşit aralıklıdır:
+    ``iç kenar + k · adım``. Her aday tarak iki kanıtla puanlanır:
+
+    * **Çizgi kanıtı:** tarağın çizgileri yoldaki boya / kontrast çizgileriyle ne
+      kadar örtüşüyor (``kanit`` profili, 0–1).
+    * **Araç kanıtı:** araçlar şeritlerin ortasından gider. Yarım şerit kaymış bir
+      tarakta araçlar çizgilerin üstüne düşer ve bu terim eksi olur. Bariyer, refüj
+      kenarı gibi şerit çizgisine benzeyen yapılar böylece kenar sanılmaz.
+
+    Kamera iki taşıt yolunu aynı ölçekte gördüğü için kaba aramada adım iki taraf
+    için ortaktır. Araç kutusunun alt ortası, aracın kameraya bakan yan yüzü yüzünden
+    yolun ortasına doğru kayar; araç kanıtı bu yüzden yalnızca kaba yerleşim (yarım
+    şeritlik belirsizliği çözmek) içindir. Son adımda tarak, yalnızca çizgilere bakılarak
+    ±¼ şerit ve ±%8 adım içinde inceltilir (``kanit_ince``: genişletilmemiş profil).
+    Döndürür: {"sol": (iç kenar eğimi, adım, şerit sayısı, puan) | None, "sag": ...}
+    """
+    adim_ekseni = egimler[1] - egimler[0]
+    if kanit_ince is None:
+        kanit_ince = kanit
+
+    def kanit_al(s: np.ndarray, profil: np.ndarray = kanit) -> np.ndarray:
+        i = np.rint((s - egimler[0]) / adim_ekseni).astype(int)
+        return np.where((i >= 0) & (i < len(profil)), profil[np.clip(i, 0, len(profil) - 1)], 0.0)
+
+    taraflar = {t: (isaret, np.asarray(yollar[t], float)) for t, isaret in (("sol", -1), ("sag", 1))
+                if len(yollar[t]) >= 3}
+    if not taraflar:
+        return {"sol": None, "sag": None}
+
+    def taraf_coz(isaret: int, araclar: np.ndarray, adim: float):
+        t = np.sort(isaret * araclar)              # refüjden dışa doğru artan eğim
+        # Araçlar arasında 1,6 şeritten geniş boşluk varsa (çim refüj, karşı taşıt yolunun
+        # görüntüye giren kısmı) tarak yalnızca en kalabalık öbeğe kurulur.
+        kesit = np.flatnonzero(np.diff(t) > 1.6 * adim) + 1
+        obekler = np.split(t, kesit)
+        t = max(obekler, key=len)
+        if len(t) < 3:
+            return None
+        n_arac = len(t)
+        arac_agirligi = 0.8 * min(1.0, n_arac / 8)
+        en_iyi = None
+        for faz in np.linspace(0, adim, 48, endpoint=False):
+            q = (t - faz) / adim                   # araçların şerit cinsinden konumu
+            merkez = -float(np.mean(np.cos(2 * np.pi * q)))   # şerit ortası: +1, çizgi üstü: −1
+            # Şerit sayısı: en az iki aracın (ve araçların %8'inin) geçtiği şeritler; tek bir
+            # aykırı iz (yanlış eşleşme, kenarda kesik kutu) fazladan şerit açmaz.
+            serit_no, adet = np.unique(np.floor(q).astype(int), return_counts=True)
+            dolu = serit_no[adet >= max(2, 0.08 * n_arac)]
+            if not len(dolu):
+                dolu = serit_no
+            k_ic, k_dis = int(dolu.min()), int(dolu.max()) + 1
+            n = k_dis - k_ic
             if not 1 <= n <= en_fazla_serit:
                 continue
-            beklenen = ic + adim * np.arange(n + 1)
-            uzaklik = np.abs(c[None, :] - beklenen[:, None]).min(1) / adim
-            bulunan = uzaklik < 0.1
-            if bulunan.sum() < 2:
-                continue
-            skor = (bulunan.sum() - 0.6 * (~bulunan).sum() - 3 * uzaklik[bulunan].mean()
-                    - 1.0 * (p10 - ic) / adim)
-            if en_iyi is None or skor > en_iyi[0] + 1e-9:
-                en_iyi = (skor, ic, adim, n)
+            cizgi = faz + adim * np.arange(k_ic, k_dis + 1)
+            kanitlar = kanit_al(isaret * cizgi)
+            puan = float(kanitlar.mean()) + arac_agirligi * merkez
+            if en_iyi is None or puan > en_iyi[0]:
+                en_iyi = (puan, faz + adim * k_ic, n)
+        return en_iyi
+
+    en_iyi = None
+    for adim in adim0 * np.geomspace(0.6, 1.7, 90):
+        sonuc = {t: taraf_coz(isaret, a, adim) for t, (isaret, a) in taraflar.items()}
+        if any(v is None for v in sonuc.values()):
+            continue
+        # adım önseli: araç genişliğinden gelen kaba tahminden çok uzaklaşan adım cezalandırılır
+        puan = sum(v[0] for v in sonuc.values()) / len(sonuc) - 0.25 * abs(np.log(adim / adim0))
+        sol, sag = sonuc.get("sol"), sonuc.get("sag")
+        if sol and sag and -sol[1] > sag[1] + 0.25 * adim:   # iç kenarlar birbirini geçemez
+            continue
+        if en_iyi is None or puan > en_iyi[0]:
+            en_iyi = (puan, adim, sonuc)
     if en_iyi is None:
-        return None
-    _, ic, adim, n = en_iyi
-    beklenen = ic + adim * np.arange(n + 1)
-    eslesen = [(k, c[np.argmin(np.abs(c - b))]) for k, b in enumerate(beklenen) if np.abs(c - b).min() < 0.1 * adim]
-    k, v = np.array(eslesen, float).T
-    adim, ic = np.polyfit(k, v, 1)    # bulunan çizgilerle en küçük kareler inceltmesi
-    return float(isaret * ic), float(adim), n, len(eslesen)
+        return {"sol": None, "sag": None}
+    _, adim, sonuc = en_iyi
+    # İnce ayar: yalnızca çizgi kanıtı; her taraf ±¼ şerit kaydırılabilir, adımı ±%8 değişebilir.
+    # Adım değişimi küçük bir cezayla (|ln oran| · 0,6) bedellidir: iki taraf aynı kamerayla
+    # görüldüğü için adımlar ancak kamera hafif yatıksa biraz ayrışır. Çizgileri soluk olan
+    # taraf (beton yol) adımını gürültüye uydurup kaymaz.
+    kaydirmalar = np.linspace(-0.25, 0.25, 51)
+    cikti = {"sol": None, "sag": None}
+    for t, (puan, ic, n) in sonuc.items():
+        isaret, araclar = taraflar[t]
+        k = np.arange(n + 1)
+        en_iyi_ince = (float(kanit_al(isaret * (ic + adim * k), kanit_ince).mean()), ic, adim)
+        for a2 in adim * np.linspace(0.92, 1.08, 17):
+            ceza = 0.6 * abs(np.log(a2 / adim))
+            for d in kaydirmalar * adim:
+                deger = float(kanit_al(isaret * (ic + d + a2 * k), kanit_ince).mean()) - ceza
+                if deger > en_iyi_ince[0] + 1e-6:
+                    en_iyi_ince = (deger, ic + d, a2)
+        _, ic2, a2 = en_iyi_ince
+        # Hafif trafikte iç (sollama) şeridi bu bölümde boş kalmış olabilir. Şeritleri kesikli
+        # çizgi ayırır, yolun kenarı düz çizgidir: araçlı şeritlerin en iç çizgisi kesikliyse
+        # içeride bir şerit daha vardır. Tarağın bir sonraki çizgisi yolda gerçekten görünüyorsa
+        # ve taşıt yolları arasındaki sınır aşılmıyorsa şerit eklenir. Dışa doğru eklenmez:
+        # yavaş araçlar dış şeridi kullandığı için dış şerit pratikte boş kalmaz, kıvrılan
+        # yolda düz kenar çizgisi de ışından ayrılıp kesikli görünebilir.
+        # Yalnızca bir yön görünüyorsa "iç" taraf refüj değil yolun kenarıdır; eklenmez.
+        if kesikli_mi is not None and len(taraflar) == 2:
+            karsi = sonuc["sag" if t == "sol" else "sol"][1]     # karşı yolun iç kenarı (kendi ekseninde)
+            sinir = max(isaret * yollar["bolucu"], -karsi + 0.5 * a2)
+
+            def var(t_cizgi):
+                return kanit_al(np.array([isaret * t_cizgi]), kanit_ince)[0] >= 0.6
+
+            while (n < en_fazla_serit and ic2 - a2 >= sinir and var(ic2 - a2)
+                   and kesikli_mi(isaret * ic2)):
+                ic2, n = ic2 - a2, n + 1
+        # Dış şeritte iz sayısı azsa (şerit sayımı en az iki araç ister) dışa doğru da şerit
+        # eklenebilir; ama yalnızca o şeritte gerçekten araç görülmüşse, en dış çizgi
+        # kesikliyse (yani yolun düz kenar çizgisi değilse) ve bir sonraki çizgi yolda varsa.
+        if kesikli_mi is not None:
+            t_arac = isaret * araclar
+
+            def cizgi_var(t_cizgi):
+                return kanit_al(np.array([isaret * t_cizgi]), kanit_ince)[0] >= 0.6
+
+            while n < en_fazla_serit:
+                dis = ic2 + n * a2
+                if not (np.any((t_arac > dis) & (t_arac < dis + a2)) and cizgi_var(dis + a2)
+                        and kesikli_mi(isaret * dis)):
+                    break
+                n += 1
+        cikti[t] = (float(isaret * ic2), float(a2), int(n), round(float(puan), 3))
+
+    # İki taşıt yolu arasında en az yarım şeritlik refüj (bariyer, banket) vardır. İç kenarlar
+    # yine de birbirine yapışmışsa, tarak puanı düşük olan tarafın (ör. görüntünün kenarında
+    # kıvrılarak kaybolan karşı yol) iç şeritleri teker teker kırpılır; iyi taraf bozulmaz.
+    sol, sag = cikti["sol"], cikti["sag"]
+    while sol and sag and (-sol[0]) + sag[0] < 0.5 * min(sol[1], sag[1]):
+        t, (ic, a, n, puan) = min((("sol", sol), ("sag", sag)), key=lambda x: x[1][3])
+        isaret = -1 if t == "sol" else 1
+        cikti[t] = (ic + isaret * a, a, n - 1, puan) if n > 1 else None
+        sol, sag = cikti["sol"], cikti["sag"]
+    return cikti
 
 
 # ================================================================ boyuna ölçek
@@ -518,9 +763,43 @@ def genel_kalibre(izler: list[IzVerisi], zemin: np.ndarray, serit_genisligi: flo
 
     Döndürür: (kalibrasyon, ayrıntılar). Ayrıntılar raporlama ve hata
     ayıklama içindir (bulunan çizgiler, aday standartlar, uyarılar).
-    """
-    from .kalibrasyon import YolKalibrasyonu
 
+    Önce yol düz kabul edilerek kalibre edilir; ardından şerit çizgileri izlenip
+    viraj aranır. Viraj varsa görüntü ve izler düzeltilip kalibrasyon yinelenir.
+    """
+    xk, yu, notlar, vp_zayif = _kacis_noktasi(izler, zemin)
+    kal, ayrinti = _duz_kalibre(izler, zemin, xk, yu, list(notlar), vp_zayif, serit_genisligi, kesikli_periyot)
+    egri = egrilik_kestir(zemin, kal, ayrinti)
+    if egri is None:
+        return kal, ayrinti
+    c, sinir, xk_e = egri["c"], egri["sinir"], egri["xk"]
+    # Düz tarakla başlayan izleme virajı biraz eksik ölçer: düzeltilmiş görüntüde yeniden
+    # kurulan tarakla kalan eğrilik ölçülüp eklenir (iki tur yeterli).
+    for _ in range(2):
+        kal, ayrinti = _duz_kalibre(egri_duzelt_izler(izler, yu, c, sinir), egri_duzelt_goruntu(zemin, yu, c, sinir),
+                                    xk_e, yu, list(notlar), vp_zayif, serit_genisligi, kesikli_periyot)
+        kalan = egrilik_kestir(egri_duzelt_goruntu(zemin, yu, c, sinir), kal, ayrinti, kabul_esigi=False)
+        if kalan is None:
+            break
+        c, xk_e = c + kalan["c"], kalan["xk"]
+        egri["hata"] = kalan["hata"]
+        if abs(kalan["c"]) / sinir < 1.0:       # en uzak satırda 1 px'ten az düzeltme
+            break
+    l_olcek = np.mean([kal.sol_olcek, kal.sag_olcek])
+    yaricap = kal.boyuna_k ** 2 / (2 * abs(c) * l_olcek)
+    yaricap_yazi = f"{yaricap:,.0f}".replace(",", ".")
+    viraj = (f"Yol virajlı ({'sağa' if c > 0 else 'sola'} kıvrılıyor, yarıçap ≈ {yaricap_yazi} m"
+             f"); şerit çizgileri uzağa doğru izlenip ortak eğriye oturtuldu (ölçüm hatası "
+             f"{egri['hata_duz']:.1f} → {egri['hata']:.1f} px). Şeritler eğri olarak kullanılır.")
+    kal2, ayrinti2 = _duz_kalibre(egri_duzelt_izler(izler, yu, c, sinir), egri_duzelt_goruntu(zemin, yu, c, sinir),
+                                  xk_e, yu, list(notlar) + [viraj], vp_zayif, serit_genisligi, kesikli_periyot)
+    kal2.egrilik, kal2.egrilik_siniri = round(float(c), 1), round(float(sinir), 1)
+    ayrinti2["egri"] = {**egri, "c": c, "xk": xk_e}
+    return kal2, ayrinti2
+
+
+def _kacis_noktasi(izler: list[IzVerisi], zemin: np.ndarray) -> tuple[float, float, list[str], bool]:
+    """Kaçış noktası (x_k, y_u), açıklama notları ve noktanın zayıf dayanaklı olup olmadığı."""
     h, w = zemin.shape[:2]
     notlar: list[str] = []
     dogrular = iz_dogrulari(izler, h)
@@ -542,6 +821,20 @@ def genel_kalibre(izler: list[IzVerisi], zemin: np.ndarray, serit_genisligi: flo
             pass
         if p is None:
             raise RuntimeError("Kaçış noktası bulunamadı: yeterli araç izi ve şerit çizgisi yok.")
+    else:
+        # Sıkışık trafikte kuyruktaki aracın alt kısmı öndeki araçça örtülür, kutu tabanı
+        # yanıltıcı olur ve iz doğruları kayar. Yolun kendi çizgileri aynı bölgede çok daha
+        # güçlü (en az 3 kat) desteklenen bir kaçış noktası gösteriyorsa o kullanılır. Bölge
+        # şartı, virajdaki ya da bariyerdeki çizgilerin uzak bir sahte noktaya çekmesini önler.
+        try:
+            q, ic_q = kacis_noktasi_izlerden(parca_dogrulari(parcalar, h), tolerans_derece=1.0, deneme=800)
+        except RuntimeError:
+            q, ic_q = None, []
+        if (q is not None and len(ic_q) >= 8 and abs(q[0] - p[0]) < 0.15 * w
+                and parca_destegi(q, parcalar) >= 3 * parca_destegi(p, parcalar)):
+            notlar.append(f"Kaçış noktası yolun {len(ic_q)} çizgi parçasından bulundu; araç izlerinin "
+                          "gösterdiği nokta çizgilerce desteklenmiyor (sıkışık trafikte kutu tabanı örtülür).")
+            p, cizgiden = q, True
     p_ince, cizgi_adedi = kacis_noktasi_incelt(p, parcalar)
     if cizgiden:
         pass
@@ -549,8 +842,16 @@ def genel_kalibre(izler: list[IzVerisi], zemin: np.ndarray, serit_genisligi: flo
         notlar.append(f"Kaçış noktası {len(ic_izler)} araç izi ve {cizgi_adedi} şerit çizgisi parçasından bulundu.")
     else:
         notlar.append(f"Kaçış noktası {len(ic_izler)} araç izinden bulundu (çizgiyle inceltilemedi).")
-    xk, yu = float(p_ince[0]), float(p_ince[1])
+    zayif = len(ic_izler) < 6 and cizgi_adedi == 0 and not cizgiden
+    return float(p_ince[0]), float(p_ince[1]), notlar, zayif
 
+
+def _duz_kalibre(izler: list[IzVerisi], zemin: np.ndarray, xk: float, yu: float, notlar: list[str],
+                 vp_zayif: bool, serit_genisligi: float, kesikli_periyot: float | None):
+    """Kaçış noktası bilinen (düz ya da düzeltilmiş) yol için şeritler, ölçekler ve ölçüm aralığı."""
+    from .kalibrasyon import YolKalibrasyonu
+
+    h, w = zemin.shape[:2]
     ozetler = iz_ozetleri(izler, xk, yu, h)
     yollar = tasit_yollari(ozetler)
 
@@ -574,11 +875,21 @@ def genel_kalibre(izler: list[IzVerisi], zemin: np.ndarray, serit_genisligi: flo
     # Ana görüntü yolun parlaklığına göre seçilir (koyu asfaltta beyaz boya, açık betonda
     # koyu bant). Diğer görüntüden yalnızca ana tepelere uzak olanlar eklenir: blackhat /
     # tophat, parlak bir çizginin hemen yanında sahte bir "hale" tepesi üretir.
-    ana = serit_cizgileri(egim_profili(gorseller[sira[0]], xk, yu, egimler, ys), egimler, 0.25 * adim0)
-    ek = serit_cizgileri(egim_profili(gorseller[sira[1]], xk, yu, egimler, ys), egimler, 0.25 * adim0)
+    profil_ana = egim_profili(gorseller[sira[0]], xk, yu, egimler, ys)
+    profil_ek = egim_profili(gorseller[sira[1]], xk, yu, egimler, ys)
+    ana = serit_cizgileri(profil_ana, egimler, 0.25 * adim0)
+    ek = serit_cizgileri(profil_ek, egimler, 0.25 * adim0)
     if len(ana):
         ek = ek[np.min(np.abs(ek[:, None] - ana[None, :]), axis=1) > 0.3 * adim0]
     cizgiler = np.sort(np.r_[ana, ek])
+    # Tarak için sürekli kanıt profili: ana görüntü tam, diğeri (hale tepeleri üretebildiği için) 0,7 ağırlıkla
+    pencere = int(round(0.04 * adim0 / (egimler[1] - egimler[0])))
+    kanit = np.maximum(_kanit_profili(profil_ana, pencere), 0.7 * _kanit_profili(profil_ek, pencere))
+    ince = max(1, int(round(0.006 * adim0 / (egimler[1] - egimler[0]))))
+    kanit_ince = np.maximum(_kanit_profili(profil_ana, ince, yumusak=True),
+                            0.7 * _kanit_profili(profil_ek, ince, yumusak=True))
+    tarak = serit_taragi(kanit, egimler, yollar, adim0, kanit_ince=kanit_ince,
+                         kesikli_mi=lambda e: cizgi_kesikli_mi(gorseller, sira, xk, yu, e, ys, 0.08 * adim0))
 
     taraflar, adimlar, guven_puan = {}, [], 0
     for taraf, isaret in (("sol", -1), ("sag", 1)):
@@ -586,7 +897,10 @@ def genel_kalibre(izler: list[IzVerisi], zemin: np.ndarray, serit_genisligi: flo
         if len(araclar) < 3:
             taraflar[taraf] = None
             continue
-        yapi = serit_yapisi(cizgiler[isaret * (cizgiler - yollar["bolucu"]) > -0.3 * adim0], araclar, isaret, adim0)
+        yapi = tarak[taraf]
+        if yapi is not None and yapi[3] < 0.35:
+            notlar.append(f"{taraf} taşıt yolunda şerit çizgileri zayıf (tarak puanı {yapi[3]:.2f}); "
+                          "şerit konumları yaklaşıktır.")
         if yapi is None:
             a = isaret * araclar
             ic = float(isaret * (np.percentile(a, 10) - 0.5 * adim0))
@@ -594,7 +908,7 @@ def genel_kalibre(izler: list[IzVerisi], zemin: np.ndarray, serit_genisligi: flo
             yapi = (ic, adim0, n, 0)
             notlar.append(f"{taraf} taşıt yolunda şerit çizgisi bulunamadı; şerit genişliği araç boyutundan tahmin edildi.")
         else:
-            guven_puan += 1
+            guven_puan += 1 if yapi[3] >= 0.35 else 0
             adimlar.append(yapi[1])
         taraflar[taraf] = yapi
     adim = float(np.median(adimlar)) if adimlar else adim0
@@ -649,7 +963,7 @@ def genel_kalibre(izler: list[IzVerisi], zemin: np.ndarray, serit_genisligi: flo
         ortanca_hiz = float(np.median(degisim)) * k_olcek * 3.6
         notlar.append(f"Kalibrasyon bölümündeki ortanca araç hızı {ortanca_hiz:.0f} km/sa.")
     guven = "yuksek" if guven_puan >= 4 else "orta" if guven_puan >= 2 and km is not None else "dusuk"
-    if len(ic_izler) < 6 and cizgi_adedi == 0 and not cizgiden:
+    if vp_zayif:
         guven = "dusuk"
         notlar.append("Kaçış noktası çok az araç izine dayanıyor; geometri güvenilir değil.")
 
@@ -661,7 +975,8 @@ def genel_kalibre(izler: list[IzVerisi], zemin: np.ndarray, serit_genisligi: flo
     kal = YolKalibrasyonu(
         kacis_x=round(xk, 2), ufuk_y=round(yu, 2), boyuna_k=round(k_olcek, 1),
         sol_sari_egim=round(sol_ic, 4), sag_sari_egim=round(sag_ic, 4),
-        sol_olcek=round(l_olcek, 3), sag_olcek=round(l_olcek, 3),
+        sol_olcek=round(serit_genisligi / sol[1] if sol and sol[3] else l_olcek, 3),
+        sag_olcek=round(serit_genisligi / sag[1] if sag and sag[3] else l_olcek, 3),
         serit_sayisi=max(sol[2] if sol else 0, sag[2] if sag else 0), serit_genisligi=serit_genisligi,
         kaynak="genel otomatik kalibrasyon", boyuna_k_goreli_std=None if km_std is None else round(km_std, 4),
         sol_serit_sayisi=sol[2] if sol else 0, sag_serit_sayisi=sag[2] if sag else 0,
@@ -669,8 +984,138 @@ def genel_kalibre(izler: list[IzVerisi], zemin: np.ndarray, serit_genisligi: flo
         guven=guven, notlar=notlar,
     )
     ayrinti = {"cizgiler": cizgiler.tolist(), "taraflar": taraflar, "adaylar": adaylar, "sari_kenar": sari,
-               "km": km, "km_kaynak": km_kaynak, "iz_sayisi": len(ozetler), "adim0": adim0}
+               "km": km, "km_kaynak": km_kaynak, "iz_sayisi": len(ozetler), "adim0": adim0,
+               "goruntu_turu": sira[0]}
     return kal, ayrinti
+
+
+# ================================================================ viraj
+def _egri_uydur(olcumler: list[tuple[int, float, float]], cizgi_sayisi: int, u_ref: float,
+                egri: bool = True, sonum: float = 0.0) -> tuple[float, float, np.ndarray, float]:
+    """``x = x_k + s_j·u + c/u`` modelini (x_k, c ortak; s_j çizgi başına) dayanıklı biçimde uydurur.
+
+    ``egri=False``: c = 0 (düz yol). ``sonum``: c üzerinde küçültme (izleme sırasında, uzak
+    ölçümler gelmeden eğrinin uçmasını önler). Döndürür: x_k, c, s, ortanca hata (px).
+    """
+    n = len(olcumler)
+    a = np.zeros((n, 2 + cizgi_sayisi))
+    b = np.empty(n)
+    for i, (j, u, x) in enumerate(olcumler):
+        a[i, 0], a[i, 1], a[i, 2 + j], b[i] = 1.0, (1.0 / u if egri else 0.0), u, x
+    if sonum:
+        satir = np.zeros(2 + cizgi_sayisi)
+        satir[1] = sonum / u_ref
+        a, b = np.vstack([a, satir]), np.r_[b, 0.0]
+    sutun = np.abs(a).sum(0) > 0
+    agirlik = np.ones(len(b))
+    cozum = np.zeros(a.shape[1])
+    for _ in range(6):                      # Huber ağırlıklı yinelemeli en küçük kareler
+        cozum[sutun] = np.linalg.lstsq(a[:, sutun] * agirlik[:, None], b * agirlik, rcond=None)[0]
+        kalan = b - a @ cozum
+        olcek = 1.4826 * np.median(np.abs(kalan[:n])) + 0.5
+        agirlik = np.minimum(1.0, 2 * olcek / np.maximum(np.abs(kalan), 1e-9))
+        if sonum:
+            agirlik[-1] = 1.0
+    kalan = (b - a @ cozum)[:n]
+    return float(cozum[0]), float(cozum[1]), cozum[2:], float(np.sqrt(np.median(kalan ** 2)))
+
+
+def serit_izle(goruntu: np.ndarray, xk: float, yu: float, ys: np.ndarray, egimler: list[float],
+               adim: float, bant_sayisi: int = 22) -> list[tuple[int, float, float]]:
+    """Şerit çizgilerini kameradan uzağa doğru bant bant izler.
+
+    Her bantta her çizgi, o ana kadarki ölçümlere uydurulan eğrinin öngördüğü yerin
+    ±0,3 şerit genişliği içinde aranır (kesikli çizginin boşluğuna denk gelen bant atlanır).
+    Döndürür: (çizgi no, u = y − y_u, x) ölçümleri.
+    """
+    w = goruntu.shape[1]
+    sinirlar = np.linspace(ys[-1], ys[0], bant_sayisi + 1).astype(int)
+    u_ref = ys[0] - yu
+    xk_m, c_m, s_m = xk, 0.0, np.array(egimler, float)
+    olcumler: list[tuple[int, float, float]] = []
+    gucler: list[list[float]] = [[] for _ in egimler]
+    for b in range(bant_sayisi):
+        yb = np.arange(sinirlar[b + 1], sinirlar[b])
+        if len(yb) < 2:
+            continue
+        u = yb - yu
+        uc = float(u.mean())
+        yarim = int(0.3 * adim * uc) + 1
+        kaydir = np.arange(-yarim, yarim + 1)
+        for j in range(len(egimler)):
+            xs = np.rint(xk_m + s_m[j] * u + c_m / u)[None, :] + kaydir[:, None]
+            icerde = (xs >= 1) & (xs < w - 1)
+            if icerde.mean() < 0.8:
+                continue
+            xs = np.clip(xs, 1, w - 2).astype(int)
+            yy = np.broadcast_to(yb, xs.shape)
+            v = np.maximum(np.maximum(goruntu[yy, xs - 1], goruntu[yy, xs]), goruntu[yy, xs + 1]) * icerde
+            k = max(1, len(yb) // 2)
+            puan = np.partition(v, -k, axis=1)[:, -k:].mean(1)    # bandın en parlak yarısı
+            i = int(np.argmax(puan))
+            esik = max(12.0, 0.35 * float(np.median(gucler[j]))) if gucler[j] else 12.0
+            if puan[i] < esik or puan[i] < 1.6 * float(np.median(puan)):
+                continue
+            gucler[j].append(float(puan[i]))
+            olcumler.append((j, uc, float(xk_m + s_m[j] * uc + c_m / uc + kaydir[i])))
+        if len(olcumler) >= 2 * len(egimler):
+            xk_m, c_m, s_yeni, _ = _egri_uydur(olcumler, len(egimler), u_ref, sonum=3.0 * np.sqrt(len(olcumler)))
+            olculen = np.zeros(len(egimler), bool)
+            olculen[[o[0] for o in olcumler]] = True
+            s_m = np.where(olculen, s_yeni, s_m)
+    return olcumler
+
+
+def egrilik_kestir(zemin: np.ndarray, kal, ayrinti: dict, kabul_esigi: bool = True) -> dict | None:
+    """Düz kabul edilerek bulunan şerit çizgilerinde viraj var mı?
+
+    Viraj kabul koşulları (düz yolda sahte eğriyi önler): eğri model ortanca ölçüm hatasını
+    en az %40 azaltmalı ve en uzak ölçülen satırda en az bir şerit genişliği kayma vermeli.
+    ``kabul_esigi=False``: koşullar aranmaz (düzeltilmiş görüntüde kalan eğriliği ölçmek için).
+    Döndürür: {"xk", "c", "sinir", "hata", "hata_duz", "olcum"} ya da None.
+    """
+    h = zemin.shape[0]
+    xk, yu = kal.kacis_x, kal.ufuk_y
+    egimler, adimlar = [], []
+    for taraf, isaret in (("sol", -1), ("sag", 1)):
+        yapi = ayrinti["taraflar"].get(taraf)
+        if yapi:
+            egimler += [yapi[0] + isaret * k * yapi[1] for k in range(yapi[2] + 1)]
+            adimlar.append(yapi[1])
+    if len(egimler) < 2:
+        return None
+    adim = float(np.median(adimlar))
+    goruntu = cizgi_goruntuleri(zemin)[ayrinti.get("goruntu_turu", "parlak")]
+    ys = (np.arange(int(yu + max(0.04 * (h - yu), 10)), h - 3) if yu > 0
+          else np.arange(int(0.1 * h), h - 3))
+    olcumler = serit_izle(goruntu, xk, yu, ys, egimler, adim)
+    if len(olcumler) < 3 * len(egimler):
+        return None
+    sinir = float(ys[0] - yu)
+    xk_e, c, _, hata = _egri_uydur(olcumler, len(egimler), sinir)
+    _, _, _, hata_duz = _egri_uydur(olcumler, len(egimler), sinir, egri=False)
+    u_uzak = min(o[1] for o in olcumler)
+    if kabul_esigi and (hata > 0.6 * hata_duz or abs(c / u_uzak) < adim * u_uzak):
+        return None
+    return {"xk": xk_e, "c": c, "sinir": sinir, "hata": hata, "hata_duz": hata_duz, "olcum": len(olcumler)}
+
+
+def egri_duzelt_goruntu(goruntu: np.ndarray, yu: float, c: float, sinir: float) -> np.ndarray:
+    """Viraj kaymasını satır satır geri alır: şerit çizgileri kaçış noktasından çıkan doğrular olur."""
+    from .kalibrasyon import egri_kaymasi
+
+    h, w = goruntu.shape[:2]
+    kayma = egri_kaymasi(np.arange(h) - yu, c, sinir).astype(np.float32)
+    harita_x = np.arange(w, dtype=np.float32)[None, :] + kayma[:, None]
+    harita_y = np.repeat(np.arange(h, dtype=np.float32)[:, None], w, axis=1)
+    return cv2.remap(goruntu, harita_x, harita_y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+
+
+def egri_duzelt_izler(izler: list[IzVerisi], yu: float, c: float, sinir: float) -> list[IzVerisi]:
+    """Araç izlerinin x koordinatlarından viraj kaymasını çıkarır."""
+    from .kalibrasyon import egri_kaymasi
+
+    return [replace(iz, x=list(iz.dizi("x") - egri_kaymasi(iz.dizi("y") - yu, c, sinir))) for iz in izler]
 
 
 def goruntu_boyutu_sec(video_yolu: str | Path, model, ornek: int = 6) -> int:
@@ -693,12 +1138,16 @@ def goruntu_boyutu_sec(video_yolu: str | Path, model, ornek: int = 6) -> int:
     video.release()
     if not kareler:
         return 640
+    # Model daha önce takip için kullanıldıysa takipçi durumu kalır ve kutular onun süzgecinden
+    # geçer; sayım yanlış çıkar. Temiz bir öngörücüyle başlanır ve sonunda yine sıfırlanır.
+    takipciyi_sifirla(model)
     sayilar = {}
     for boyut in (640, 960, 1280):
         if boyut > 640 and boyut > genislik + 32:
             break
         sayilar[boyut] = sum(len(model.predict(k, imgsz=boyut, conf=0.3, classes=ARAC_SINIFLARI, verbose=False)[0].boxes)
                              for k in kareler)
+    takipciyi_sifirla(model)
     secim = 640
     for boyut, adet in sayilar.items():
         if adet >= 1.25 * sayilar[secim] + len(kareler):  # anlamlı artış

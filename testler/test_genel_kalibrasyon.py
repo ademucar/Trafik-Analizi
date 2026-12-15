@@ -25,10 +25,10 @@ def _yol_goruntusu(kal: YolKalibrasyonu, periyot: float, cizgi: float, sari_ic: 
         n = kal.serit_adedi(taraf)
         for k in range(n + 1):
             yanal = k * kal.serit_genisligi
-            if k in (0, n):                           # kenar çizgileri düz
+            if k in (0, n):                           # kenar çizgileri düz (virajda eğri)
                 renk = (0, 200, 230) if (k == 0 and sari_ic) else (235, 235, 235)
-                a, b = kal.goruntu_noktasi(9, yanal, taraf), kal.goruntu_noktasi(400, yanal, taraf)
-                cv2.line(img, tuple(map(int, a)), tuple(map(int, b)), renk, 5)
+                p = kal.serit_cizgisi(yanal, taraf, 9, 400, 120)
+                cv2.polylines(img, [np.int32(np.rint(p))], False, renk, 5)
             else:                                     # şerit çizgileri kesikli
                 z = 9.0
                 while z < 300:
@@ -38,16 +38,19 @@ def _yol_goruntusu(kal: YolKalibrasyonu, periyot: float, cizgi: float, sari_ic: 
     return img
 
 
-def _izler(kal: YolKalibrasyonu, hiz_kmsa: float = 110.0) -> list[IzVerisi]:
+def _izler(kal: YolKalibrasyonu, hiz_kmsa: float = 110.0, seritler: dict | None = None,
+           kutu_kaymasi: float = 0.0) -> list[IzVerisi]:
+    """``seritler``: taraf başına araç bulunan şeritler (0 = iç); ``kutu_kaymasi``: kutu alt
+    ortasının yol ortasına doğru kayması (m) — gerçekte kutu aracın yan yüzünü de kapsar."""
     rng = np.random.default_rng(1)
     izler, kimlik = [], 0
     for taraf in ("sol", "sag"):
         yon = kal.yon(taraf)
-        for serit in range(kal.serit_adedi(taraf)):
+        for serit in (seritler or {}).get(taraf, range(kal.serit_adedi(taraf))):
             for arac in range(6):
                 kimlik += 1
                 iz = IzVerisi(kimlik)
-                yanal = (serit + 0.5) * kal.serit_genisligi + rng.normal(0, 0.2)
+                yanal = (serit + 0.5) * kal.serit_genisligi + rng.normal(0, 0.2) - kutu_kaymasi
                 z0 = 90.0 if yon == "gelen" else 15.0
                 v = hiz_kmsa / 3.6 * (1 if yon == "giden" else -1) * rng.uniform(0.9, 1.1)
                 for i in range(40):
@@ -82,6 +85,27 @@ def test_genel_kalibrasyon_bilinen_geometriyi_bulur(sol_yon, periyot, cizgi, sar
     assert kal.boyuna_k == pytest.approx(gercek.boyuna_k, rel=0.06)
     a = kal.olcum_araligi
     assert a["gecerli_yakin"] < a["sayim_mesafesi"] < a["gecerli_uzak"]
+    assert not kal.egrilik                           # düz yolda viraj uydurulmaz
+
+
+def test_viraj_bulunur_ve_seritler_egriye_oturur():
+    """Sağa kıvrılan yol (R ≈ 1500 m): şerit çizgileri uzakta düz doğrulardan belirgin
+    sapar. Viraj terimi bulunmalı, şeritler ve ölçekler düz yoldaki kadar doğru çıkmalı."""
+    gercek = _gercek("gelen")
+    gercek.egrilik = gercek.boyuna_k ** 2 / (2 * 1500 * gercek.sag_olcek)
+    gercek.egrilik_siniri = 20.0
+    kal, ayrinti = genel_kalibre(_izler(gercek), _yol_goruntusu(gercek, 12.0, 3.0, False))
+    assert kal.egrilik == pytest.approx(gercek.egrilik, rel=0.25)
+    assert kal.sol_serit_sayisi == 3 and kal.sag_serit_sayisi == 3
+    assert kal.sol_olcek == pytest.approx(gercek.sol_olcek, rel=0.06)
+    for taraf in ("sol", "sag"):                     # şerit sınırı uzakta da gerçek çizginin üstünde
+        for z in (20.0, 80.0, 150.0):
+            for k in range(4):
+                x, _ = kal.goruntu_noktasi(z, k * kal.serit_genisligi, taraf)
+                x0, _ = gercek.goruntu_noktasi(z, k * gercek.serit_genisligi, taraf)
+                if 0 <= x0 < W:
+                    assert x == pytest.approx(x0, abs=4)
+    assert any("virajlı" in n for n in kal.notlar)
 
 
 def test_kacis_noktasi_aykiri_izlere_dayanikli():
@@ -106,3 +130,89 @@ def test_yon_hareketten_bulunur():
     sol = {o.yon for o in ozet if o.s < 0}
     sag = {o.yon for o in ozet if o.s > 0}
     assert sol == {"giden"} and sag == {"gelen"}
+
+
+def _cizgi_ciz(img: np.ndarray, kal: YolKalibrasyonu, yanal: float, taraf: str, renk=(250, 250, 250), kalinlik=9):
+    p = kal.serit_cizgisi(yanal, taraf, 9, 400)
+    cv2.polylines(img, [np.int32(np.rint(p))], False, renk, kalinlik)
+
+
+def test_bariyer_ic_kenar_sanilmaz():
+    """Refüjde iç kenara yarım şerit uzaklıkta çok parlak bir bariyer: tarak bariyere değil
+    iç kenar çizgisine oturmalı; araç kutularının yol ortasına kayması da bunu bozmamalı."""
+    kal = _gercek("gelen")
+    img = _yol_goruntusu(kal, 12.0, 3.0, False)
+    for taraf in ("sol", "sag"):
+        _cizgi_ciz(img, kal, -0.5 * kal.serit_genisligi, taraf)
+    bulunan, _ = genel_kalibre(_izler(kal, kutu_kaymasi=0.35), img)
+    assert bulunan.sol_serit_sayisi == 3 and bulunan.sag_serit_sayisi == 3
+    assert bulunan.sol_sari_egim == pytest.approx(kal.sol_sari_egim, abs=0.02)
+    assert bulunan.sag_sari_egim == pytest.approx(kal.sag_sari_egim, abs=0.02)
+
+
+def test_bos_ic_serit_kesikli_cizgiden_eklenir():
+    """Hafif trafikte sol yolun iç (sollama) şeridi boş: araçlı şeritlerin iç çizgisi kesikli
+    olduğu için içeride bir şerit daha olduğu anlaşılmalı. Dış kenarda (düz çizgi) şerit eklenmez."""
+    kal = _gercek("gelen")
+    img = _yol_goruntusu(kal, 12.0, 3.0, False)
+    bulunan, _ = genel_kalibre(_izler(kal, seritler={"sol": [1, 2], "sag": [0, 1, 2]}), img)
+    assert bulunan.sol_serit_sayisi == 3
+    assert bulunan.sol_sari_egim == pytest.approx(kal.sol_sari_egim, abs=0.02)
+    assert bulunan.sag_serit_sayisi == 3
+
+
+def test_kesikli_ve_duz_cizgi_ayrilir():
+    from akis.genel_kalibrasyon import cizgi_goruntuleri, cizgi_kesikli_mi
+
+    kal = _gercek("gelen")
+    img = _yol_goruntusu(kal, 12.0, 3.0, False)
+    g = cizgi_goruntuleri(img)
+    ys = np.arange(200, H - 3)
+    adim = kal.serit_genisligi / kal.sag_olcek
+    assert cizgi_kesikli_mi(g, ["parlak", "koyu"], kal.kacis_x, kal.ufuk_y, kal.sag_sari_egim, ys) is False
+    assert cizgi_kesikli_mi(g, ["parlak", "koyu"], kal.kacis_x, kal.ufuk_y, kal.sag_sari_egim + adim, ys) is True
+
+
+def test_arka_plan_yalnizca_goren_karelerden():
+    """İlerleyen kamerada sonraki kareler referansın alt kısmını görmez: medyan o pikselleri
+    boş (siyah) saymamalı, yalnızca gerçekten gören karelerden alınmalı."""
+    from akis.genel_kalibrasyon import kapsamli_medyan
+
+    referans = np.full((100, 40, 3), 7, np.uint8)
+    kareler = []
+    for i in range(9):
+        kare = np.full((100, 40, 3), 100 + i, np.uint8)
+        gorulen = np.ones((100, 40), bool)
+        if i:                                   # ilk kare dışındakiler alt yarıyı görmez
+            kare[50:] = 0
+            gorulen[50:] = False
+        kareler.append((kare, gorulen))
+    zemin = kapsamli_medyan(kareler, referans)
+    assert zemin[10, 5, 0] == 104               # üst: dokuz karenin medyanı
+    assert zemin[90, 5, 0] == 100               # alt: yalnızca onu gören ilk kare
+
+
+def test_takipci_sifirlaninca_geri_cagirmalar_birikmez():
+    """Aynı model ikinci kez takipte kullanılınca takip geri çağırmaları ikilenmemeli
+    (ikilenirse takipçi her karede iki kez güncellenir, izler kopar)."""
+    from functools import partial
+
+    from ultralytics.trackers import track
+
+    from akis.genel_kalibrasyon import takipciyi_sifirla
+
+    class SahteModel:
+        def __init__(self):
+            self.predictor = object()
+            self.callbacks = {"on_predict_start": [print], "on_predict_postprocess_end": []}
+
+        def add_callback(self, olay, f):
+            self.callbacks.setdefault(olay, []).append(f)
+
+    model = SahteModel()
+    for _ in range(3):                      # üç ayrı takip oturumu
+        takipciyi_sifirla(model)
+        track.register_tracker(model, persist=True)
+    assert model.predictor is None
+    assert sum(isinstance(f, partial) for f in model.callbacks["on_predict_postprocess_end"]) == 1
+    assert print in model.callbacks["on_predict_start"]          # başka geri çağırmalar korunur

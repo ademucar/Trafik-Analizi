@@ -1,16 +1,37 @@
 ﻿zaman_sn,kare,iz_id,tur,yon,detay
-1.233,74,15,serit_degistirme,giden,2 → 1
-1.9,114,8,serit_degistirme,giden,2 → 1
-2.133,128,23,ters_yon,gelen,sag yolda beklenenin tersine 6 m hareket
-4.4,264,16,ters_yon,giden,sol yolda beklenenin tersine 6 m hareket
-9.1,546,24,ters_yon,giden,sol yolda beklenenin tersine 6 m hareket
-9.833,590,21,ters_yon,giden,sol yolda beklenenin tersine 6 m hareket
-32.767,1966,17296,ters_yon,giden,sol yolda beklenenin tersine 9 m hareket
-33.033,1982,17297,ters_yon,giden,sol yolda beklenenin tersine 6 m hareket
-34.167,2050,17302,ters_yon,giden,sol yolda beklenenin tersine 6 m hareket
-34.267,2056,17294,ters_yon,giden,sol yolda beklenenin tersine 7 m hareket
-34.367,2062,17286,ters_yon,giden,sol yolda beklenenin tersine 6 m hareket
-34.467,2068,17289,ters_yon,giden,sol yolda beklenenin tersine 6 m hareket
-35.467,2128,17288,serit_degistirme,giden,2 → 1
-52.7,3162,26815,ters_yon,giden,sol yolda beklenenin tersine 6 m hareket
-53.767,3226,26825,ters_yon,giden,sol yolda beklenenin tersine 9 m hareket
+1.233,74,30,serit_degistirme,giden,2 → 1
+3.333,200,23,duran_arac,gelen,3 sn'den uzun süre duruyor (Z = 49 m)
+8.3,498,6,duran_arac,giden,3 sn'den uzun süre duruyor (Z = 51 m)
+10.8,648,69,duran_arac,giden,3 sn'den uzun süre duruyor (Z = 52 m)
+10.8,648,302,ters_yon,giden,sol yolda beklenenin tersine 8 m hareket
+11.833,710,135,duran_arac,giden,3 sn'den uzun süre duruyor (Z = 51 m)
+11.9,714,284,ters_yon,gelen,sag yolda beklenenin tersine 7 m hareket
+12.0,720,349,serit_degistirme,giden,2 → 1
+13.033,782,385,ters_yon,gelen,sag yolda beklenenin tersine 6 m hareket
+14.933,896,214,duran_arac,giden,3 sn'den uzun süre duruyor (Z = 51 m)
+15.933,956,409,duran_arac,gelen,3 sn'den uzun süre duruyor (Z = 46 m)
+17.867,1072,290,duran_arac,giden,3 sn'den uzun süre duruyor (Z = 50 m)
+19.9,1194,554,serit_degistirme,giden,2 → 1
+20.1,1206,622,serit_degistirme,giden,2 → 1
+20.767,1246,622,ters_yon,giden,sol yolda beklenenin tersine 6 m hareket
+21.7,1302,554,duran_arac,giden,3 sn'den uzun süre duruyor (Z = 50 m)
+23.5,1410,459,duran_arac,giden,3 sn'den uzun süre duruyor (Z = 50 m)
+25.633,1538,721,serit_degistirme,giden,2 → 1
+25.967,1558,721,serit_degistirme,giden,1 → 2
+26.1,1566,542,duran_arac,giden,3 sn'den uzun süre duruyor (Z = 51 m)
+35.467,2128,699,duran_arac,giden,3 sn'den uzun süre duruyor (Z = 52 m)
+36.967,2218,941,duran_arac,gelen,3 sn'den uzun süre duruyor (Z = 49 m)
+37.933,2276,1011,serit_degistirme,giden,2 → 1
+40.033,2402,851,duran_arac,giden,3 sn'den uzun süre duruyor (Z = 52 m)
+40.233,2414,940,duran_arac,gelen,3 sn'den uzun süre duruyor (Z = 39 m)
+40.7,2442,1012,duran_arac,gelen,3 sn'den uzun süre duruyor (Z = 45 m)
+44.3,2658,1173,ters_yon,giden,sol yolda beklenenin tersine 6 m hareket
+45.033,2702,1130,duran_arac,giden,3 sn'den uzun süre duruyor (Z = 51 m)
+45.2,2712,1025,duran_arac,giden,3 sn'den uzun süre duruyor (Z = 53 m)
+49.0,2940,1222,duran_arac,gelen,3 sn'den uzun süre duruyor (Z = 47 m)
+50.367,3022,1187,duran_arac,giden,3 sn'den uzun süre duruyor (Z = 50 m)
+50.6,3036,1106,duran_arac,giden,3 sn'den uzun süre duruyor (Z = 51 m)
+51.4,3084,1281,duran_arac,gelen,3 sn'den uzun süre duruyor (Z = 50 m)
+54.633,3278,1386,serit_degistirme,giden,2 → 1
+58.1,3486,1250,duran_arac,giden,3 sn'den uzun süre duruyor (Z = 51 m)
+59.867,3592,1329,duran_arac,giden,3 sn'den uzun süre duruyor (Z = 51 m)

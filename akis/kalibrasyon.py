@@ -11,6 +11,14 @@ görüntü noktası (x, y) için:
 Burada (x_k, y_u) kaçış noktası, K boyuna ölçek, L yanal ölçektir. Bu ifade
 3x3 bir homografi matrisine denktir (bkz. ``homografi``).
 
+Virajlı yolda şerit çizgileri yolda X = X0 + Z²/(2R) eğrileridir (R viraj
+yarıçapı). Görüntüde bu, her çizgiye aynı ``c / (y - y_u)`` yatay kaymasının
+eklenmesi demektir (c = K² / (2 R L)). Kayma çıkarılınca çizgiler yeniden
+kaçış noktasından çıkan doğrulara döner, bu yüzden yukarıdaki bağıntılar
+düzeltilmiş x ile aynen geçerlidir. Kamera yakınında (y büyük) kayma küçük,
+uzakta büyüktür; ufka çok yakın satırlarda sınırsız büyümemesi için
+``egrilik_siniri`` satırından sonra eğri teğetiyle devam ettirilir.
+
 Parametreler videonun kendisinden otomatik ölçülür:
   * Kaçış noktası  : iki sarı kenar çizgisinin kesişimi.
   * L (yanal)      : sarı çizgi ile beyaz dış kenar çizgisi arası = şerit sayısı × 3,66 m
@@ -31,6 +39,16 @@ import numpy as np
 
 SERIT_GENISLIGI_M = 3.66      # 12 ft
 KESIKLI_PERIYOT_M = 12.19     # 10 ft çizgi + 30 ft boşluk
+
+
+def egri_kaymasi(dy, c: float, sinir: float):
+    """Viraj kayması ``c / dy``; ``dy < sinir`` için teğet doğrultusunda sürdürülür
+    (ufka yaklaşırken sonsuza gitmez, eğri ve eğimi sınırda süreklidir)."""
+    dy = np.asarray(dy, dtype=float)
+    if not c:
+        return np.zeros_like(dy) if dy.ndim else 0.0
+    k = np.where(dy >= sinir, c / np.maximum(dy, 1e-9), c / sinir * (2 - dy / sinir))
+    return k if k.ndim else float(k)
 
 
 @dataclass
@@ -55,6 +73,8 @@ class YolKalibrasyonu:
     kesikli_periyot_m: float | None = None   # K'yı veren kesikli çizgi periyodu
     guven: str | None = None                 # "yuksek" | "orta" | "dusuk"
     notlar: list | None = None
+    egrilik: float | None = None             # viraj: x kayması = egrilik / (y - y_u)  (px²); None/0: düz yol
+    egrilik_siniri: float | None = None      # bu (y - y_u) değerinden ufka doğru kayma teğetle sürer (px)
 
     # ------------------------------------------------------------------ yapı
     def serit_adedi(self, taraf: str) -> int:
@@ -79,6 +99,10 @@ class YolKalibrasyonu:
         return sayilar
 
     # ------------------------------------------------------------------ dönüşüm
+    def egri_kaymasi(self, dy):
+        """Virajın ``dy = y - y_u`` satırındaki yatay kayması (px); düz yolda 0."""
+        return egri_kaymasi(dy, self.egrilik or 0.0, self.egrilik_siniri or 1.0)
+
     def dunya(self, x: float, y: float) -> tuple[float, float, str, float] | None:
         """Görüntü noktası -> (Z uzaklık m, yanal m, taraf, ham X).
 
@@ -89,7 +113,7 @@ class YolKalibrasyonu:
         if dy <= 5:  # ufuk çizgisinin üstü / çok yakını: tanımsız
             return None
         z = self.boyuna_k / dy
-        s = (x - self.kacis_x) / dy
+        s = (x - self.kacis_x - self.egri_kaymasi(dy)) / dy
         if s < (self.sol_sari_egim + self.sag_sari_egim) / 2:
             taraf, yanal = "sol", (self.sol_sari_egim - s) * self.sol_olcek
             ham_x = -yanal
@@ -111,10 +135,15 @@ class YolKalibrasyonu:
             s = self.sol_sari_egim - yanal / self.sol_olcek
         else:
             s = self.sag_sari_egim + yanal / self.sag_olcek
-        return self.kacis_x + s * dy, self.ufuk_y + dy
+        return self.kacis_x + s * dy + self.egri_kaymasi(dy), self.ufuk_y + dy
+
+    def serit_cizgisi(self, yanal: float, taraf: str, z_yakin: float, z_uzak: float, adet: int = 40) -> np.ndarray:
+        """İç kenardan ``yanal`` m uzaktaki boyuna çizginin görüntüdeki noktaları (virajda eğri)."""
+        zs = 1 / np.linspace(1 / z_yakin, 1 / z_uzak, adet if self.egrilik else 2)
+        return np.float32([self.goruntu_noktasi(float(z), yanal, taraf) for z in zs])
 
     def homografi(self, taraf: str = "sag") -> np.ndarray:
-        """(x, y, 1) -> (X, Z, 1) homografi matrisi (rapor için)."""
+        """(x, y, 1) -> (X, Z, 1) homografi matrisi (rapor için; viraj kayması çıkarılmış x ile)."""
         l = self.sag_olcek if taraf == "sag" else self.sol_olcek
         return np.array([
             [l, 0, -l * self.kacis_x],
@@ -298,10 +327,8 @@ def kalibrasyon_ciz(kare: np.ndarray, kal: YolKalibrasyonu, uzakliklar=(15, 20, 
         if kal.serit_adedi(taraf) == 0:
             continue
         for n in range(kal.serit_adedi(taraf) + 1):
-            yanal = n * kal.serit_genisligi
-            p1 = kal.goruntu_noktasi(min(uzakliklar), yanal, taraf)
-            p2 = kal.goruntu_noktasi(max(uzakliklar), yanal, taraf)
-            cv2.line(cikti, tuple(map(int, p1)), tuple(map(int, p2)), (0, 255, 0), 2)
+            p = kal.serit_cizgisi(n * kal.serit_genisligi, taraf, min(uzakliklar), max(uzakliklar))
+            cv2.polylines(cikti, [np.int32(np.rint(p))], False, (0, 255, 0), 2, cv2.LINE_AA)
         for z in uzakliklar:
             a = kal.goruntu_noktasi(z, 0, taraf)
             b = kal.goruntu_noktasi(z, kal.serit_adedi(taraf) * kal.serit_genisligi, taraf)

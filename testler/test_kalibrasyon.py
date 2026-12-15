@@ -23,6 +23,23 @@ def test_goruntu_ve_dunya_donusumleri_birbirinin_tersi(kal, taraf, z, yanal):
     assert yanal2 == pytest.approx(yanal)
 
 
+@pytest.mark.parametrize("z, yanal, taraf", [(15, 1.0, "sol"), (60, 7.5, "sag"), (300, 3.0, "sag")])
+def test_virajli_yolda_donusumler_birbirinin_tersi(kal, z, yanal, taraf):
+    kal.egrilik, kal.egrilik_siniri = 6000.0, 30.0     # 300 m'de (dy = 30) teğet bölgesine girer
+    x, y = kal.goruntu_noktasi(z, yanal, taraf)
+    z2, yanal2, taraf2, _ = kal.dunya(x, y)
+    assert (taraf2, z2, yanal2) == (taraf, pytest.approx(z), pytest.approx(yanal))
+
+
+def test_viraj_kaymasi_uzakta_buyur_yakinda_kuculur(kal):
+    kal.egrilik, kal.egrilik_siniri = 6000.0, 30.0
+    duz = YolKalibrasyonu(**{**kal.__dict__, "egrilik": None})
+    kayma = [kal.goruntu_noktasi(z, 0, "sag")[0] - duz.goruntu_noktasi(z, 0, "sag")[0] for z in (15, 60, 200)]
+    assert 0 < kayma[0] < kayma[1] < kayma[2]
+    assert kal.serit_cizgisi(0, "sag", 15, 200).shape == (40, 2)       # virajda çok noktalı
+    assert duz.serit_cizgisi(0, "sag", 15, 200).shape == (2, 2)        # düz yolda iki uç
+
+
 def test_ufkun_ustu_tanimsiz(kal):
     assert kal.dunya(900, 300) is None
 

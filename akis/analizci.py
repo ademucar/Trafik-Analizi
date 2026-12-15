@@ -26,10 +26,10 @@ import numpy as np
 import pandas as pd
 
 from .ayarlar import ARAC_SINIFLARI, BINEK_ARAC_ESDEGERI, CIKTI_KLASORU, AnalizAyarlari
-from .genel_kalibrasyon import genel_kalibre, goruntu_boyutu_sec, iz_topla
+from .genel_kalibrasyon import arac_maskesi, genel_kalibre, goruntu_boyutu_sec, iz_topla, takipciyi_sifirla
 from .kalibrasyon import YolKalibrasyonu, kalibrasyon_ciz, otomatik_kalibre
 from .kamera import GoruntuSabitleyici
-from .renk import RENK_BGR, RenkTahmincisi, yol_ornek_noktalari
+from .renk import RenkTahmincisi, yol_ornek_noktalari
 from .ozet import (ANOMALI_SUTUNLARI, GECIS_SUTUNLARI, IZ_SUTUNLARI, KARE_SUTUNLARI, genel_ozet,
                    nan_temizle, pencere_ozetleri, takip_araligi_ekle)
 from .sayim import IzYoneticisi
@@ -181,38 +181,65 @@ class _Cizici:
                                       (ay.bolge_yakin, (80, 220, 80), 2), (ay.bolge_uzak, (80, 220, 80), 2)):
                 p = np.array([kal.goruntu_noktasi(z, 0, taraf), kal.goruntu_noktasi(z, genislik, taraf)], np.float32)
                 self.cizgiler.append((p, renk, kalinlik))
-            for n in range(n_serit + 1):
-                p = np.array([kal.goruntu_noktasi(z, n * kal.serit_genisligi, taraf)
-                              for z in (ay.gecerli_yakin, ay.gecerli_uzak)], np.float32)
-                self.cizgiler.append((p, (200, 200, 200), 1))
+            for n in range(n_serit + 1):   # şerit sınırları: açık sarı (virajda eğri)
+                p = kal.serit_cizgisi(n * kal.serit_genisligi, taraf, ay.gecerli_yakin, ay.gecerli_uzak)
+                self.cizgiler.append((p, (110, 225, 255), 2))
 
     def ciz(self, kare, h_ters, kutular, sayac, ozet_satir) -> np.ndarray:
+        """Sade işaretleme: ince kutular, yalnızca okunabilir büyüklükteki araçlara küçük
+        hız etiketi (etiketler üst üste binmez), yarı saydam yol çizgileri ve sayaç.
+        Bütün boyutlar kare yüksekliğine göre ölçeklenir (720p ile 4K aynı görünür)."""
         plaka_bulaniklastir(kare, kutular)
+        s = kare.shape[0] / 1080.0
+        yazi = cv2.FONT_HERSHEY_SIMPLEX
+        ince = max(1, round(1.5 * s))
+
+        # yol geometrisi: ayrı katmanda çizilip yarı saydam bindirilir
+        katman = kare.copy()
         for p, renk, kalinlik in self.cizgiler:
-            q = cv2.perspectiveTransform(p.reshape(-1, 1, 2), h_ters).reshape(-1, 2).astype(int)
-            cv2.line(kare, tuple(q[0]), tuple(q[1]), renk, kalinlik, cv2.LINE_AA)
+            q = np.int32(np.rint(cv2.perspectiveTransform(p.reshape(-1, 1, 2), h_ters)))
+            cv2.polylines(katman, [q], False, renk, max(1, round(kalinlik * s + 0.4)), cv2.LINE_AA)
+        cv2.addWeighted(katman, 0.7, kare, 0.3, 0, dst=kare)
 
         for x1, y1, x2, y2, iz_id, sinif, yon, hiz, serit, arac_rengi in kutular:
-            renk = YON_RENGI.get(yon, (200, 200, 200))
-            cv2.rectangle(kare, (x1, y1), (x2, y2), renk, 3)
-            etiket = f"{hiz:.0f} km/h" if hiz is not None else f"#{iz_id}"
-            if serit:
-                etiket += f" S{serit}"
-            if sinif != "otomobil":
-                etiket += f" {sinif}"
-            (tw, th), _ = cv2.getTextSize(etiket, cv2.FONT_HERSHEY_SIMPLEX, 1.0, 2)
-            ust = max(y1 - th - 12, 0)
-            kutu_x = x1 + th + 10 if arac_rengi else x1  # renk karesi için yer aç
-            cv2.rectangle(kare, (x1, ust), (kutu_x + tw + 8, ust + th + 10), renk, -1)
-            cv2.putText(kare, etiket, (kutu_x + 4, ust + th + 4), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (20, 20, 20), 2, cv2.LINE_AA)
-            if arac_rengi:  # tahmin edilen araç rengi: etiketin solunda küçük kare
-                cv2.rectangle(kare, (x1 + 3, ust + 3), (x1 + th + 7, ust + th + 7), RENK_BGR[arac_rengi], -1)
-                cv2.rectangle(kare, (x1 + 3, ust + 3), (x1 + th + 7, ust + th + 7), (20, 20, 20), 1)
+            cv2.rectangle(kare, (x1, y1), (x2, y2), YON_RENGI.get(yon, (200, 200, 200)), ince, cv2.LINE_AA)
 
-        cv2.rectangle(kare, (10, 10), (470, 150), (20, 20, 20), -1)
-        cv2.putText(kare, f"Gelen: {sayac['gelen']}", (24, 55), cv2.FONT_HERSHEY_SIMPLEX, 1.2, YON_RENGI["gelen"], 3)
-        cv2.putText(kare, f"Giden: {sayac['giden']}", (24, 110), cv2.FONT_HERSHEY_SIMPLEX, 1.2, YON_RENGI["giden"], 3)
-        cv2.putText(kare, ozet_satir, (24, 140), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (230, 230, 230), 1, cv2.LINE_AA)
+        # etiketler: yakındaki (büyük) araçtan başlayarak, çakışmayanlar yazılır
+        olcek_yazi, kalin_yazi = 0.62 * s, max(1, round(1.5 * s))
+        dolu: list[tuple[int, int, int, int]] = []
+        for x1, y1, x2, y2, iz_id, sinif, yon, hiz, serit, arac_rengi in sorted(kutular, key=lambda k: -k[3]):
+            if hiz is None or (y2 - y1) < 40 * s:
+                continue
+            etiket = f"{hiz:.0f} km/sa" + (f"  S{serit}" if serit else "")
+            (tw, th), taban = cv2.getTextSize(etiket, yazi, olcek_yazi, kalin_yazi)
+            bosluk = max(2, round(4 * s))
+            ex1, ey2 = x1, y1 - 1
+            ex2, ey1 = ex1 + tw + 2 * bosluk, ey2 - th - taban - 2 * bosluk
+            if ey1 < 0:
+                ey1, ey2 = y1 + 1, y1 + th + taban + 2 * bosluk + 1
+            dikdortgen = (ex1, ey1, ex2, ey2)
+            if any(not (ex2 < a1 or ex1 > a2 or ey2 < b1 or ey1 > b2) for a1, b1, a2, b2 in dolu):
+                continue
+            dolu.append(dikdortgen)
+            cv2.rectangle(kare, (ex1, ey1), (ex2, ey2), (30, 30, 30), -1)
+            cv2.putText(kare, etiket, (ex1 + bosluk, ey2 - bosluk - taban // 2), yazi, olcek_yazi,
+                        (245, 245, 245), kalin_yazi, cv2.LINE_AA)
+
+        # sayaç: sol üstte küçük, yarı saydam kutu
+        satirlar = [(f"Gelen  {sayac['gelen']}", YON_RENGI["gelen"], 0.9 * s, max(1, round(2 * s))),
+                    (f"Giden  {sayac['giden']}", YON_RENGI["giden"], 0.9 * s, max(1, round(2 * s))),
+                    (ozet_satir, (225, 225, 225), 0.5 * s, max(1, round(1 * s)))]
+        bosluk = round(12 * s)
+        olculer = [cv2.getTextSize(t, yazi, o, k)[0] for t, _, o, k in satirlar]
+        gen = max(w for w, _ in olculer) + 2 * bosluk
+        yuk = sum(h for _, h in olculer) + bosluk * (len(satirlar) + 1)
+        x0 = y0 = round(10 * s)
+        alt = kare[y0:y0 + yuk, x0:x0 + gen]
+        alt[:] = (0.35 * alt + 0.65 * 20).astype(np.uint8)
+        y = y0
+        for (t, renk, o, k), (_, h) in zip(satirlar, olculer):
+            y += bosluk + h
+            cv2.putText(kare, t, (x0 + bosluk, y), yazi, o, renk, k, cv2.LINE_AA)
         return kare
 
     def kusbakisi(self, noktalar: list[tuple[float, float, str, float | None]], olcek: float = 4.0) -> np.ndarray:
@@ -246,7 +273,7 @@ class _Cizici:
                 t = float(np.clip((hiz - 60) / (ay.hiz_siniri + 20 - 60), 0, 1))
                 renk = (0, int(255 * (1 - t)), int(255 * t))
             cv2.rectangle(tuval, (px(x, z)[0] - 3, px(x, z)[1] - 5), (px(x, z)[0] + 3, px(x, z)[1] + 5), renk, -1)
-        cv2.putText(tuval, "Kusbakisi", (8, h - 6), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255, 255, 255), 1)
+        cv2.putText(tuval, "ustten gorunum", (8, h - 6), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (200, 200, 200), 1, cv2.LINE_AA)
         return tuval
 
 
@@ -302,7 +329,7 @@ class VideoAnalizci:
         ay = olcum_ayarlarini_uygula(self.ay, kal)
         if not (klasor / "kalibrasyon.jpg").exists():
             _jpg_yaz(klasor / "kalibrasyon.jpg", kalibrasyon_ciz(referans, kal, _ciz_uzakliklari(kal)))
-        sabitleyici = GoruntuSabitleyici(referans)
+        sabitleyici = GoruntuSabitleyici(referans, maske=arac_maskesi(referans, self.model, self.imgsz))
         cizici = _Cizici(kal, ay)
         renkci = RenkTahmincisi()
         yol_noktalari = yol_ornek_noktalari(kal, (ay.bolge_yakin, ay.bolge_uzak)).reshape(-1, 1, 2)
@@ -329,7 +356,7 @@ class VideoAnalizci:
             except Exception as hata:  # ffmpeg yoksa analiz yine de sürer
                 print(f"Uyarı: işaretli video yazılamıyor ({hata})")
 
-        self.model.predictor = None  # takipçi durumunu sıfırla
+        takipciyi_sifirla(self.model)  # takipçi durumunu ve geri çağırmalarını sıfırla
         siniflar = list(ARAC_SINIFLARI)
         baslangic = time.perf_counter()
         kare_no, islenen = -1, 0
@@ -343,9 +370,10 @@ class VideoAnalizci:
             islenen += 1
             zaman = kare_no / fps
 
-            hz = sabitleyici.hizala(kare)
             sonuc = self.model.track(kare, persist=True, tracker=ay.takipci, conf=ay.guven_esigi,
                                      imgsz=self.imgsz, classes=siniflar, verbose=False)[0]
+            # tespit hizalamadan önce: araçlar hizalamada öznitelik olarak kullanılmaz
+            hz = sabitleyici.hizala(kare, None if sonuc.boxes is None else sonuc.boxes.xyxy.cpu().numpy())
 
             bolge_bae = {"gelen": 0.0, "giden": 0.0}
             bolge_adet = {"gelen": 0, "giden": 0}

@@ -1,14 +1,37 @@
 {
-  "kacis_x": 979.14,
-  "ufuk_y": 335.4,
-  "boyuna_k": 8875.5,
-  "sol_sari_egim": -0.5667,
-  "sag_sari_egim": 0.551,
-  "sol_olcek": 7.187,
-  "sag_olcek": 7.431,
+  "kacis_x": 981.63,
+  "ufuk_y": 326.5,
+  "boyuna_k": 9459.9,
+  "sol_sari_egim": -0.5372,
+  "sag_sari_egim": 0.4896,
+  "sol_olcek": 7.282,
+  "sag_olcek": 7.355,
   "serit_sayisi": 4,
-  "serit_genisligi": 3.66,
+  "serit_genisligi": 3.65,
   "referans_kare": 0,
-  "kaynak": "otomatik (31 karelik arka plan)",
-  "boyuna_k_goreli_std": 0.0212
+  "kaynak": "genel otomatik kalibrasyon",
+  "boyuna_k_goreli_std": 0.0341,
+  "sol_serit_sayisi": 4,
+  "sag_serit_sayisi": 4,
+  "taraf_yon": {
+    "sol": "gelen",
+    "sag": "giden"
+  },
+  "olcum_araligi": {
+    "gecerli_yakin": 22.9,
+    "gecerli_uzak": 134.1,
+    "sayim_mesafesi": 67.6,
+    "bolge_yakin": 39.1,
+    "bolge_uzak": 106.7,
+    "sayim_kapsami": 0.92
+  },
+  "kesikli_periyot_m": 12.19,
+  "guven": "yuksek",
+  "notlar": [
+    "Kaçış noktası 102 araç izi ve 256 şerit çizgisi parçasından bulundu.",
+    "Boyuna ölçek kesikli şerit çizgilerinden (periyot 12.19 m, ABD (3 m + 9 m); ölçüm saçılımı %3.4).",
+    "Kalibrasyon bölümündeki ortanca araç hızı 101 km/sa."
+  ],
+  "egrilik": null,
+  "egrilik_siniri": null
 }

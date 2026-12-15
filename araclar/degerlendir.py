@@ -190,11 +190,12 @@ def genelleme_bolumu() -> list[str]:
         r += ["**Model karşılaştırması** (her saniyeden bir kare; referans YOLOv8x 1280 piksel, IoU ≥ 0,5; referans "
               "insan etiketi değildir): ortalama F1 " +
               ", ".join(f"{m} {np.mean(v):.2f}" for m, v in f1.items()) + ".", ""]
-    r += ["**Değerlendirme.** Trafik yönü (İngiltere'de soldan akan trafik dahil) tüm videolarda doğru bulundu. Köprüden "
-          "sabit çekimlerde kalibrasyon ve hızlar makuldür (ortanca 100–115 km/sa; İngiltere videosunda kamyonlar dış "
-          "şeritte ~90 km/sa, bu ülkenin kamyon hız sınırlayıcısıyla uyumlu). Dron ve sıkışık trafik videolarında "
-          "sabitleme ve ölçek güvenilmezdir; sistem bunları **düşük güven** olarak işaretler ve pencereleri insan "
-          "incelemesine bırakır. Yani sistem her videoda çalışır, ölçemediği durumu da kendisi söyler.", ""]
+    r += ["**Değerlendirme.** Trafik yönü (İngiltere'de soldan akan trafik dahil) tüm videolarda doğru bulundu. Virajlı "
+          "Avrupa otoyolunda viraj bulundu ve şeritler eğri yerleştirildi. Köprüden sabit çekimlerde kalibrasyon ve "
+          "hızlar makuldür (ortanca 95–110 km/sa; İngiltere videosunda kamyonlar dış şeritte ~90 km/sa, bu ülkenin "
+          "kamyon hız sınırlayıcısıyla uyumlu). Sabitleme bütün videolarda başarılıdır; dron (ilerleyen kamera) ve "
+          "sıkışık trafik (dur-kalk) videolarında hız ölçümü güvenilmezdir, hiçbir pencere güven kontrolünden geçmez "
+          "ve sistem bunları insan incelemesine bırakır. Yani sistem her videoda çalışır, ölçemediği durumu da kendisi söyler.", ""]
     return r
 
 

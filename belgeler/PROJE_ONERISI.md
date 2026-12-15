@@ -67,7 +67,7 @@ Gerçek hayatta da trafik verisi toplamak pahalı ve sınırlıdır. Kalıcı sa
 
 **Kapsam içi:** Gündüz, kuru hava, kameranın yol doğrultusuna baktığı otoyol/bölünmüş yol videoları; çevrimdışı (kaydedilmiş video) analiz; CPU üzerinde çalışma; Türkçe arayüz ve rapor.
 
-**Kapsam dışı:** Plaka okuma, yüz veya kişi tanıma; ceza/delil amaçlı hız ölçümü; kavşak sinyal kontrolü; gece, yağmur ve sis koşulları; canlı yayın akışında gerçek zamanlı çalışma (gelecek çalışma); virajlı yol kesimleri.
+**Kapsam dışı:** Plaka okuma, yüz veya kişi tanıma; ceza/delil amaçlı hız ölçümü; kavşak sinyal kontrolü; gece, yağmur ve sis koşulları; canlı yayın akışında gerçek zamanlı çalışma (gelecek çalışma); keskin ya da yönü değişen virajlar.
 
 ## 6. Özgün Değer ve Çalışma Mantığı (Sistem Akışı)
 
@@ -77,7 +77,7 @@ Gerçek hayatta da trafik verisi toplamak pahalı ve sınırlıdır. Kalıcı sa
 
 **AKIŞ'ı hazır bir sohbet botundan veya standart bir “nesne sayma” demosundan ayıran yönler:**
 
-1. **Her videoda ayarsız çalışan, kendi kendini kalibre eden geometri (genel model).** Kullanıcıdan nokta işaretlemesi ya da videoya özel ayar istenmez. Kaçış noktası, araç izlerinin (RANSAC) ve şerit çizgisi parçalarının ortak kesişiminden; trafik yönü (sağdan veya soldan akan) araçların hareket yönünden; taraf başına şerit sayısı ve yanal ölçek (3,65 m şerit) şerit çizgilerinin eşit aralığından; boyuna ölçek kesikli çizgilerin tekrar periyodundan bulunur. Kesikli çizgi standardı ülkeden ülkeye değiştiği için (ABD 12,19 m, İngiltere 9 m, Avrupa 12 m, Fransa 13 m, Almanya 18 m) sarı kenar çizgisi ve serbest akış hızı ipucuyla otomatik seçilir. Sayım çizgisi ve ölçüm bölgesi araçların güvenilir görüldüğü uzaklıklara konur; küçük araçlı videolarda YOLO çözünürlüğü otomatik büyütülür. Kalibrasyon kendi güvenini (yüksek / orta / düşük) ve dayanaklarını raporlar. Sistem, geliştirmede hiç kullanılmamış beş farklı ülke ve çekim tipinden videoyla sınanmıştır. Periyot kestiriminde harmonik belirsizliği (K, 2K, 3K…) için özel bir arama yöntemi geliştirilmiştir. Araçlar, 31 hizalanmış karenin medyanı alınarak görüntüden silinir ve kalibrasyon araçsız yol görüntüsü üzerinde yapılır.
+1. **Her videoda ayarsız çalışan, kendi kendini kalibre eden geometri (genel model).** Kullanıcıdan nokta işaretlemesi ya da videoya özel ayar istenmez. Kaçış noktası, araç izlerinin (RANSAC) ve şerit çizgisi parçalarının ortak kesişiminden; trafik yönü (sağdan veya soldan akan) araçların hareket yönünden; taraf başına şerit sayısı ve yanal ölçek (3,65 m şerit) şerit çizgilerinin eşit aralığından; boyuna ölçek kesikli çizgilerin tekrar periyodundan bulunur. Kesikli çizgi standardı ülkeden ülkeye değiştiği için (ABD 12,19 m, İngiltere 9 m, Avrupa 12 m, Fransa 13 m, Almanya 18 m) sarı kenar çizgisi ve serbest akış hızı ipucuyla otomatik seçilir. Yol virajlıysa şerit çizgileri uzağa doğru izlenip ortak bir viraj eğrisi uydurulur ve şeritler eğri çizilir. Sayım çizgisi ve ölçüm bölgesi araçların güvenilir görüldüğü uzaklıklara konur; küçük araçlı videolarda YOLO çözünürlüğü otomatik büyütülür. Kalibrasyon kendi güvenini (yüksek / orta / düşük) ve dayanaklarını raporlar. Sistem, geliştirmede hiç kullanılmamış beş farklı ülke ve çekim tipinden videoyla sınanmıştır. Periyot kestiriminde harmonik belirsizliği (K, 2K, 3K…) için özel bir arama yöntemi geliştirilmiştir. Araçlar, 31 hizalanmış karenin medyanı alınarak görüntüden silinir ve kalibrasyon araçsız yol görüntüsü üzerinde yapılır.
 2. **Kamera hareketine dayanıklılık.** Her kare referans kareye homografiyle hizalanır. Ölçüm çizgileri ve bölgeleri metre cinsinden tanımlandığı için kamera eğilse bile yol üzerinde aynı yerde kalır.
 3. **Kendini doğrulayan ölçüm (matematiksel skorlama + yapay zekâ hibrit yapısı).** Ortalama hız iki bağımsız yoldan hesaplanır: makroskopik $v = q/k$ bağıntısı ve araç izlerinden regresyon. Bu iki tahmin birbirini tutmadığında, görüntü sabitleme başarısı düştüğünde, örneklem azaldığında veya hız fiziksel olarak makul aralığın dışına çıktığında ilgili pencere otomatik olarak “güvenilmez” işaretlenir.
 4. **İnsan onaylı doğrulama mekanizması.** Güven kontrolünden geçemeyen pencereler ve davranış olayları panelde bir inceleyicinin onayına sunulur. “Onaylandı / Reddedildi” kararları kaydedilir ve reddedilen ölçümler raporlara alınmaz.
@@ -221,11 +221,11 @@ Toplam süre **8 hafta** olarak planlanmıştır.
 
 Aşağıdaki sonuçlar prototipin 150 saniyelik test videosu (4509 kare, 1920×1080) üzerindeki tam çalıştırmasından alınmıştır. Tüm sayılar `python analiz.py` ve `python araclar/degerlendir.py` komutlarıyla yeniden üretilebilir; ayrıntılar `belgeler/TEST_RAPORU.md` dosyasındadır.
 
-**Otomatik kalibrasyon.** Kalibrasyon, 31 hizalanmış karenin medyanından elde edilen araçsız yol görüntüsünde kullanıcı müdahalesi olmadan yapılmıştır. Video dört ayrık parçaya bölünüp her parça bağımsız kalibre edildiğinde parametrelerin göreli standart sapması en çok %0,6'dır. Geliştirme sırasında bir parçada kesikli çizgi periyodunun iki katı okunduğu (harmonik hatası) görülmüş; periyot skoru, bölünmüş çizgilerin ürettiği sahte ölçümlerden etkilenmeyecek biçimde yeniden tasarlanmış ve bu durum için birim testi eklenmiştir.
+**Otomatik kalibrasyon.** Kalibrasyon, 31 hizalanmış karenin medyanından elde edilen araçsız yol görüntüsünde kullanıcı müdahalesi olmadan yapılmıştır. Video dört ayrık parçaya bölünüp her parça bağımsız kalibre edildiğinde parametrelerin göreli standart sapması en çok %0,8'dır. Geliştirme sırasında bir parçada kesikli çizgi periyodunun iki katı okunduğu (harmonik hatası) görülmüş; periyot skoru, bölünmüş çizgilerin ürettiği sahte ölçümlerden etkilenmeyecek biçimde yeniden tasarlanmış ve bu durum için birim testi eklenmiştir.
 
 ![Otomatik kalibrasyon: kaçış noktası, şerit sınırları ve metre çizgileri](gorseller/kalibrasyon.jpg)
 
-**Genelleme testi.** Sistem, geliştirmede hiç kullanılmamış beş videoda (İngiltere, Avrupa ve ABD; köprüden, elde ve dronla çekim; serbest ve sıkışık akış) videoya özel hiçbir ayar yapılmadan çalıştırılmıştır. Trafik yönü, İngiltere'deki soldan akan trafik dahil, her videoda doğru bulunmuştur. Köprüden sabit çekimlerde ortanca hızlar 103–115 km/sa çıkmıştır; İngiltere videosunda kamyonlar dış şeritte yaklaşık 90 km/sa ile ölçülmüştür, bu değer o ülkedeki kamyon hız sınırlayıcısıyla uyumludur. Dron ve sıkışık trafik videolarında sabitleme veya ölçek güvenilir değildir; sistem bu durumları kendisi “düşük güven” olarak işaretler. Model karşılaştırmasında (referans YOLOv8x) ortalama F1 YOLOv8n için 0,79, YOLOv8s için 0,86, YOLOv8m için 0,87'dir. Ayrıntılar `belgeler/GENELLEME_RAPORU.md` dosyasındadır.
+**Genelleme testi.** Sistem, geliştirmede hiç kullanılmamış beş videoda (İngiltere, Avrupa ve ABD; köprüden, elde ve dronla çekim; serbest ve sıkışık akış) videoya özel hiçbir ayar yapılmadan çalıştırılmıştır. Trafik yönü, İngiltere'deki soldan akan trafik dahil, her videoda doğru bulunmuştur. Virajlı Avrupa otoyolunda viraj otomatik bulunmuş ve şeritler eğri yerleştirilmiştir. Köprüden sabit çekimlerde ortanca hızlar 96–109 km/sa çıkmıştır; İngiltere videosunda kamyonlar dış şeritte yaklaşık 90 km/sa ile ölçülmüştür, bu değer o ülkedeki kamyon hız sınırlayıcısıyla uyumludur. Görüntü sabitleme beş videonun hepsinde %100 başarılıdır. Dron videosunda (ilerleyen kamera) ve sıkışık trafikte (dur-kalk akış) hız ölçümü güvenilir değildir; bu iki videoda hiçbir pencere güven kontrolünden geçmez ve sistem sonuçları kendisi güvenilmez olarak işaretler. Model karşılaştırmasında (referans YOLOv8x) ortalama F1 YOLOv8n için 0,79, YOLOv8s için 0,86, YOLOv8m için 0,87'dir. Ayrıntılar `belgeler/GENELLEME_RAPORU.md` dosyasındadır.
 
 **Görüntü sabitleme.** Karelerin tamamı (%100) referans kareye başarıyla hizalanmıştır. Kamera merkezinin referansa göre medyan kayması 207 pikseldir; buna rağmen metre cinsinden tanımlanan sayım çizgileri yol üzerinde aynı yerde kalmaktadır. İki aşamalı hizalama (ORB + Lucas–Kanade) ile çizgilerin kareden kareye titremesi 9,2 pikselden 0,8 piksele inmiştir.
 
@@ -235,23 +235,23 @@ Aşağıdaki sonuçlar prototipin 150 saniyelik test videosu (4509 kare, 1920×1
 
 | Gösterge | Gelen yön | Giden yön |
 |---|---|---|
-| Araç sayısı | 155 | 181 |
-| Akım (BAE/sa/şerit) | 993 | 1178 |
-| Yoğunluk (BAE/km/şerit) | 9,2 | 11,6 |
-| Hizmet düzeyi (HCM) | B | C |
-| Ortalama hız / v85 (km/sa) | 102 / 109 | 94 / 103 |
-| 113 km/sa sınırını aşan | %7 | %2 |
-| 2 saniyeden kısa takip | %40 | %47 |
+| Araç sayısı | 154 | 175 |
+| Akım (BAE/sa/şerit) | 993 | 1155 |
+| Yoğunluk (BAE/km/şerit) | 8,6 | 10,7 |
+| Hizmet düzeyi (HCM) | B | B |
+| Ortalama hız / v85 (km/sa) | 106 / 114 | 98 / 108 |
+| 113 km/sa sınırını aşan | %18 | %3 |
+| 2 saniyeden kısa takip | %39 | %43 |
 
-Ayrıca 17 şerit değiştirme tespit edilmiş, ters yön ve duran araç olayı görülmemiştir.
+Ayrıca 15 şerit değiştirme tespit edilmiş, ters yön ve duran araç olayı görülmemiştir.
 
 ![Araç izlerinin yol düzlemindeki görünümü; sekiz düz şerit kolonu kalibrasyonun doğruluğunu gösterir](gorseller/kusbakisi_izler.png)
 
-**Araç rengi.** 336 aracın 326'sında renge karar verilmiş, 10 araç oyları yetersiz veya dağınık olduğu için “belirsiz” bırakılmıştır. Dağılım: siyah %33, gri/gümüş %27, beyaz %25, kırmızı %9, mavi %6. Giden yönde (araçlar arkadan ve gölgede kalan yanlarından görülür) siyah oranı gelen yöne göre belirgin biçimde yüksektir; koyu gri ve lacivert araçların bir kısmının siyaha kaydığı gözlenmiştir. İnsan etiketleriyle renk doğruluğu ölçümü bu dönemin kapsamı dışında bırakılmıştır; bunun için hazırlanan kör etiketleme aracı (`araclar/renk_etiketle.py`) gelecek çalışmada kullanılabilir.
+**Araç rengi.** 329 aracın 309'unda renge karar verilmiş, 20 araç oyları yetersiz veya dağınık olduğu için “belirsiz” bırakılmıştır. Dağılım: siyah %32, gri/gümüş %27, beyaz %25, kırmızı %10, mavi %6. Giden yönde (araçlar arkadan ve gölgede kalan yanlarından görülür) siyah oranı gelen yöne göre belirgin biçimde yüksektir; koyu gri ve lacivert araçların bir kısmının siyaha kaydığı gözlenmiştir. İnsan etiketleriyle renk doğruluğu ölçümü bu dönemin kapsamı dışında bırakılmıştır; bunun için hazırlanan kör etiketleme aracı (`araclar/renk_etiketle.py`) gelecek çalışmada kullanılabilir.
 
 ![Renk tanıma örnekleri: her renkten oy payı en yüksek dört otomobil (plaka bölgeleri gizli)](gorseller/renk_ornekleri.png)
 
-**Kendi kendini denetleyen ölçüm.** İki bağımsız hız tahmini (v = q/k ve araç izlerinden regresyon) güvenilir 19 pencerede ortalama %8,3 farkla uyuşmaktadır (hedef ≤ %15). Uyuşmayan 1 pencere sistem tarafından otomatik olarak “güvenilmez” işaretlenmiş ve insan incelemesine bırakılmıştır. Ölçülen 2 saniyeden kısa takip oranları (%40 / %47), Poisson geliş modelinin beklentisine (%40 / %45) çok yakındır.
+**Kendi kendini denetleyen ölçüm.** İki bağımsız hız tahmini (v = q/k ve araç izlerinden regresyon) güvenilir 18 pencerede ortalama %8,7 farkla uyuşmaktadır (hedef ≤ %15). Uyuşmayan 2 pencere sistem tarafından otomatik olarak “güvenilmez” işaretlenmiş ve insan incelemesine bırakılmıştır. Ölçülen 2 saniyeden kısa takip oranları (%39 / %43), Poisson geliş modelinin beklentisine (%40 / %44) çok yakındır.
 
 ![İki bağımsız hız tahmininin karşılaştırması](gorseller/hiz_tutarliligi.png)
 
@@ -260,12 +260,12 @@ Ayrıca 17 şerit değiştirme tespit edilmiş, ters yön ve duran araç olayı 
 | Ölçüt | Hedef | Sonuç | Durum |
 |---|---|---|---|
 | Araç tespit doğruluğu (F1) | ≥ 0,75 | 0,79 (YOLOv8n); 0,87 (YOLOv8m) | Karşılandı |
-| Genelleme (5 yeni video) | ayarsız çalışma, doğru yön | 5 / 5 çalıştı, yön 5 / 5 doğru; 3 videoda düşük güven bildirildi | Karşılandı |
-| Renk kararı | ≥ %90 | %97 (326 / 336) | Karşılandı |
-| İki hız tahmininin uyumu | ≤ %15 | %8,3 | Karşılandı |
+| Genelleme (5 yeni video) | ayarsız çalışma, doğru yön | 5 / 5 çalıştı, yön 5 / 5 doğru; 2 videoda sonuçlar güvenilmez işaretlendi | Karşılandı |
+| Renk kararı | ≥ %90 | %94 (309 / 329) | Karşılandı |
+| İki hız tahmininin uyumu | ≤ %15 | %8,7 | Karşılandı |
 | Görüntü sabitleme başarısı | ≥ %95 | %100 | Karşılandı |
-| Kalibrasyon tekrarlanabilirliği | ≤ %5 | en çok %0,6 | Karşılandı |
-| Birim testleri | %100 | 60 / 60 | Karşılandı |
-| İşlem hızı (CPU) | ≥ 10 kare/sn | 10,1 kare/sn | Karşılandı |
+| Kalibrasyon tekrarlanabilirliği | ≤ %5 | en çok %0,8 | Karşılandı |
+| Birim testleri | %100 | 70 / 70 | Karşılandı |
+| İşlem hızı (CPU) | ≥ 10 kare/sn | 640 pikselde ≈10 kare/sn; otomatik seçilen 1280 pikselde 5,0 kare/sn | Kısmen |
 
 OpenVINO ile dışa aktarılan model, yalnız çıkarım aşamasında PyTorch'a göre 1,51 kat hızlıdır (43,1 / 28,6 kare/sn) ve karelerin %97'sinde aynı sayıda araç tespit eder.

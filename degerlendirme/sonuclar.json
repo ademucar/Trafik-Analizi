@@ -1,43 +1,43 @@
 {
   "birim_testleri": {
     "basarili": true,
-    "ozet": "60 passed in 3.48s"
+    "ozet": "70 passed in 11.26s"
   },
   "hiz_tutarliligi": {
-    "pencere": 19,
-    "ortalama_fark_yuzde": 8.3,
-    "maks_fark_yuzde": 24.2,
-    "korelasyon": 0.535
+    "pencere": 18,
+    "ortalama_fark_yuzde": 8.7,
+    "maks_fark_yuzde": 26.6,
+    "korelasyon": 0.646
   },
   "poisson": [
     {
       "yon": "gelen",
-      "olculen": 0.397,
-      "poisson_beklenen": 0.402,
-      "olcum": 151
+      "olculen": 0.393,
+      "poisson_beklenen": 0.4,
+      "olcum": 150
     },
     {
       "yon": "giden",
-      "olculen": 0.469,
-      "poisson_beklenen": 0.452,
-      "olcum": 177
+      "olculen": 0.427,
+      "poisson_beklenen": 0.441,
+      "olcum": 171
     }
   ],
   "kalibrasyon": {
     "deneme": 4,
     "ortalama": {
-      "K": 8880.25,
-      "L_sol": 7.29,
-      "L_sag": 7.45,
-      "x_k": 978.94,
-      "y_u": 335.24
+      "K": 8845.0,
+      "L_sol": 7.24,
+      "L_sag": 7.44,
+      "x_k": 979.01,
+      "y_u": 335.16
     },
     "goreli_std_yuzde": {
-      "K": 0.29,
-      "L_sol": 0.56,
-      "L_sag": 0.12,
+      "K": 0.45,
+      "L_sol": 0.79,
+      "L_sag": 0.11,
       "x_k": 0.01,
-      "y_u": 0.01
+      "y_u": 0.03
     },
     "tum": [
       {
@@ -48,25 +48,25 @@
         "y_u": 335.28
       },
       {
-        "K": 8920.6,
-        "L_sol": 7.34,
-        "L_sag": 7.46,
-        "x_k": 979.05,
-        "y_u": 335.24
+        "K": 8874.5,
+        "L_sol": 7.23,
+        "L_sag": 7.44,
+        "x_k": 978.91,
+        "y_u": 335.08
       },
       {
-        "K": 8861.8,
-        "L_sol": 7.25,
+        "K": 8781.8,
+        "L_sol": 7.2,
         "L_sag": 7.46,
-        "x_k": 978.86,
-        "y_u": 335.19
+        "x_k": 979.14,
+        "y_u": 335.2
       },
       {
-        "K": 8855.7,
-        "L_sol": 7.25,
-        "L_sag": 7.46,
-        "x_k": 978.94,
-        "y_u": 335.24
+        "K": 8840.8,
+        "L_sol": 7.19,
+        "L_sag": 7.44,
+        "x_k": 979.08,
+        "y_u": 335.06
       }
     ]
   },

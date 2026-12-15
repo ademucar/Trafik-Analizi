@@ -2,127 +2,121 @@
   "video": "avrupa_otoyol.mp4",
   "sure_sn": 35.0,
   "islenen_kare": 876,
-  "islem_suresi_sn": 542.1,
-  "islem_hizi_fps": 1.6,
+  "islem_suresi_sn": 118.6,
+  "islem_hizi_fps": 7.4,
   "serit_sayisi": {
     "gelen": 2,
     "giden": 2
   },
-  "toplam_arac": 14,
+  "toplam_arac": 20,
   "supheli_gecis": 0,
-  "ortalama_tespit_guveni": 0.707,
+  "ortalama_tespit_guveni": 0.713,
   "hizalama_basarisi": 1.0,
   "anomaliler": {
-    "serit_degistirme": 12,
-    "ters_yon": 1,
+    "serit_degistirme": 1,
+    "ters_yon": 0,
     "duran_arac": 0
   },
   "renkler": {
     "toplam": {
-      "mavi": 7,
-      "siyah": 4,
+      "mavi": 10,
+      "siyah": 7,
       "kirmizi": 2,
       "belirsiz": 1
     },
     "gelen": {
-      "mavi": 4,
+      "mavi": 6,
       "kirmizi": 2,
       "siyah": 1
     },
     "giden": {
-      "siyah": 3,
-      "mavi": 3,
+      "siyah": 6,
+      "mavi": 4,
       "belirsiz": 1
     }
   },
   "yonler": {
     "gelen": {
-      "arac": 7,
+      "arac": 9,
       "siniflar": {
-        "otomobil": 7,
+        "otomobil": 9,
         "motosiklet": 0,
         "otobus": 0,
         "kamyon": 0
       },
-      "bae": 7.0,
-      "akim": 359.6,
+      "bae": 9.0,
+      "akim": 462.3,
       "serit_sayisi": 2,
-      "toplam_akim": 719.2,
-      "yogunluk": 2.58,
-      "hiz_qk": 139.4,
+      "toplam_akim": 924.7,
+      "yogunluk": 4.66,
+      "hiz_qk": 99.3,
       "hiz": {
-        "ortalama": 111.9,
-        "medyan": 110.8,
-        "v85": 116.9,
-        "std": 4.4,
-        "ihlal_orani": 0.429,
-        "olcum": 7
+        "ortalama": 95.7,
+        "medyan": 94.8,
+        "v85": 97.7,
+        "std": 5.6,
+        "ihlal_orani": 0.0,
+        "olcum": 9
       },
       "hizmet_duzeyi": "A",
-      "v_c": 0.156,
+      "v_c": 0.201,
       "serit_dagilimi": {
-        "2": 7
+        "1": 1,
+        "2": 8
       },
-      "yakin_takip_orani": 0.167,
-      "medyan_takip_araligi": 3.68,
-      "serit_degistirme": 8,
+      "yakin_takip_orani": 0.286,
+      "medyan_takip_araligi": 3.04,
+      "serit_degistirme": 0,
       "guvenilir_pencere": 2,
       "toplam_pencere": 2
     },
     "giden": {
-      "arac": 7,
+      "arac": 11,
       "siniflar": {
-        "otomobil": 7,
+        "otomobil": 10,
         "motosiklet": 0,
         "otobus": 0,
-        "kamyon": 0
+        "kamyon": 1
       },
-      "bae": 7.0,
-      "akim": 359.6,
+      "bae": 12.0,
+      "akim": 616.4,
       "serit_sayisi": 2,
-      "toplam_akim": 719.2,
-      "yogunluk": 2.69,
-      "hiz_qk": 133.8,
+      "toplam_akim": 1232.9,
+      "yogunluk": 5.69,
+      "hiz_qk": 108.4,
       "hiz": {
-        "ortalama": 114.3,
-        "medyan": 117.7,
-        "v85": 120.7,
-        "std": 10.4,
-        "ihlal_orani": 0.714,
-        "olcum": 7
+        "ortalama": 92.7,
+        "medyan": 96.3,
+        "v85": 100.1,
+        "std": 10.7,
+        "ihlal_orani": 0.0,
+        "olcum": 11
       },
       "hizmet_duzeyi": "A",
-      "v_c": 0.156,
+      "v_c": 0.268,
       "serit_dagilimi": {
-        "1": 4,
-        "2": 3
+        "1": 7,
+        "2": 4
       },
-      "yakin_takip_orani": 0.2,
-      "medyan_takip_araligi": 7.24,
-      "serit_degistirme": 4,
-      "guvenilir_pencere": 1,
+      "yakin_takip_orani": 0.222,
+      "medyan_takip_araligi": 3.08,
+      "serit_degistirme": 1,
+      "guvenilir_pencere": 0,
       "toplam_pencere": 2
     }
   },
-  "greenshields": {
-    "serbest_hiz": 267.4,
-    "sikisik_yogunluk": 5.4,
-    "kapasite": 363.0,
-    "kritik_yogunluk": 2.7,
-    "r_kare": 1.0,
-    "gozlem": 3
-  },
-  "guvenilir_pencere_orani": 0.75,
+  "greenshields": null,
+  "guvenilir_pencere_orani": 0.5,
   "ayarlar": {
-    "model_yolu": "C:\\Users\\ADEM UÇAR\\Desktop\\Sembolik proje\\modeller\\yolov8n.pt",
+    "model_yolu": "C:\\Users\\ADEM UÇAR\\Desktop\\Sembolik Proje\\modeller\\yolov8n.pt",
     "goruntu_boyutu": 0,
     "guven_esigi": 0.3,
     "takipci": "bytetrack.yaml",
-    "sayim_mesafesi": 111.5,
-    "bolge_yakin": 34.2,
-    "bolge_uzak": 220.1,
-    "gecerli_yakin": 34.2,
-    "gecerli_uzak": 240.9,
+    "sayim_mesafesi": 89.7,
+    "bolge_yakin": 27.0,
+    "bolge_uzak": 179.8,
+    "gecerli_yakin": 27.0,
+    "gecerli_uzak": 197.8,
     "pencere_sn": 15.0,
     "kapasite": 2300.0,
     "hiz_siniri": 113.0,
@@ -138,18 +132,18 @@
     "isaretli_video": true
   },
   "kalibrasyon": {
-    "kacis_x": 778.12,
-    "ufuk_y": 161.24,
-    "boyuna_k": 17730.0,
-    "sol_sari_egim": -0.7038,
-    "sag_sari_egim": -0.1262,
-    "sol_olcek": 6.763,
-    "sag_olcek": 6.763,
+    "kacis_x": 695.83,
+    "ufuk_y": 164.4,
+    "boyuna_k": 13932.7,
+    "sol_sari_egim": -0.256,
+    "sag_sari_egim": 0.2478,
+    "sol_olcek": 6.665,
+    "sag_olcek": 6.408,
     "serit_sayisi": 2,
     "serit_genisligi": 3.65,
     "referans_kare": 0,
     "kaynak": "genel otomatik kalibrasyon",
-    "boyuna_k_goreli_std": 0.0644,
+    "boyuna_k_goreli_std": 0.0904,
     "sol_serit_sayisi": 2,
     "sag_serit_sayisi": 2,
     "taraf_yon": {
@@ -157,20 +151,23 @@
       "sag": "giden"
     },
     "olcum_araligi": {
-      "gecerli_yakin": 34.2,
-      "gecerli_uzak": 240.9,
-      "sayim_mesafesi": 111.5,
-      "bolge_yakin": 34.2,
-      "bolge_uzak": 220.1,
+      "gecerli_yakin": 27.0,
+      "gecerli_uzak": 197.8,
+      "sayim_mesafesi": 89.7,
+      "bolge_yakin": 27.0,
+      "bolge_uzak": 179.8,
       "sayim_kapsami": 0.91
     },
-    "kesikli_periyot_m": 18.0,
+    "kesikli_periyot_m": 13.0,
     "guven": "orta",
     "notlar": [
-      "Kaçış noktası 9 araç izi ve 111 şerit çizgisi parçasından bulundu.",
-      "Boyuna ölçek kesikli şerit çizgilerinden (periyot 18 m, Almanya otoban (6 m + 12 m); ölçüm saçılımı %6.4).",
-      "Kalibrasyon bölümündeki ortanca araç hızı 115 km/sa."
-    ]
+      "Kaçış noktası 9 araç izi ve 124 şerit çizgisi parçasından bulundu.",
+      "Yol virajlı (sağa kıvrılıyor, yarıçap ≈ 3.994 m); şerit çizgileri uzağa doğru izlenip ortak eğriye oturtuldu (ölçüm hatası 3.4 → 1.9 px). Şeritler eğri olarak kullanılır.",
+      "Boyuna ölçek kesikli şerit çizgilerinden (periyot 13 m, Fransa (3 m + 10 m); ölçüm saçılımı %9.0).",
+      "Kalibrasyon bölümündeki ortanca araç hızı 94 km/sa."
+    ],
+    "egrilik": 6178.6,
+    "egrilik_siniri": 21.6
   },
   "goruntu_boyutu": 1280,
   "isaretli_video": "isaretli_video.mp4"

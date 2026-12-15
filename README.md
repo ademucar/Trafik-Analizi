@@ -77,7 +77,7 @@ AKIŞ/
 ├── modeller/           YOLOv8n ağırlıkları ve hızlandırılmış OpenVINO sürümü
 ├── ciktilar/           Her videonun analiz sonuçları (ciktilar/<video adı>/)
 ├── degerlendirme/      Test ve genelleme ölçümlerinin ham sonuçları (json)
-├── testler/            Birim testleri (pytest, 60 test)
+├── testler/            Birim testleri (pytest, 70 test)
 │
 ├── belgeler/           Teslim belgeleri
 │   ├── PROJE_RAPORU        proje raporu (md, docx, pdf)
@@ -167,7 +167,8 @@ Video → Görüntü sabitleme → YOLOv8 + ByteTrack → Otomatik kalibrasyon (
 
 ## 7. Sınırlılıklar
 
-Düz yol ve yola bakan, görüntüsü yana yatık olmayan bir kamera varsayılır; virajlı yollarda kalibrasyon geçersizdir.
+Yola bakan, görüntüsü yana yatık olmayan bir kamera ve düz ya da sabit yarıçaplı virajlı bir yol varsayılır;
+virajda şeritler otomatik olarak eğri çizilir. Yönü değişen ya da keskin virajlarda kalibrasyon güvenilmezdir.
 Şerit genişliği 3,65 m kabul edilir. Kesikli çizgi standardı yanlış seçilirse mesafe ve hızlar orantılı olarak
 kayar; sistem bu durumu güven düzeyiyle bildirir. Gerekirse `--kesikli-periyot` ile periyot verilebilir.
 Sonuçlar yapay zekâ tahminidir; resmî ölçüm veya hukuki delil değildir.
