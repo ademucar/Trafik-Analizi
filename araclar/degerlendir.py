@@ -193,9 +193,11 @@ def genelleme_bolumu() -> list[str]:
     r += ["**Değerlendirme.** Trafik yönü (İngiltere'de soldan akan trafik dahil) tüm videolarda doğru bulundu. Virajlı "
           "Avrupa otoyolunda viraj bulundu ve şeritler eğri yerleştirildi. Köprüden sabit çekimlerde kalibrasyon ve "
           "hızlar makuldür (ortanca 95–110 km/sa; İngiltere videosunda kamyonlar dış şeritte ~90 km/sa, bu ülkenin "
-          "kamyon hız sınırlayıcısıyla uyumlu). Sabitleme bütün videolarda başarılıdır; dron (ilerleyen kamera) ve "
-          "sıkışık trafik (dur-kalk) videolarında hız ölçümü güvenilmezdir, hiçbir pencere güven kontrolünden geçmez "
-          "ve sistem bunları insan incelemesine bırakır. Yani sistem her videoda çalışır, ölçemediği durumu da kendisi söyler.", ""]
+          "kamyon hız sınırlayıcısıyla uyumlu). Sabitleme bütün videolarda başarılıdır. Dron videosunda şeritler kamera "
+          "ilerlerken de boyalı çizgilerde kalır, ölçek kesikli çizgilerin elle ölçümüyle %5 içinde uyuşur (ortanca hız "
+          "~51 km/sa); ancak sayım çizgisi kamerayla ilerlediği için akım kameraya göredir ve pencereler güvenilmez "
+          "işaretlenir. Sıkışık trafikte (dur-kalk) hiçbir pencere güven kontrolünden geçmez ve sistem bunları insan "
+          "incelemesine bırakır. Yani sistem her videoda çalışır, güvenle ölçemediği durumu da kendisi söyler.", ""]
     return r
 
 

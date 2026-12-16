@@ -77,7 +77,7 @@ AKIŞ/
 ├── modeller/           YOLOv8n ağırlıkları ve hızlandırılmış OpenVINO sürümü
 ├── ciktilar/           Her videonun analiz sonuçları (ciktilar/<video adı>/)
 ├── degerlendirme/      Test ve genelleme ölçümlerinin ham sonuçları (json)
-├── testler/            Birim testleri (pytest, 76 test)
+├── testler/            Birim testleri (pytest, 77 test)
 │
 ├── belgeler/           Teslim belgeleri
 │   ├── PROJE_RAPORU        proje raporu (md, docx, pdf)
@@ -149,7 +149,7 @@ Video → Görüntü sabitleme → YOLOv8 + ByteTrack → Otomatik kalibrasyon (
 - **Uydurma yorum yok.** Otomatik metinler kural tabanlıdır; her cümle ölçülen bir sayıya dayanır.
 - **KVKK.** Plaka ve yüz tanıma yoktur; işaretli videoda ve araç görüntülerinde plaka bölgesi bulanıklaştırılır.
 
-Ölçülen sonuçlar ve başarı ölçütleri için: [belgeler/PROJE_RAPORU.pdf](belgeler/PROJE_RAPORU.pdf).
+Ölçülen sonuçlar ve başarı ölçütleri için: [belgeler/PROJE_RAPORU.pdf](belgeler/PROJE_RAPORU.pdf). Sunum: [belgeler/AKIS_Sunum.pptx](belgeler/AKIS_Sunum.pptx).
 
 ## 6. Analiz çıktıları (`ciktilar/<video adı>/`)
 

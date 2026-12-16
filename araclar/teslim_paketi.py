@@ -33,6 +33,7 @@ with zipfile.ZipFile(T / "AKIS_prototip.zip", "w", zipfile.ZIP_DEFLATED, compres
 
 shutil.copy(PROJE / "belgeler/PROJE_RAPORU.pdf", T / "AKIS_Proje_Raporu.pdf")
 shutil.copy(PROJE / "belgeler/PROJE_RAPORU.docx", T / "AKIS_Proje_Raporu.docx")
+shutil.copy(PROJE / "belgeler/AKIS_Sunum.pptx", T / "AKIS_Sunum.pptx")
 shutil.copy(PROJE / "ciktilar/trafik/isaretli_video.mp4", T / "AKIS_demo_video.mp4")
 
 not_metni = """AKIŞ: Akıllı Kamera ile İzleme ve Şerit Analizi
@@ -40,6 +41,7 @@ Prototip teslim paketi
 
 İÇİNDEKİLER
   AKIS_Proje_Raporu.pdf / .docx  Proje raporu
+  AKIS_Sunum.pptx                Proje sunumu (PowerPoint)
   AKIS_demo_video.mp4            Sistemin 150 saniyelik test videosu üzerindeki çıktısı
                                  (hız ve şerit etiketleri, sayım çizgileri, kuşbakışı harita)
   AKIS_prototip.zip              Çalışan prototip: kaynak kod, model, ana test videosu,
