@@ -18,22 +18,30 @@ gerektirmeden araç sayısını, hızları, şerit kullanımını, trafik yoğun
    *"Add python.exe to PATH"* kutusunu işaretleyin.
 2. Proje klasöründeki **`BASLAT.bat`** dosyasına çift tıklayın.
    İlk açılışta gerekli kütüphaneler kurulur (internet gerekir, 5–10 dakika). Sonraki açılışlar birkaç saniye sürer.
-3. Panel tarayıcıda açılır: `http://localhost:8501`. Paneli kapatmak için siyah komut penceresini kapatın.
+3. AKIŞ penceresi açılır; tarayıcı ya da internet bağlantısı gerekmez.
+   - **Video seç…** ile analiz edilecek videoyu seçin (varsayılan `trafik.mp4` ana videodur).
+   - **Analizi başlat** ile analiz başlar (bir videonun en fazla ilk 60 saniyesi analiz edilir); işaretli kareler pencerede görünür, ilerleme alttaki çubukta izlenir.
+     *Süre* kutusundan ilk 60, 30 ya da 15 saniye seçilebilir.
+   - Bitince sağda özet çıkar (yön bazında araç sayısı, hız, yoğunluk, şeritlere göre araç sayısı, renkler).
+     **İşaretli videoyu aç** ve **Sonuç klasörünü aç** düğmeleri çıktılara götürür; özet `sonuc_ozeti.txt` olarak da kaydedilir.
+   - **Kayıtlı sonucu göster** daha önce yapılmış analizi beklemeden açar.
 
 Elle kurulum isteyenler için:
 
 ```bash
 pip install -r requirements.txt
-python -m streamlit run panel.py
+python uygulama.py
 ```
 
-## 2. Panelin kullanımı
+## 2. Ayrıntılı panel (isteğe bağlı)
 
+Grafikler, insan incelemesi ve araç arama gibi ayrıntılı ekranlar isteyenler için `PANEL.bat` ayrıca bir panel açar.
+Bu panel de bilgisayarın kendisinde çalışır; yalnızca görüntüsü tarayıcı penceresinde gösterilir (`http://localhost:8501`).
 Sol kenar çubuğunda iki bölüm vardır:
 
 | Bölüm | Ne yapar |
 |---|---|
-| **1 · Yeni analiz** | Listeden bir video seçin (`trafik.mp4` ana videodur) ya da kendi videonuzu yükleyin, **Analizi başlat**'a basın. Hiçbir ayar girmek gerekmez; kalibrasyon videodan otomatik bulunur. *Analiz ayarları* içinden hız sınırı, süre (ör. yalnızca ilk 20 saniye) gibi seçenekler değiştirilebilir. Yalnızca işlemciyle 150 saniyelik ana video yaklaşık 12 dakikada analiz edildi; dizüstü bilgisayar sessiz/pil tasarrufu güç modundaysa süre birkaç katına çıkar. |
+| **1 · Yeni analiz** | Listeden bir video seçin (`trafik.mp4` ana videodur) ya da kendi videonuzu yükleyin, **Analizi başlat**'a basın. Hiçbir ayar girmek gerekmez; kalibrasyon videodan otomatik bulunur. *Analiz ayarları* içinden hız sınırı, süre (ör. yalnızca ilk 20 saniye, en fazla 60) gibi seçenekler değiştirilebilir. Bir videonun en fazla ilk 60 saniyesi analiz edilir. Yalnızca işlemciyle 60 saniyelik ana video yaklaşık 5 dakikada analiz edildi; dizüstü bilgisayar sessiz/pil tasarrufu güç modundaysa süre birkaç katına çıkar. |
 | **2 · Kayıtlı analizler** | Daha önce yapılmış analizlerin sonuçlarını beklemeden açar. Ana video ve beş test videosunun sonuçları hazırdır. |
 
 Sonuç ekranındaki sekmeler:
@@ -54,7 +62,9 @@ Sonuç ekranındaki sekmeler:
 
 ```
 AKIŞ/
-├── BASLAT.bat          Çift tıkla: kurulumu denetler, paneli açar
+├── BASLAT.bat          Çift tıkla: kurulumu denetler, AKIŞ uygulamasını açar
+├── uygulama.py         Masaüstü uygulaması (tarayıcısız)
+├── PANEL.bat           İsteğe bağlı ayrıntılı panel (Streamlit)
 ├── panel.py            Streamlit arayüzü
 ├── analiz.py           Komut satırından analiz
 ├── requirements.txt    Gerekli Python kütüphaneleri
@@ -142,7 +152,7 @@ Video → Görüntü sabitleme → YOLOv8 + ByteTrack → Otomatik kalibrasyon (
   çizgilerinin kesişiminden, trafik yönü araçların hareketinden, şerit sayısı ve ölçek yol çizgilerinden bulunur.
   Kesikli çizgi standardı (ABD, İngiltere, Avrupa, Fransa, Almanya) videodan seçilir. Kalibrasyon kendi güvenini
   (yüksek / orta / düşük) bildirir. Beş farklı ülke ve çekim tipindeki videoda denenmiştir.
-- **Kamera hareketine dayanıklı.** Her kare iki aşamada hizalanır; 207 piksellik kamera kaymasında ölçüm
+- **Kamera hareketine dayanıklı.** Her kare iki aşamada hizalanır; 175 piksellik kamera kaymasında ölçüm
   çizgilerinin titremesi 0,8 pikselde kalır.
 - **Kendini denetler.** İki bağımsız hız tahmini, Poisson geliş modeli ve sabitleme başarısı her 15 saniyede
   denetlenir; geçemeyen ölçümler insan onayına düşer.

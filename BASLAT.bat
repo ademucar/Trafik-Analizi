@@ -31,10 +31,15 @@ if errorlevel 1 (
     echo [1/2] Kutuphaneler hazir.
 )
 
-echo [2/2] Panel aciliyor: tarayicida http://localhost:8501
-echo Kapatmak icin bu pencereyi kapatin.
-rem Streamlit ilk acilista e-posta sorar ve cevap bekler; headless modda sormaz.
-rem Tarayiciyi panel hazir olunca arka planda acan kucuk bir dongu:
-start "" /b powershell -NoProfile -Command "for($i=0;$i -lt 90;$i++){try{Invoke-WebRequest -UseBasicParsing http://localhost:8501/_stcore/health -TimeoutSec 1 | Out-Null; Start-Process 'http://localhost:8501'; break}catch{Start-Sleep 1}}"
-%PY% -m streamlit run panel.py --server.headless true --browser.gatherUsageStats false
-pause
+%PY% -c "import tkinter" >nul 2>nul
+if errorlevel 1 (
+    echo Python'da tkinter yok. Python'u python.org'dan "tcl/tk and IDLE" secenegiyle yeniden kurun.
+    pause
+    exit /b 1
+)
+
+echo [2/2] Uygulama aciliyor...
+set PYW=pythonw
+if "%PY%"=="py" set PYW=pyw
+where %PYW% >nul 2>nul || set PYW=%PY%
+start "" %PYW% uygulama.py

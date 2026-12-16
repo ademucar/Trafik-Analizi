@@ -9,6 +9,8 @@ PROJE_KOKU = Path(__file__).resolve().parent.parent
 VARSAYILAN_MODEL = PROJE_KOKU / "modeller" / "yolov8n.pt"
 VARSAYILAN_VIDEO = PROJE_KOKU / "veri" / "trafik.mp4"
 CIKTI_KLASORU = PROJE_KOKU / "ciktilar"
+# Bir videonun en fazla ilk 60 saniyesi analiz edilir; daha uzun videolar bu noktada kesilir.
+EN_FAZLA_VIDEO_SN = 60.0
 
 # COCO sınıf numarası -> Türkçe araç sınıfı (YOLOv8 COCO ile eğitilmiştir)
 ARAC_SINIFLARI: dict[int, str] = {

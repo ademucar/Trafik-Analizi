@@ -368,7 +368,7 @@ def main() -> None:
           "- **Renk sınırları:** Gümüş–beyaz, lacivert–siyah ve koyu gri–siyah ayrımı ışığa çok duyarlıdır (insan "
           "etiketleyiciler arasında da karışır). Gümüş boyada gökyüzü yansıması mavimsi görünebilir; bu yüzden mavi için "
           "daha sıkı eşik kullanılır. Giden yönde araçlar arkadan ve gölgede kalan yanlarından görüldüğü için koyu gri ve "
-          "lacivert araçlar siyaha kayabilir (bu videoda giden yönün siyah oranı gelen yönün iki katıdır). Uzak/küçük "
+          "lacivert araçlar siyaha kayabilir. Uzak/küçük "
           "araçlar renk oyu vermez.",
           "- **Veri kapsamı:** Video yalnızca serbest akış rejimini içerir; Greenshields modelinin kalibrasyonu için zirve "
           "saat verisi gerekir.", ""]

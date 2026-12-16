@@ -1,72 +1,72 @@
 {
   "birim_testleri": {
     "basarili": true,
-    "ozet": "77 passed in 22.45s"
+    "ozet": "77 passed in 23.14s"
   },
   "hiz_tutarliligi": {
-    "pencere": 18,
-    "ortalama_fark_yuzde": 8.7,
-    "maks_fark_yuzde": 26.6,
-    "korelasyon": 0.646
+    "pencere": 8,
+    "ortalama_fark_yuzde": 6.8,
+    "maks_fark_yuzde": 11.1,
+    "korelasyon": 0.272
   },
   "poisson": [
     {
       "yon": "gelen",
-      "olculen": 0.393,
-      "poisson_beklenen": 0.4,
-      "olcum": 150
+      "olculen": 0.321,
+      "poisson_beklenen": 0.393,
+      "olcum": 56
     },
     {
       "yon": "giden",
-      "olculen": 0.427,
-      "poisson_beklenen": 0.441,
-      "olcum": 171
+      "olculen": 0.4,
+      "poisson_beklenen": 0.46,
+      "olcum": 70
     }
   ],
   "kalibrasyon": {
     "deneme": 4,
     "ortalama": {
-      "K": 8845.0,
-      "L_sol": 7.24,
-      "L_sag": 7.44,
-      "x_k": 979.01,
-      "y_u": 335.16
+      "K": 8918.93,
+      "L_sol": 7.3,
+      "L_sag": 7.52,
+      "x_k": 979.23,
+      "y_u": 334.2
     },
     "goreli_std_yuzde": {
-      "K": 0.45,
-      "L_sol": 0.79,
-      "L_sag": 0.11,
+      "K": 0.39,
+      "L_sol": 0.74,
+      "L_sag": 0.06,
       "x_k": 0.01,
-      "y_u": 0.03
+      "y_u": 0.06
     },
     "tum": [
       {
-        "K": 8882.9,
+        "K": 8971.7,
+        "L_sol": 7.38,
+        "L_sag": 7.51,
+        "x_k": 979.24,
+        "y_u": 333.9
+      },
+      {
+        "K": 8904.5,
         "L_sol": 7.34,
-        "L_sag": 7.44,
-        "x_k": 978.92,
-        "y_u": 335.28
+        "L_sag": 7.52,
+        "x_k": 979.28,
+        "y_u": 334.28
       },
       {
-        "K": 8874.5,
-        "L_sol": 7.23,
-        "L_sag": 7.44,
-        "x_k": 978.91,
-        "y_u": 335.08
+        "K": 8922.1,
+        "L_sol": 7.26,
+        "L_sag": 7.51,
+        "x_k": 979.28,
+        "y_u": 334.24
       },
       {
-        "K": 8781.8,
-        "L_sol": 7.2,
-        "L_sag": 7.46,
-        "x_k": 979.14,
-        "y_u": 335.2
-      },
-      {
-        "K": 8840.8,
-        "L_sol": 7.19,
-        "L_sag": 7.44,
-        "x_k": 979.08,
-        "y_u": 335.06
+        "K": 8877.4,
+        "L_sol": 7.25,
+        "L_sag": 7.51,
+        "x_k": 979.12,
+        "y_u": 334.4
       }
     ]
   },

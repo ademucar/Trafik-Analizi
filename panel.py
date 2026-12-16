@@ -70,7 +70,7 @@ with st.sidebar:
         pencere = st.select_slider("Özet penceresi (sn)", [10, 15, 20, 30, 60], value=15)
         hiz_siniri = st.number_input("Hız sınırı (km/sa)", 50, 150, 113)
         takip = st.number_input("Güvenli takip aralığı (sn)", 1.0, 4.0, 2.0, 0.5)
-        sure = st.number_input("Yalnızca ilk N saniye (0 = tamamı)", 0, 3600, 0)
+        sure = st.number_input("Analiz edilecek süre (sn, en fazla 60; 0 = ilk 60 sn)", 0, 60, 0)
         model_secenek = ["modeller/yolov8n.pt"] + [
             str(p.relative_to(PROJE_KOKU)).replace("\\", "/") for p in (PROJE_KOKU / "modeller").glob("*_openvino_model")
         ]

@@ -71,7 +71,7 @@ def main(klasor: Path) -> None:
                 break
     video = klasor / (ozet.get("isaretli_video") or "")
     if video.is_file():
-        for t in (14, 63):
+        for t in (14, 45):
             kare = video_karesi(video, t)
             if kare is not None:
                 yaz(f"isaretli_kare_{t}s.jpg", kare)

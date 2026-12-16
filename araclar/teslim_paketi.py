@@ -42,7 +42,7 @@ Prototip teslim paketi
 İÇİNDEKİLER
   AKIS_Proje_Raporu.pdf / .docx  Proje raporu
   AKIS_Sunum.pptx                Proje sunumu (PowerPoint)
-  AKIS_demo_video.mp4            Sistemin 150 saniyelik test videosu üzerindeki çıktısı
+  AKIS_demo_video.mp4            Sistemin 60 saniyelik test videosu üzerindeki çıktısı
                                  (hız ve şerit etiketleri, sayım çizgileri, kuşbakışı harita)
   AKIS_prototip.zip              Çalışan prototip: kaynak kod, model, ana test videosu,
                                  birim testleri, belgeler ve kayıtlı analiz sonuçları
@@ -52,9 +52,16 @@ Prototip teslim paketi
   2. AKIS_prototip.zip dosyasını bir klasöre çıkarın.
   3. AKIS klasöründeki BASLAT.bat dosyasına çift tıklayın.
      İlk açılışta gerekli kütüphaneler kurulur (internet gerekir, 5-10 dakika).
-  4. Panel tarayıcıda açılır (http://localhost:8501). Soldan "trafik.mp4" seçili iken
-     "Analizi başlat" ile video baştan analiz edilir; kayıtlı sonuçlar "Kayıtlı analizler"
-     bölümünden hemen görüntülenebilir.
+  4. AKIŞ penceresi açılır (tarayıcı ve internet gerekmez).
+     "Video seç..." ile video seçilir (varsayılan: ana video trafik.mp4), "Analizi başlat" ile
+     analiz edilir. Bitince özet pencerede görünür; "İşaretli videoyu aç" ve "Sonuç klasörünü aç"
+     düğmeleri çıktılara götürür. "Kayıtlı sonucu göster" hazır sonucu beklemeden açar.
+     Bir videonun en fazla ilk 60 saniyesi analiz edilir; 60 saniyelik ana video yalnızca
+     işlemciyle yaklaşık 5 dakikada biter.
+
+AYRINTILI PANEL (isteğe bağlı)
+  PANEL.bat grafikler, insan incelemesi ve araç arama ekranlarını açar. Bu panel de aynı
+  bilgisayarda çalışır; yalnızca görüntüsü tarayıcı penceresinde gösterilir.
 
 KOMUT SATIRI (isteğe bağlı)
   python analiz.py                     ana videoyu analiz eder

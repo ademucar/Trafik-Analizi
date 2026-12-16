@@ -21,7 +21,7 @@ Trafik verisi genellikle sayım istasyonları, yola gömülü dedektörler ya da
 
 Araçlar YOLOv8 ile bulunmuş ve ByteTrack ile takip edilmiştir. Kamera elde tutulduğu için her kare ilk kareye hizalanmıştır. Piksel ile metre arasındaki ilişki, yoldaki şerit çizgileri ve araçların hareketi kullanılarak her videoda otomatik olarak bulunmuştur; kullanıcıdan nokta işaretlemesi ya da videoya özel bir ayar istenmemiştir. Sistem yön ve şerit bazında sayım, akım, yoğunluk, hız, hizmet düzeyi, takip aralığı, şerit değiştirme ve araç rengi bilgisi üretir. Her 15 saniyelik ölçüm penceresi altı kontrolden geçirilir; geçemeyen pencereler kullanıcının onayına bırakılır.
 
-150 saniyelik ana test videosunda 329 araç sayılmıştır. Ortalama hız iki farklı yoldan hesaplanmış, iki sonuç arasındaki fark ortalama %8,7 çıkmıştır. Görüntü sabitleme bütün karelerde başarılı olmuştur. Sistem, geliştirme sırasında kullanılmayan beş videoda (İngiltere, Avrupa ve ABD'den; köprüden, elde ve dronla çekilmiş) hiçbir ayar değiştirilmeden denenmiştir. Trafik yönü beş videoda da doğru bulunmuş, virajlı yolda şeritler eğri olarak çizilmiştir. Dron videosunda ve sıkışık trafik videosunda akım güvenilir biçimde ölçülemediği için sistem bu pencereleri güvenilmez olarak işaretlemiştir. Kullanılan YOLOv8n modeli, en büyük YOLOv8x modeline göre 0,79 F1 değeri almıştır.
+60 saniyelik ana test videosunda 134 araç sayılmıştır. Ortalama hız iki farklı yoldan hesaplanmış, iki sonuç arasındaki fark ortalama %6,8 çıkmıştır. Görüntü sabitleme bütün karelerde başarılı olmuştur. Sistem, geliştirme sırasında kullanılmayan beş videoda (İngiltere, Avrupa ve ABD'den; köprüden, elde ve dronla çekilmiş) hiçbir ayar değiştirilmeden denenmiştir. Trafik yönü beş videoda da doğru bulunmuş, virajlı yolda şeritler eğri olarak çizilmiştir. Dron videosunda ve sıkışık trafik videosunda akım güvenilir biçimde ölçülemediği için sistem bu pencereleri güvenilmez olarak işaretlemiştir. Kullanılan YOLOv8n modeli, en büyük YOLOv8x modeline göre 0,79 F1 değeri almıştır.
 
 **Anahtar kelimeler:** bilgisayarlı görü, nesne takibi, kamera kalibrasyonu, trafik akış teorisi, hizmet düzeyi
 
@@ -55,7 +55,7 @@ Sistem sırasıyla şu adımlardan oluşur: görüntü sabitleme, YOLOv8 ile ara
 
 ## 2.2 Görüntü sabitleme
 
-Elde tutulan kamerada görüntü her an kayar. Ana test videosunda kamera merkezinin referans kareye göre medyan kayması 207 pikseldir. Her kare iki aşamada referans kareye hizalanır:
+Elde tutulan kamerada görüntü her an kayar. Ana test videosunda kamera merkezinin referans kareye göre medyan kayması 175 pikseldir. Her kare iki aşamada referans kareye hizalanır:
 
 1. Kaba hizalama: ORB öznitelikleri eşleştirilir ve RANSAC ile homografi hesaplanır.
 2. İnce hizalama: Lucas–Kanade optik akışıyla alt piksel düzeltme yapılır.
@@ -132,9 +132,9 @@ Sistem Python ile yazılmış modüler bir pakettir (`akis/`). Bütün bileşenl
 | `ozet.py`, `rapor.py` | Pencere özetleri, güven kontrolü, kural tabanlı yorum |
 | `analizci.py` | Uçtan uca video işleme hattı |
 
-Kullanıcı sistemi iki yoldan çalıştırabilir: Streamlit paneli (`panel.py`) ya da komut satırı (`analiz.py`). Panel; video seçme veya yükleme, canlı önizleme ve dokuz sekmeli sonuç ekranı (özet, zaman serisi, hız ve güvenlik, akım modeli, kuşbakışı, insan incelemesi, doğrulama, kalibrasyon, araç arama) sunar. İşaretli çıktı videosunda yakın araçların plaka bölgesi bulanıklaştırılır.
+Kullanıcı sistemi üç yoldan çalıştırabilir. Asıl yol masaüstü uygulamasıdır (`uygulama.py`): tarayıcı gerektirmez, video seçilir, analiz sırasında işaretli kareler pencerede görünür ve bitince yön bazında özet, şeritlere göre araç sayıları ve renkler gösterilir. Ayrıca komut satırı aracı (`analiz.py`) ve ayrıntılı ekranlar için Streamlit paneli (`panel.py`) vardır. Panel de aynı bilgisayarda çalışır, yalnızca görüntüsü tarayıcıda gösterilir. Panel; video seçme veya yükleme, canlı önizleme ve dokuz sekmeli sonuç ekranı (özet, zaman serisi, hız ve güvenlik, akım modeli, kuşbakışı, insan incelemesi, doğrulama, kalibrasyon, araç arama) sunar. İşaretli çıktı videosunda yakın araçların plaka bölgesi bulanıklaştırılır.
 
-![Panelin özet ekranı](gorseller/panel.png)
+![Masaüstü uygulamasının sonuç ekranı: işaretli video karesi, yön bazında sonuçlar ve şeritlere göre araç sayıları](gorseller/uygulama.png)
 
 ![İşaretli video karesi: hız, şerit ve renk etiketleri, sayım çizgileri, kuşbakışı harita](gorseller/isaretli_kare_14s.jpg)
 
@@ -144,27 +144,27 @@ Kullanıcı sistemi iki yoldan çalıştırabilir: Streamlit paneli (`panel.py`)
 
 ## 4.1 Ana test videosu
 
-150 saniyelik, 1920×1080 çözünürlüklü, elde tutulan kamerayla çekilmiş, iki yönlü ve yön başına dört şeritli otoyol videosu (4509 kare) kullanılmıştır.
+60 saniyelik, 1920×1080 çözünürlüklü, elde tutulan kamerayla çekilmiş, iki yönlü ve yön başına dört şeritli otoyol videosu (1798 kare) kullanılmıştır. Sistem bir videonun en fazla ilk 60 saniyesini analiz eder; ana test videosu da bu süreye göre hazırlanmıştır.
 
 | Gösterge | Gelen yön | Giden yön |
 |---|---|---|
-| Araç sayısı | 154 | 175 |
-| Akım (BAE/sa/şerit) | 993 | 1155 |
-| Yoğunluk (BAE/km/şerit) | 8,6 | 10,7 |
+| Araç sayısı | 60 | 74 |
+| Akım (BAE/sa/şerit) | 915 | 1185 |
+| Yoğunluk (BAE/km/şerit) | 8,5 | 10,9 |
 | Hizmet düzeyi (HCM) | B | B |
-| Ortalama hız / v85 (km/sa) | 106 / 114 | 98 / 108 |
-| 113 km/sa sınırını aşan | %18 | %3 |
-| 2 saniyeden kısa takip | %39 | %43 |
+| Ortalama hız / v85 (km/sa) | 105 / 115 | 99 / 109 |
+| 113 km/sa sınırını aşan | %22 | %7 |
+| 2 saniyeden kısa takip | %32 | %40 |
 
-Ayrıca 15 şerit değiştirme tespit edilmiş, ters yön ve duran araç olayı görülmemiştir. 329 aracın 308'inde renge karar verilmiştir (siyah %56, gri/gümüş %23, beyaz %11, kırmızı %8, mavi %1). Ana videoda asfalt çok açık ve araçların çoğu gölgeli yanlarından görüldüğü için koyu gri araçların bir kısmı siyaha kayar (bkz. Sınırlamalar). Araç izlerinin yol düzlemindeki görünümünde sekiz şeridin düz kolonlar halinde çıkması kalibrasyonun doğru olduğunu göstermektedir.
+Ayrıca 4 şerit değiştirme tespit edilmiş, ters yön ve duran araç olayı görülmemiştir. 134 aracın 133'ünde renge karar verilmiştir (siyah %61, gri/gümüş %19, beyaz %13, kırmızı %8). Ana videoda asfalt çok açık ve araçların çoğu gölgeli yanlarından görüldüğü için koyu gri araçların bir kısmı siyaha kayar (bkz. Sınırlamalar). Araç izlerinin yol düzlemindeki görünümünde sekiz şeridin düz kolonlar halinde çıkması kalibrasyonun doğru olduğunu göstermektedir.
 
 ![Araç izlerinin yol düzlemindeki görünümü](gorseller/kusbakisi_izler.png)
 
 ## 4.2 Kendi kendini denetleyen ölçüm
 
-- İki bağımsız hız tahmini ($v = q/k$ ve araç izleri) güvenilir 18 pencerede ortalama %8,7 farkla uyuşmuştur (hedef ≤ %15). Uyuşmayan 2 pencere sistem tarafından otomatik olarak güvenilmez işaretlenmiştir.
-- Poisson modeli: Ölçülen 2 saniyeden kısa takip oranları (%39 / %43), serbest akışta beklenen Poisson dağılımının öngörüsüne (%40 / %44) çok yakındır.
-- Kalibrasyon tekrarlanabilirliği: Video dört ayrık parçaya bölünüp her parça bağımsız kalibre edildiğinde parametrelerin göreli standart sapması en çok %0,8'dir.
+- İki bağımsız hız tahmini ($v = q/k$ ve araç izleri) 8 pencerede ortalama %6,8 farkla uyuşmuştur (hedef ≤ %15); en büyük fark %11,1'dir. Pencerelerin hepsi güven kontrolünden geçmiştir.
+- Poisson modeli: Ölçülen 2 saniyeden kısa takip oranları (%32 / %40), serbest akışta beklenen Poisson dağılımının öngörüsüne (%39 / %46) yakındır.
+- Kalibrasyon tekrarlanabilirliği: Video dört ayrık parçaya bölünüp her parça bağımsız kalibre edildiğinde parametrelerin göreli standart sapması en çok %0,7'dir.
 
 ![İki bağımsız hız tahmininin karşılaştırması](gorseller/hiz_tutarliligi.png)
 
@@ -202,11 +202,11 @@ YOLOv8m, YOLOv8n'den yaklaşık beş kat yavaştır ve doğruluk farkı en çok 
 |---|---|---|---|
 | Araç tespit doğruluğu (F1) | ≥ 0,75 | 0,79 (YOLOv8n), 0,87 (YOLOv8m) | Karşılandı |
 | Genelleme (5 yeni video) | ayarsız çalışma, doğru yön | 5 / 5 çalıştı, yön 5 / 5 doğru | Karşılandı |
-| İki hız tahmininin uyumu | ≤ %15 | %8,7 | Karşılandı |
+| İki hız tahmininin uyumu | ≤ %15 | %6,8 | Karşılandı |
 | Görüntü sabitleme başarısı | ≥ %95 | %100 | Karşılandı |
-| Kalibrasyon tekrarlanabilirliği | ≤ %5 | en çok %0,8 | Karşılandı |
+| Kalibrasyon tekrarlanabilirliği | ≤ %5 | en çok %0,7 | Karşılandı |
 | Birim testleri | %100 | 77 / 77 | Karşılandı |
-| İşlem hızı (CPU, ana video) | ≥ 10 kare/sn | 640 pikselde ≈10 kare/sn; otomatik seçilen 1280 pikselde 6,6 kare/sn | Kısmen |
+| İşlem hızı (CPU, ana video) | ≥ 10 kare/sn | 640 pikselde ≈10 kare/sn; otomatik seçilen 1280 pikselde 6,7 kare/sn | Kısmen |
 
 ---
 
@@ -253,7 +253,8 @@ Gelecek çalışmalar:
 
 ```
 pip install -r requirements.txt
-python -m streamlit run panel.py                 # arayüz
+python uygulama.py                               # masaüstü uygulaması
+python -m streamlit run panel.py                 # ayrıntılı panel (isteğe bağlı)
 python analiz.py                                 # ana video, komut satırı
 python analiz.py videolar/ingiltere_otoyol_b.mp4 # başka bir video
 python -m pytest testler                         # birim testleri
@@ -261,4 +262,4 @@ python araclar/genelleme_testi.py                # beş test videosu, model kar�
 python araclar/degerlendir.py                    # test raporu
 ```
 
-Windows'ta proje klasöründeki `BASLAT.bat` dosyasına çift tıklamak gerekli kütüphaneleri kurar ve paneli açar. Bütün kaynak kod, test videoları ve belgeler https://github.com/ademucar/Trafik-Analizi adresindedir.
+Windows'ta proje klasöründeki `BASLAT.bat` dosyasına çift tıklamak gerekli kütüphaneleri kurar ve masaüstü uygulamasını açar; tarayıcı ya da internet bağlantısı gerekmez (internet yalnızca ilk kurulumda kütüphaneler için gerekir). `PANEL.bat` isteğe bağlı ayrıntılı paneli açar. Bütün kaynak kod, test videoları ve belgeler https://github.com/ademucar/Trafik-Analizi adresindedir.

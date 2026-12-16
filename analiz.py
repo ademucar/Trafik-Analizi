@@ -29,7 +29,7 @@ def main() -> int:
     p.add_argument("video", nargs="?", default=str(VARSAYILAN_VIDEO))
     p.add_argument("--cikti", help="çıktı klasörü (varsayılan: ciktilar/<video adı>)")
     p.add_argument("--model", default=str(VARSAYILAN_MODEL), help="YOLO modeli (.pt veya OpenVINO klasörü)")
-    p.add_argument("--sure", type=float, help="yalnızca ilk N saniyeyi analiz et")
+    p.add_argument("--sure", type=float, help="yalnızca ilk N saniyeyi analiz et (en fazla 60; uzun videolar 60. saniyede kesilir)")
     p.add_argument("--pencere", type=float, default=15.0, help="özet penceresi (sn)")
     p.add_argument("--sayim-mesafesi", type=float, help="sayım çizgisinin uzaklığı (m); varsayılan: otomatik")
     p.add_argument("--kesikli-periyot", type=float,

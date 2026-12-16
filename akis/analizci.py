@@ -25,7 +25,7 @@ import cv2
 import numpy as np
 import pandas as pd
 
-from .ayarlar import ARAC_SINIFLARI, BINEK_ARAC_ESDEGERI, CIKTI_KLASORU, AnalizAyarlari
+from .ayarlar import ARAC_SINIFLARI, BINEK_ARAC_ESDEGERI, CIKTI_KLASORU, EN_FAZLA_VIDEO_SN, AnalizAyarlari
 from .genel_kalibrasyon import genel_kalibre, goruntu_boyutu_sec, iz_topla, sabitleyici_kur, takipciyi_sifirla
 from .kalibrasyon import YolKalibrasyonu, kalibrasyon_ciz, otomatik_kalibre
 from .renk import BELIRSIZ, RENK_BGR, RenkTahmincisi, yol_ornek_noktalari
@@ -405,8 +405,9 @@ class VideoAnalizci:
         video = cv2.VideoCapture(cv2_yolu(video_yolu))
         fps = video.get(cv2.CAP_PROP_FPS) or 30.0
         toplam_kare = int(video.get(cv2.CAP_PROP_FRAME_COUNT)) or 1
-        if en_fazla_sn:
-            toplam_kare = min(toplam_kare, int(en_fazla_sn * fps))
+        # Video ne kadar uzun olursa olsun en fazla ilk 60 saniye analiz edilir.
+        en_fazla_sn = min(en_fazla_sn or EN_FAZLA_VIDEO_SN, EN_FAZLA_VIDEO_SN)
+        toplam_kare = min(toplam_kare, int(round(en_fazla_sn * fps)))
         genislik = int(video.get(cv2.CAP_PROP_FRAME_WIDTH))
         yukseklik = int(video.get(cv2.CAP_PROP_FRAME_HEIGHT))
         cikti_boyut = (CIKTI_GENISLIK, int(round(CIKTI_GENISLIK * yukseklik / genislik / 2)) * 2)

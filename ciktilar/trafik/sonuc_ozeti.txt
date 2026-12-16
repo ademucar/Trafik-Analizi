@@ -1,0 +1,22 @@
+﻿Video: trafik.mp4  (60 saniye analiz edildi)
+Toplam araç: 134
+
+Gelen yön: 60 araç, ortalama hız 105 km/sa, yoğunluk 8.5 BAE/km/şerit, hizmet düzeyi B
+   Şeritlere göre araç: 1. şerit 8, 2. şerit 10, 3. şerit 22, 4. şerit 20
+Giden yön: 74 araç, ortalama hız 99 km/sa, yoğunluk 10.9 BAE/km/şerit, hizmet düzeyi B
+   Şeritlere göre araç: 1. şerit 14, 2. şerit 21, 3. şerit 19, 4. şerit 20
+
+Araç renkleri: siyah 81, gri / gümüş 25, beyaz 17, kırmızı 10, belirsiz 1
+Güven kontrolünden geçen pencereler: %100
+
+Yorum:
+ - 60 saniyelik videoda 134 araç sayıldı.
+ - Gelen yön (kameraya yaklaşan): 60 araç, şerit başına 915 BAE/sa akım, 8.5 BAE/km/şerit yoğunluk, hizmet düzeyi B (Makul serbest akış: manevra kabiliyeti hafifçe kısıtlı). Ölçülen ortalama hız 105 km/sa (v85 = 115); araçların %22'si 113 km/sa sınırını aşıyor.
+ - Gelen yön (kameraya yaklaşan): araçların %32'si önündeki araçla 2 saniyeden kısa aralıkla ilerliyor (2 saniye kuralı ihlali).
+ - Gelen yön (kameraya yaklaşan): en yoğun şerit 3. şerit (refüjden sayılarak), trafiğin %37'si.
+ - Giden yön (kameradan uzaklaşan): 74 araç, şerit başına 1185 BAE/sa akım, 10.9 BAE/km/şerit yoğunluk, hizmet düzeyi B (Makul serbest akış: manevra kabiliyeti hafifçe kısıtlı). Ölçülen ortalama hız 99 km/sa (v85 = 108); araçların %7'si 113 km/sa sınırını aşıyor.
+ - Giden yön (kameradan uzaklaşan): araçların %40'ı önündeki araçla 2 saniyeden kısa aralıkla ilerliyor (2 saniye kuralı ihlali).
+ - Giden yön (kameradan uzaklaşan): en yoğun şerit 2. şerit (refüjden sayılarak), trafiğin %28'i.
+ - Davranış olayları: 4 şerit değiştirme, 0 ters yön, 0 duran araç tespit edildi.
+ - Araç renkleri (rengi belirlenen 133 araç): siyah %61, gri / gümüş %19, beyaz %13, kırmızı %8. 1 aracın rengi, oylar yetersiz veya dağınık olduğu için belirsiz bırakıldı.
+ - Greenshields modeli kalibre edilemedi: gözlenen yoğunluk aralığı dar (yalnızca serbest akış). Kalibrasyon için zirve saat verisi gerekir.
