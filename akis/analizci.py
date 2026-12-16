@@ -565,7 +565,7 @@ class VideoAnalizci:
 def arac_kesitleri_yaz(klasor: Path, renkci: RenkTahmincisi, iz_idleri) -> None:
     """Sayılan her aracın en büyük (en net) görüntüsünü kaydeder; plaka bölgesi pikselleştirilir.
 
-    Bu küçük resimler paneldeki araç aramasında ve elle renk etiketlemede kullanılır.
+    Bu küçük resimler sonuç klasöründe aracı göstermek ve renk örnekleri şeklini üretmek için kullanılır.
     """
     import shutil
 

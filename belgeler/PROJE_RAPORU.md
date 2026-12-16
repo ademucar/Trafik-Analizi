@@ -51,7 +51,7 @@ Sistem, yola bakan bir kameradan çekilmiş otoyol ve ayrılmış yol videoları
 
 ## 2.1 Sistem akışı
 
-Sistem sırasıyla şu adımlardan oluşur: görüntü sabitleme, YOLOv8 ile araç tespiti ve ByteTrack ile takip, otomatik kalibrasyon (pikselden metreye dönüşüm), ölçümler (sayım, hız, şerit, takip aralığı, anomali ve renk), trafik akış modeli ($q = k \cdot v$, Greenshields, HCM), güven kontrolü, kullanıcı incelemesi ve son olarak panel ve rapor.
+Sistem sırasıyla şu adımlardan oluşur: görüntü sabitleme, YOLOv8 ile araç tespiti ve ByteTrack ile takip, otomatik kalibrasyon (pikselden metreye dönüşüm), ölçümler (sayım, hız, şerit, takip aralığı, anomali ve renk), trafik akış modeli ($q = k \cdot v$, Greenshields, HCM), güven kontrolü, kullanıcı incelemesi ve son olarak masaüstü uygulaması ve rapor.
 
 ## 2.2 Görüntü sabitleme
 
@@ -113,7 +113,7 @@ Her yön ve her 15 saniyelik pencere için:
 
 ## 2.7 Güven kontrolü ve insan incelemesi
 
-Her pencere altı kontrolden geçer: görüntü sabitleme başarısı, kamera hareket hızı, örneklem büyüklüğü, makul hız aralığı, iki bağımsız hız tahmininin tutarlılığı ve araç hareketi ile taşıt yolu yönünün tutarlılığı. Kontrolden geçemeyen pencereler model kalibrasyonuna katılmaz ve panelde insan onayına sunulur. Otomatik yorumlar kural tabanlıdır; her cümle ölçülen bir sayıya dayanır.
+Her pencere altı kontrolden geçer: görüntü sabitleme başarısı, kamera hareket hızı, örneklem büyüklüğü, makul hız aralığı, iki bağımsız hız tahmininin tutarlılığı ve araç hareketi ile taşıt yolu yönünün tutarlılığı. Kontrolden geçemeyen pencereler model kalibrasyonuna katılmaz ve uygulamada insan onayına sunulur. Otomatik yorumlar kural tabanlıdır; her cümle ölçülen bir sayıya dayanır.
 
 ---
 
@@ -132,7 +132,7 @@ Sistem Python ile yazılmış modüler bir pakettir (`akis/`). Bütün bileşenl
 | `ozet.py`, `rapor.py` | Pencere özetleri, güven kontrolü, kural tabanlı yorum |
 | `analizci.py` | Uçtan uca video işleme hattı |
 
-Kullanıcı sistemi üç yoldan çalıştırabilir. Asıl yol masaüstü uygulamasıdır (`uygulama.py`): tarayıcı gerektirmez, video seçilir, analiz sırasında işaretli kareler pencerede görünür ve bitince yön bazında özet, şeritlere göre araç sayıları ve renkler gösterilir. Ayrıca komut satırı aracı (`analiz.py`) ve ayrıntılı ekranlar için Streamlit paneli (`panel.py`) vardır. Panel de aynı bilgisayarda çalışır, yalnızca görüntüsü tarayıcıda gösterilir. Panel; video seçme veya yükleme, canlı önizleme ve dokuz sekmeli sonuç ekranı (özet, zaman serisi, hız ve güvenlik, akım modeli, kuşbakışı, insan incelemesi, doğrulama, kalibrasyon, araç arama) sunar. İşaretli çıktı videosunda yakın araçların plaka bölgesi bulanıklaştırılır.
+Kullanıcı sistemi iki yoldan çalıştırabilir: masaüstü uygulaması (`uygulama.py`) ya da komut satırı (`analiz.py`). Uygulama bilgisayarda çalışır, tarayıcı veya internet gerektirmez. Kullanıcı bir video seçer; analiz sırasında işaretli kareler pencerede görünür. Analiz bitince yön bazında araç sayısı, hız, yoğunluk, akım ve hizmet düzeyi, şeritlere göre araç sayıları, renk dağılımı ve otomatik yorum gösterilir. Güven kontrolünden geçemeyen pencereler aynı ekranda listelenir; kullanıcı her birini onaylar ya da reddeder ve kararlar `inceleme.csv` dosyasına yazılır. İşaretli çıktı videosunda yakın araçların plaka bölgesi bulanıklaştırılır.
 
 ![Masaüstü uygulamasının sonuç ekranı: işaretli video karesi, yön bazında sonuçlar ve şeritlere göre araç sayıları](gorseller/uygulama.png)
 
@@ -194,7 +194,7 @@ Her test videosunun her saniyesinden bir karede, YOLOv8n, YOLOv8s ve YOLOv8m mod
 | YOLOv8s | 0,86 | 0,95 sn |
 | YOLOv8m | 0,87 | 2,04 sn |
 
-YOLOv8m, YOLOv8n'den yaklaşık beş kat yavaştır ve doğruluk farkı en çok küçük araçlı dron videosunda görülmüştür. Sistem varsayılan olarak hızlı YOLOv8n ile çalışır; model, panelden veya `--model` seçeneğiyle değiştirilebilir.
+YOLOv8m, YOLOv8n'den yaklaşık beş kat yavaştır ve doğruluk farkı en çok küçük araçlı dron videosunda görülmüştür. Sistem varsayılan olarak hızlı YOLOv8n ile çalışır; model `--model` seçeneğiyle değiştirilebilir.
 
 ## 4.5 Başarı ölçütleri
 
@@ -205,7 +205,7 @@ YOLOv8m, YOLOv8n'den yaklaşık beş kat yavaştır ve doğruluk farkı en çok 
 | İki hız tahmininin uyumu | ≤ %15 | %6,8 | Karşılandı |
 | Görüntü sabitleme başarısı | ≥ %95 | %100 | Karşılandı |
 | Kalibrasyon tekrarlanabilirliği | ≤ %5 | en çok %0,7 | Karşılandı |
-| Birim testleri | %100 | 77 / 77 | Karşılandı |
+| Birim testleri | %100 | 76 / 76 | Karşılandı |
 | İşlem hızı (CPU, ana video) | ≥ 10 kare/sn | 640 pikselde ≈10 kare/sn; otomatik seçilen 1280 pikselde 6,7 kare/sn | Kısmen |
 
 ---
@@ -218,7 +218,7 @@ YOLOv8m, YOLOv8n'den yaklaşık beş kat yavaştır ve doğruluk farkı en çok 
 - Ayrık şeritler: Diğer şeritlerden boş bir tampon bölgeyle ayrılmış paylaşım (HOV) şeridi eşit aralıklı şerit modelinde temsil edilemez; dron videosunda bu şerit sayılmaz.
 - Uzak ve örtülen araçlar: Uzaktaki araçlar birkaç piksele iner; yan yana giden araçlarda kısa süreli iz kaybı olabilir.
 - Sınıf ve renk: COCO modeli pikap ve SUV'leri zaman zaman kamyon sanır. Gümüş–beyaz ve koyu gri–siyah ayrımı ışığa duyarlıdır; kalan renk hatalarının çoğu bu iki sınırdadır. Asfaltın çok açık olduğu videolarda (ana video) gölgedeki koyu gri araçlar siyaha kayar; bu sınır geliştiricinin kendi etiketlerinde de tutarsızdır.
-- Doğrulama: Bu dönem insanla kör sayım ve renk etiketlemesi yapılmamıştır. Doğruluk, model karşılaştırması, iki bağımsız hız tahmini ve genelleme testiyle değerlendirilmiştir. Kör sayım ve etiketleme araçları hazırdır (`araclar/elle_sayim.py`, `araclar/renk_etiketle.py`).
+- Doğrulama: Bu dönem insanla kör sayım ve renk etiketlemesi yapılmamıştır. Doğruluk, model karşılaştırması, iki bağımsız hız tahmini ve genelleme testiyle değerlendirilmiştir. Bu ölçümler gelecek çalışmaya bırakılmıştır.
 - Etik: Sistem plaka veya yüz tanımaz, kimlik saklamaz. Bütün çıktılar yapay zekâ tahminidir; resmî ölçüm veya hukuki delil değildir.
 
 ---
@@ -254,7 +254,6 @@ Gelecek çalışmalar:
 ```
 pip install -r requirements.txt
 python uygulama.py                               # masaüstü uygulaması
-python -m streamlit run panel.py                 # ayrıntılı panel (isteğe bağlı)
 python analiz.py                                 # ana video, komut satırı
 python analiz.py videolar/ingiltere_otoyol_b.mp4 # başka bir video
 python -m pytest testler                         # birim testleri
@@ -262,4 +261,4 @@ python araclar/genelleme_testi.py                # beş test videosu, model kar�
 python araclar/degerlendir.py                    # test raporu
 ```
 
-Windows'ta proje klasöründeki `BASLAT.bat` dosyasına çift tıklamak gerekli kütüphaneleri kurar ve masaüstü uygulamasını açar; tarayıcı ya da internet bağlantısı gerekmez (internet yalnızca ilk kurulumda kütüphaneler için gerekir). `PANEL.bat` isteğe bağlı ayrıntılı paneli açar. Bütün kaynak kod, test videoları ve belgeler https://github.com/ademucar/Trafik-Analizi adresindedir.
+Windows'ta proje klasöründeki `BASLAT.bat` dosyasına çift tıklamak gerekli kütüphaneleri kurar ve masaüstü uygulamasını açar; tarayıcı ya da internet bağlantısı gerekmez (internet yalnızca ilk kurulumda kütüphaneler için gerekir). Bütün kaynak kod, test videoları ve belgeler https://github.com/ademucar/Trafik-Analizi adresindedir.

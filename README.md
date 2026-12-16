@@ -33,30 +33,19 @@ pip install -r requirements.txt
 python uygulama.py
 ```
 
-## 2. Ayrıntılı panel (isteğe bağlı)
+## 2. Uygulamanın sonuç ekranı
 
-Grafikler, insan incelemesi ve araç arama gibi ayrıntılı ekranlar isteyenler için `PANEL.bat` ayrıca bir panel açar.
-Bu panel de bilgisayarın kendisinde çalışır; yalnızca görüntüsü tarayıcı penceresinde gösterilir (`http://localhost:8501`).
-Sol kenar çubuğunda iki bölüm vardır:
-
-| Bölüm | Ne yapar |
+| Bölüm | İçerik |
 |---|---|
-| **1 · Yeni analiz** | Listeden bir video seçin (`trafik.mp4` ana videodur) ya da kendi videonuzu yükleyin, **Analizi başlat**'a basın. Hiçbir ayar girmek gerekmez; kalibrasyon videodan otomatik bulunur. *Analiz ayarları* içinden hız sınırı, süre (ör. yalnızca ilk 20 saniye, en fazla 60) gibi seçenekler değiştirilebilir. Bir videonun en fazla ilk 60 saniyesi analiz edilir. Yalnızca işlemciyle 60 saniyelik ana video yaklaşık 5 dakikada analiz edildi; dizüstü bilgisayar sessiz/pil tasarrufu güç modundaysa süre birkaç katına çıkar. |
-| **2 · Kayıtlı analizler** | Daha önce yapılmış analizlerin sonuçlarını beklemeden açar. Ana video ve beş test videosunun sonuçları hazırdır. |
+| Üst kutular | Toplam, gelen ve giden araç sayısı; ortalama hız |
+| Yön kartları | Araç sayısı, ortalama hız, yoğunluk, akım, hizmet düzeyi, şeritlere göre araç sayısı |
+| İnsan incelemesi | Güven kontrolünden geçemeyen 15 saniyelik pencereler; **Onayla / Reddet** kararı `inceleme.csv` dosyasına yazılır |
+| Araç renkleri | Renk dağılımı çubuğu ve sayılar |
+| Otomatik yorum | Ölçülen sayılara dayanan kural tabanlı Türkçe cümleler |
 
-Sonuç ekranındaki sekmeler:
-
-| Sekme | İçerik |
-|---|---|
-| Özet | Yön bazında araç sayısı, akım, yoğunluk, hız, hizmet düzeyi; işaretli video; otomatik yorum |
-| Zaman serisi | 15 saniyelik pencerelerde akım, yoğunluk ve hızın değişimi |
-| Hız ve güvenlik | Hız dağılımı, hız sınırı aşımı, 2 saniye kuralı, şerit değiştirme |
-| Akım modeli | Hız–yoğunluk ilişkisi, Greenshields modeli |
-| Kuşbakışı | Araç izlerinin yol düzleminde üstten görünümü |
-| İnsan incelemesi | Güven kontrolünden geçemeyen ölçümler; kabul / ret kararı verilir |
-| Doğrulama | İki bağımsız hız tahmininin karşılaştırması, Poisson testi |
-| Kalibrasyon | Kaçış noktası, şeritler, ölçek ve kalibrasyonun güven düzeyi |
-| Araç arama | Araçları renk, sınıf, yön ve hıza göre arama; her aracın görüntüsü |
+Hiçbir ayar girmek gerekmez; kalibrasyon videodan otomatik bulunur. Yalnızca işlemciyle 60 saniyelik ana video
+yaklaşık 5 dakikada analiz edilir; dizüstü bilgisayar pil tasarrufu modundaysa süre birkaç katına çıkar.
+Ana video ve beş test videosunun kayıtlı sonuçları hazırdır.
 
 ## 3. Klasör yapısı
 
@@ -64,8 +53,6 @@ Sonuç ekranındaki sekmeler:
 AKIŞ/
 ├── BASLAT.bat          Çift tıkla: kurulumu denetler, AKIŞ uygulamasını açar
 ├── uygulama.py         Masaüstü uygulaması (tarayıcısız)
-├── PANEL.bat           İsteğe bağlı ayrıntılı panel (Streamlit)
-├── panel.py            Streamlit arayüzü
 ├── analiz.py           Komut satırından analiz
 ├── requirements.txt    Gerekli Python kütüphaneleri
 │
@@ -76,7 +63,7 @@ AKIŞ/
 │   ├── kalibrasyon.py      yol düzlemi modeli, arka plan modeli, kesikli çizgi periyodu
 │   ├── sayim.py            araç izleri: geçiş, hız, şerit, şerit değiştirme, ters yön, duran araç
 │   ├── renk.py             araç rengi: videoya göre eşik, renk kayması düzeltmesi, iz boyunca oylama
-│   ├── trafik_modeli.py    q = k·v, HCM hizmet düzeyi, Greenshields, hata ölçüleri
+│   ├── trafik_modeli.py    q = k·v, HCM hizmet düzeyi, Greenshields
 │   ├── ozet.py             pencere özetleri ve güven kontrolü
 │   ├── rapor.py            kural tabanlı Türkçe yorum
 │   ├── ayarlar.py          varsayılan değerler ve klasör yolları
@@ -87,11 +74,12 @@ AKIŞ/
 ├── modeller/           YOLOv8n ağırlıkları ve hızlandırılmış OpenVINO sürümü
 ├── ciktilar/           Her videonun analiz sonuçları (ciktilar/<video adı>/)
 ├── degerlendirme/      Test ve genelleme ölçümlerinin ham sonuçları (json)
-├── testler/            Birim testleri (pytest, 77 test)
+├── testler/            Birim testleri (pytest, 76 test)
 │
 ├── belgeler/           Teslim belgeleri
-│   ├── PROJE_RAPORU        proje raporu (md, docx, pdf)
-│   ├── PROJE_ONERISI       proje öneri formu (md, docx, pdf)
+│   ├── PROJE_RAPORU        proje raporu (pdf; md kaynağı)
+│   ├── PROJE_ONERISI       proje öneri formu (pdf; md kaynağı)
+│   ├── AKIS_Sunum.pptx     sunum
 │   ├── TEST_RAPORU         otomatik test raporu
 │   ├── GENELLEME_RAPORU    beş videoda genelleme ve model karşılaştırması
 │   └── gorseller/          belgelerdeki şekiller
@@ -117,20 +105,17 @@ Sistemi kullanmak için bunlara gerek yoktur; ölçümleri ve belgeleri yeniden 
 |---|---|
 | `python araclar/degerlendir.py` | Birim testleri, tutarlılık ve tekrarlanabilirlik ölçümü → `belgeler/TEST_RAPORU.md` |
 | `python araclar/genelleme_testi.py` | Beş test videosunda ayarsız çalışma ve model karşılaştırması → `belgeler/GENELLEME_RAPORU.md` |
-| `python araclar/hizlandir.py` | Modeli OpenVINO biçimine çevirir, hız kıyası yapar |
+| `python araclar/hizlandir.py` | Modeli OpenVINO biçimine çevirir, hız kıyası yapar (önce `pip install openvino`) |
 | `python araclar/gorsel_uret.py` | Belgelerdeki grafikleri analiz sonuçlarından yeniden çizer |
-| `python araclar/md_to_docx.py belgeler/PROJE_RAPORU.md` | Belgeyi Word'e çevirir |
 | `python araclar/md_to_pdf.py belgeler/PROJE_RAPORU.md` | Belgeyi PDF'e çevirir (Microsoft Edge gerekir) |
 | `python araclar/teslim_paketi.py` | Teslim paketini `teslim/` klasörüne üretir (rapor, demo video, prototip zip) |
-| `python araclar/elle_sayim.py` | İsteğe bağlı: insanla kör sayım (g / d tuşları) |
-| `python araclar/renk_etiketle.py` | İsteğe bağlı: insanla kör renk etiketleme (1–9 tuşları) |
 
 ## 5. Ne ölçer, nasıl ölçer?
 
 ```
 Video → Görüntü sabitleme → YOLOv8 + ByteTrack → Otomatik kalibrasyon (piksel → metre)
       → Sayım · hız · şerit · takip aralığı · anomali → q = k·v, Greenshields, HCM hizmet düzeyi
-      → Güven kontrolü → İnsan incelemesi → Panel ve rapor
+      → Güven kontrolü → İnsan incelemesi → Uygulama ve rapor
 ```
 
 | Gösterge | Yöntem |
@@ -172,6 +157,7 @@ Video → Görüntü sabitleme → YOLOv8 + ByteTrack → Otomatik kalibrasyon (
 | `izler.csv` | Yol düzleminde araç izleri (kuşbakışı görünüm için) |
 | `kareler.csv` | Kare bazında doluluk ve sabitleme kalitesi |
 | `araclar/<iz>.jpg` | Her aracın en net görüntüsü (plaka gizli) |
+| `sonuc_ozeti.txt`, `inceleme.csv` | Uygulamanın yazdığı özet ve insan incelemesi kararları |
 | `isaretli_video.mp4` | Kutular, hızlar, şeritler ve kuşbakışı harita işlenmiş video |
 | `kalibrasyon.jpg` | Kalibrasyonun görsel kontrolü |
 

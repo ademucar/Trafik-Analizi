@@ -5,12 +5,8 @@ scipy>=1.11
 pyyaml>=6.0
 matplotlib>=3.8
 pandas>=2.2
-streamlit>=1.50
-altair>=5.0
+pillow>=10.0
 imageio-ffmpeg>=0.5
 lap>=0.5
 pytest>=8.0
-# Belgeleri Word'e çevirmek için (araclar/md_to_docx.py)
-python-docx>=1.1
-# İsteğe bağlı: Intel CPU'da hızlandırma (python araclar/hizlandir.py)
-openvino>=2024.0
+# İsteğe bağlı, kurulmaz: Intel CPU'da hızlandırma için ayrıca  pip install openvino

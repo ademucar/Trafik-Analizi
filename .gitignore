@@ -1,9 +1,7 @@
 __pycache__/
 *.pyc
 .pytest_cache/
-ciktilar/deneme*/
 ciktilar/kiyas/
-veri/yuklenen/
 *.log
 .venv/
 
@@ -13,6 +11,10 @@ modeller/yolov8m.pt
 modeller/yolov8x.pt
 *.pt
 !modeller/yolov8n.pt
+
+# Araç görüntüleri yalnızca ana video için tutulur (renk örnekleri şekli bunlardan üretilir)
+ciktilar/*/araclar/
+!ciktilar/trafik/araclar/
 
 # İşaretli videolar yeniden üretilebilir; yalnızca ana videonunki örnek olarak tutulur
 ciktilar/*/isaretli_video.mp4
@@ -30,5 +32,3 @@ videolar/*.kalibrasyon.json
 # Hocaya gönderilecek teslim paketi (depodaki dosyaların kopyası)
 teslim/
 
-# Word açıkken oluşan geçici kilit dosyaları
-~$*

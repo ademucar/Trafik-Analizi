@@ -1,9 +1,7 @@
 """Proje belgelerindeki sade Markdown'u basılabilir A4 PDF'e çevirir (Microsoft Edge ile).
 
-Biçim araclar/md_to_docx.py ile aynıdır: Times New Roman 12 punto, 1,5 satır aralığı, numaralı şekiller.
-
-araclar/md_to_docx.py ile aynı alt kümeyi destekler. Önce yanına bir HTML yazar, sonra Edge'in
-başsız (headless) yazdırmasıyla PDF üretir; Word gerekmez.
+Biçim: Times New Roman 12 punto, 1,5 satır aralığı, numaralı şekiller. Önce yanına bir HTML
+yazar, sonra Edge'in başsız (headless) yazdırmasıyla PDF üretir; Word gerekmez.
 
     python araclar/md_to_pdf.py belgeler/PROJE_RAPORU.md
 """
@@ -17,10 +15,26 @@ import subprocess
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent))
-from md_to_docx import _latex_sadelestir  # noqa: E402
-
 SATIR_ICI = re.compile(r"(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`|\$[^$]+\$|https?://[^\s|)]+)")
+
+
+def _parantez(x: str) -> str:
+    x = x.strip()
+    return f"({x})" if " " in x else x
+
+
+def _latex_sadelestir(s: str) -> str:
+    s = re.sub(r"\\text\{([^{}]*)\}", r"\1", s)
+    # \dfrac{a}{b} → a / (b): kesir çizgisi düz metinde kaybolmasın
+    s = re.sub(r"\\d?frac\{([^{}]*)\}\{([^{}]*)\}",
+               lambda m: f"{_parantez(m.group(1))} / {_parantez(m.group(2))}", s)
+    yerine = {r"\cdot": "·", r"\times": "×", r"\lambda": "λ", r"\leq": "≤", r"\geq": "≥", r"\,": " ",
+              r"\dfrac": "", r"\frac": "", r"\qquad": "    ", r"\to": "→", r"\approx": "≈", r"\sum": "Σ",
+              r"\_": "_", r"\%": "%", "{": "", "}": "", r"\left": "", r"\right": ""}
+    for a, b in yerine.items():
+        s = s.replace(a, b)
+    return s.replace("_s", "ₛ").replace("_t", "ₜ").replace("_u", "ᵤ").replace("_k", "ₖ").replace("^2", "²")
+
 
 CSS = """
 @page { size: A4; margin: 25mm;

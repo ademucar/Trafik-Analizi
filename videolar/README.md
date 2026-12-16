@@ -25,7 +25,7 @@ python araclar/genelleme_testi.py --hizli    # yalnızca analiz (~40 dk)
 python analiz.py videolar/ingiltere_otoyol_b.mp4   # tek video
 ```
 
-Panelden de (`python -m streamlit run panel.py`) bu videolar yüklenebilir.
+Masaüstü uygulamasında (`BASLAT.bat`) "Video seç..." ile bu videolar da açılabilir.
 
 İlk çalıştırmada her video için `<video>.kalibrasyon.json` üretilir. Bu dosya
 silinirse kalibrasyon bir sonraki çalıştırmada baştan bulunur

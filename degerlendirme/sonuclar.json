@@ -1,7 +1,7 @@
 {
   "birim_testleri": {
     "basarili": true,
-    "ozet": "77 passed in 23.14s"
+    "ozet": "76 passed in 10.27s"
   },
   "hiz_tutarliligi": {
     "pencere": 8,
@@ -77,7 +77,5 @@
     "hizlanma": 1.51,
     "tespit_sayisi_ayni_kare_orani": 0.967,
     "ortalama_tespit_farki": 0.033
-  },
-  "renk": null,
-  "sayim": null
+  }
 }

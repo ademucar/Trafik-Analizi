@@ -240,6 +240,9 @@ class Uygulama:
                     lightcolor=KART, darkcolor=KART, borderwidth=1, font=(YAZI_TIPI, 10), padding=(14, 7))
         s.map("Ikincil.TButton", background=[("active", "#E3F1F7")], foreground=[("disabled", "#9BB3B9")],
               bordercolor=[("disabled", CIZGI)])
+        s.configure("Kucuk.TButton", background=KART, foreground=KOYU, bordercolor=PETROL, lightcolor=KART,
+                    darkcolor=KART, borderwidth=1, font=(YAZI_TIPI, 9), padding=(8, 2))
+        s.map("Kucuk.TButton", background=[("active", "#E3F1F7")])
         s.configure("Turuncu.Horizontal.TProgressbar", troughcolor="#E6ECEE", background=TURUNCU,
                     bordercolor="#E6ECEE", lightcolor=TURUNCU, darkcolor=TURUNCU, thickness=10)
 
@@ -333,6 +336,8 @@ class Uygulama:
                           style="KartSoluk.TLabel").pack(anchor="w", pady=(4, 2))
                 self._serit_cubuklari(k, serit, YON_RENGI.get(yon, KOYU))
 
+        self._inceleme_karti(ic, Path(klasor))
+
         # Renkler
         renk = (ozet.get("renkler") or {}).get("toplam") or {}
         if renk:
@@ -358,6 +363,67 @@ class Uygulama:
             b1.state(["disabled"])
         ttk.Button(dugmeler, text="Sonuç klasörünü aç", style="Ikincil.TButton",
                    command=lambda: self.klasor and ac(self.klasor)).pack(side="left", fill="x", expand=True, padx=(8, 0))
+
+    def _inceleme_karti(self, ust, klasor: Path) -> None:
+        """İnsan incelemesi: güven kontrolünden geçemeyen pencereler onaya sunulur.
+
+        Kararlar sonuç klasöründe inceleme.csv dosyasına yazılır; reddedilen pencereler
+        raporlarda kullanılmaz.
+        """
+        import pandas as pd
+
+        yol = klasor / "pencereler.csv"
+        if not yol.exists():
+            return
+        pencereler = pd.read_csv(yol, encoding="utf-8-sig")
+        supheli = pencereler[~pencereler.guvenilir.astype(bool)]
+        k = self._kart(ust)
+        ttk.Label(k, text=f"İnsan incelemesi ({len(supheli)} pencere)", style="KartBaslik.TLabel").pack(anchor="w")
+        if supheli.empty:
+            ttk.Label(k, text="Bütün 15 saniyelik pencereler otomatik güven kontrolünden geçti.",
+                      style="Kart.TLabel", wraplength=380).pack(anchor="w", pady=(4, 0))
+            return
+        ttk.Label(k, text="Bu pencereler güven kontrolünden geçemedi. Onaylanmayanlar raporda kullanılmaz.",
+                  style="KartSoluk.TLabel", wraplength=380, justify="left").pack(anchor="w", pady=(2, 6))
+        karar_yolu = klasor / "inceleme.csv"
+        kararlar: dict[tuple[str, float], str] = {}
+        if karar_yolu.exists():
+            onceki = pd.read_csv(karar_yolu, encoding="utf-8-sig")
+            kararlar = {(y, float(b)): kr for y, b, kr in zip(onceki.yon, onceki.baslangic_sn, onceki.karar)}
+
+        def kaydet() -> None:
+            from datetime import datetime
+
+            tablo = supheli[["yon", "baslangic_sn", "bitis_sn", "arac", "hiz_qk", "hiz_olculen", "uyarilar"]].copy()
+            tablo["karar"] = [kararlar.get((y, float(b)), "Bekliyor") for y, b in zip(tablo.yon, tablo.baslangic_sn)]
+            tablo["tarih"] = datetime.now().isoformat(timespec="seconds")
+            tablo.to_csv(karar_yolu, index=False, encoding="utf-8-sig")
+
+        for _, w in supheli.iterrows():
+            anahtar = (w.yon, float(w.baslangic_sn))
+            satir = ttk.Frame(k, style="Kart.TFrame")
+            satir.pack(fill="x", pady=(4, 0))
+            hiz = (f"q/k {w.hiz_qk:.0f}, ölçülen {w.hiz_olculen:.0f} km/sa"
+                   if pd.notna(w.hiz_qk) and pd.notna(w.hiz_olculen) else "hız ölçülemedi")
+            ttk.Label(satir, text=f"{YON_ADI.get(w.yon, w.yon)} · {w.baslangic_sn:.0f}–{w.bitis_sn:.0f} sn · "
+                                  f"{int(w.arac)} araç · {hiz}", style="Kart.TLabel", wraplength=380,
+                      justify="left").pack(anchor="w")
+            ttk.Label(satir, text=str(w.uyarilar), style="KartSoluk.TLabel", wraplength=380,
+                      justify="left").pack(anchor="w")
+            dugmeler = ttk.Frame(satir, style="Kart.TFrame")
+            dugmeler.pack(anchor="w", pady=(2, 0))
+            durum = ttk.Label(dugmeler, text=kararlar.get(anahtar, "Bekliyor"), style="KartSoluk.TLabel", width=12)
+
+            def karar_ver(karar: str, anahtar=anahtar, durum=durum) -> None:
+                kararlar[anahtar] = karar
+                durum.config(text=karar)
+                kaydet()
+
+            ttk.Button(dugmeler, text="Onayla", style="Kucuk.TButton",
+                       command=lambda f=karar_ver: f("Onaylandı")).pack(side="left")
+            ttk.Button(dugmeler, text="Reddet", style="Kucuk.TButton",
+                       command=lambda f=karar_ver: f("Reddedildi")).pack(side="left", padx=6)
+            durum.pack(side="left", padx=4)
 
     def _serit_cubuklari(self, ust, serit: dict[int, int], renk: str) -> None:
         en, satir_y = 380, 20

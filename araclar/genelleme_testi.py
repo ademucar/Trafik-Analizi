@@ -169,7 +169,6 @@ def video_bilgisi(video: Path) -> dict:
 
 
 # ------------------------------------------------------------------ rapor
-YON_TR = {"gelen": "gelen", "giden": "giden"}
 GUVEN_TR = {"yuksek": "yüksek", "orta": "orta", "dusuk": "düşük", None: "—"}
 
 

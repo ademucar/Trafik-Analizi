@@ -5,12 +5,10 @@
 
 Yapılan testler:
   1. Birim testleri (pytest)
-  2. Sayım doğruluğu: insan sayımı (degerlendirme/gercek_sayim.csv) ile kıyas
-  2b. Renk doğruluğu: kör insan etiketleri (degerlendirme/renk_etiketleri.csv) ile kıyas
-  3. İç tutarlılık: iki bağımsız hız tahmini (q/k ve araç bazında) uyumu
-  4. Teorik tutarlılık: takip aralıklarının Poisson geliş modeliyle uyumu
-  5. Kalibrasyon tekrarlanabilirliği: ayrık kare kümelerinden bağımsız kalibrasyonlar
-  6. Güven kontrolü ve performans özeti
+  2. İç tutarlılık: iki bağımsız hız tahmini (q/k ve araç bazında) uyumu
+  3. Teorik tutarlılık: takip aralıklarının Poisson geliş modeliyle uyumu
+  4. Kalibrasyon tekrarlanabilirliği: ayrık kare kümelerinden bağımsız kalibrasyonlar
+  5. Güven kontrolü ve performans özeti
 
 Çıktılar: belgeler/TEST_RAPORU.md ve degerlendirme/sonuclar.json
 """
@@ -29,13 +27,10 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # proje kökü: akis paketi için
 from akis.ayarlar import CIKTI_KLASORU, PROJE_KOKU, VARSAYILAN_VIDEO, YON_ADI
-from akis.trafik_modeli import hata_olculeri
 
 DEG = PROJE_KOKU / "degerlendirme"
 BELGE = PROJE_KOKU / "belgeler"
-BASARI_SAYIM = 90.0      # % toplam sayım doğruluğu hedefi
 BASARI_TUTARLILIK = 15.0  # % iki hız tahmini arasındaki ortalama fark üst sınırı
-BASARI_RENK = 80.0        # % renk doğruluğu hedefi (sistemin karar verdiği araçlarda)
 
 
 def birim_testleri() -> dict:
@@ -43,47 +38,6 @@ def birim_testleri() -> dict:
                            cwd=PROJE_KOKU, capture_output=True, text=True, encoding="utf-8", errors="replace")
     son = [s for s in sonuc.stdout.strip().splitlines() if "passed" in s or "failed" in s]
     return {"basarili": sonuc.returncode == 0, "ozet": son[-1] if son else sonuc.stdout[-300:]}
-
-
-def sayim_dogrulugu(gecisler: pd.DataFrame) -> dict | None:
-    yol = DEG / "gercek_sayim.csv"
-    if not yol.exists():
-        return None
-    gercek = pd.read_csv(yol, encoding="utf-8-sig")
-    satirlar = []
-    for _, r in gercek.iterrows():
-        ara = gecisler[(gecisler.zaman_sn >= r.baslangic_sn) & (gecisler.zaman_sn < r.bitis_sn)]
-        for yon in ("gelen", "giden"):
-            satirlar.append({"bolum": int(r.bolum), "aralik": f"{r.baslangic_sn:.0f}–{r.bitis_sn:.0f} sn", "yon": yon,
-                             "insan": int(r[yon]), "sistem": int((ara.yon == yon).sum())})
-    tablo = pd.DataFrame(satirlar)
-    olc = hata_olculeri(tablo.insan, tablo.sistem)
-    yon_olc = {y: hata_olculeri(g.insan, g.sistem) for y, g in tablo.groupby("yon")}
-    return {"tablo": tablo, "genel": olc, "yon": yon_olc, "senaryo": len(tablo)}
-
-
-def renk_dogrulugu(gecisler: pd.DataFrame) -> dict | None:
-    """Sistemin renk tahminini kör insan etiketleriyle karşılaştırır."""
-    yol = DEG / "renk_etiketleri.csv"
-    if not yol.exists() or "renk" not in gecisler.columns:
-        return None
-    etiket = pd.read_csv(yol, encoding="utf-8-sig")
-    etiket = etiket[etiket.renk != "emin_degil"]
-    df = etiket.merge(gecisler[["iz_id", "renk"]].drop_duplicates("iz_id"), on="iz_id", suffixes=("_insan", "_sistem"))
-    if df.empty:
-        return None
-    karar = df[df.renk_sistem != "belirsiz"]
-    dogru = int((karar.renk_insan == karar.renk_sistem).sum())
-    karisiklik = pd.crosstab(df.renk_insan, df.renk_sistem).reset_index().rename(columns={"renk_insan": "insan \\ sistem"})
-    return {
-        "etiketli": int(len(df)),
-        "karar_verilen": int(len(karar)),
-        "dogru": dogru,
-        "dogruluk": round(100 * dogru / len(karar), 1) if len(karar) else None,
-        "kapsam": round(100 * len(karar) / len(df), 1),
-        "kati_dogruluk": round(100 * dogru / len(df), 1),
-        "karisiklik": karisiklik,
-    }
 
 
 def hiz_tutarliligi(pencereler: pd.DataFrame) -> dict:
@@ -215,9 +169,7 @@ def main() -> None:
 
     print("Birim testleri…")
     bt = birim_testleri()
-    print("Sayım doğruluğu…")
-    sd = sayim_dogrulugu(gecisler)
-    rd = renk_dogrulugu(gecisler)
+    print("Tutarlılık ölçümleri…")
     ht = hiz_tutarliligi(pencereler)
     pu = poisson_uyumu(ozet, gecisler)
     kt = None
@@ -256,45 +208,15 @@ def main() -> None:
         "## 3. Sayım doğruluğu (insan sayımıyla kıyas)",
         "",
     ]
-    if sd is None:
-        r += ["Bu dönem insan sayımı yapılmamıştır. Sayımın dayandığı araç tespitinin doğruluğu Bölüm 11'deki model "
-              "karşılaştırmasıyla, sistemin farklı videolardaki davranışı genelleme testiyle değerlendirilmiştir. "
-              "İnsan sayımı için kör sayım aracı hazırdır (`python araclar/elle_sayim.py`); sayım yapılırsa bu bölüm otomatik dolar.", ""]
-    else:
-        g = sd["genel"]
-        basarili = g["toplam_dogruluk"] >= BASARI_SAYIM
-        r += [
-            f"{sd['senaryo']} senaryo (10 saniyelik bölüm × 2 yön). İnsan sayımı, sistemin kutuları gösterilmeden "
-            "(kör) yapılmıştır.",
-            "",
-            "| Ölçüt | Değer |", "|---|---|",
-            f"| Toplam sayım doğruluğu | **%{g['toplam_dogruluk']:.1f}** (hedef ≥ %{BASARI_SAYIM:.0f}: {'karşılandı' if basarili else 'karşılanmadı'}) |",
-            f"| Bölüm bazında ortalama doğruluk | %{g['segment_dogrulugu']:.1f} |",
-            f"| Ortalama mutlak hata (MAE) | {g['mae']:.2f} araç / bölüm |",
-            f"| Ortalama mutlak yüzde hata (MAPE) | %{g['mape']:.1f} |",
-        ]
-        for y, o in sd["yon"].items():
-            r.append(f"| {YON_ADI[y]} toplam doğruluk | %{o['toplam_dogruluk']:.1f} |")
-        r += ["", "<details><summary>Bölüm bazında tablo</summary>", "", md_tablo(sd["tablo"]), "", "</details>", ""]
+    r += ["Bu dönem insan sayımı yapılmamıştır. Sayımın dayandığı araç tespitinin doğruluğu Bölüm 11'deki model "
+          "karşılaştırmasıyla, sistemin farklı videolardaki davranışı genelleme testiyle değerlendirilmiştir.", ""]
 
     r += ["## 4. Renk tanıma doğruluğu (kör insan etiketleriyle kıyas)", "",
           "Renk, aracın görüldüğü tüm uygun karelerde asfalta göre ışığı düzeltilmiş gövde bölgesinden oylanır; oylar "
           "yetersiz veya dağınıksa sistem 'belirsiz' der.", ""]
-    if rd is None:
-        karar = int((gecisler.renk != "belirsiz").sum()) if "renk" in gecisler.columns else 0
-        r += [f"Bu dönem insan etiketiyle renk doğruluğu ölçülmemiştir. Sistem {len(gecisler)} araçtan {karar} tanesinde "
-              f"(%{100 * karar / max(len(gecisler), 1):.0f}) renge karar vermiş, kalanını 'belirsiz' bırakmıştır. "
-              "Kör etiketleme aracı hazırdır (`python araclar/renk_etiketle.py`); etiketleme yapılırsa bu bölüm otomatik dolar.", ""]
-    else:
-        basarili = rd["dogruluk"] is not None and rd["dogruluk"] >= BASARI_RENK
-        r += ["İnsan etiketleri, sistemin tahmini gösterilmeden (`python araclar/renk_etiketle.py`) rastgele seçilmiş "
-              "araçların görüntüsü üzerinden verilmiştir.", ""]
-        r += ["| Ölçüt | Değer |", "|---|---|",
-              f"| Renk doğruluğu (sistemin karar verdiği araçlar) | **%{rd['dogruluk']}** ({rd['dogru']}/{rd['karar_verilen']}; "
-              f"hedef ≥ %{BASARI_RENK:.0f}: {'karşılandı' if basarili else 'karşılanmadı'}) |",
-              f"| Kapsam (karar verilen / etiketlenen) | %{rd['kapsam']} ({rd['karar_verilen']}/{rd['etiketli']}) |",
-              f"| Katı doğruluk ('belirsiz' yanlış sayılırsa) | %{rd['kati_dogruluk']} |", "",
-              "Karışıklık tablosu (satır: insan, sütun: sistem):", "", md_tablo(rd["karisiklik"]), ""]
+    karar = int((gecisler.renk != "belirsiz").sum()) if "renk" in gecisler.columns else 0
+    r += [f"Bu dönem insan etiketiyle renk doğruluğu ölçülmemiştir. Sistem {len(gecisler)} araçtan {karar} tanesinde "
+          f"(%{100 * karar / max(len(gecisler), 1):.0f}) renge karar vermiş, kalanını 'belirsiz' bırakmıştır.", ""]
 
     r += ["## 5. İç tutarlılık: iki bağımsız hız tahmini", "",
           "Ortalama hız iki farklı yoldan hesaplanır: (a) makroskopik bağıntı $v = q/k$ (sayım çizgisi + bölge "
@@ -376,9 +298,7 @@ def main() -> None:
     BELGE.mkdir(exist_ok=True)
     (BELGE / "TEST_RAPORU.md").write_text("\n".join(r), encoding="utf-8")
     DEG.mkdir(exist_ok=True)
-    kayit = {"birim_testleri": bt, "hiz_tutarliligi": ht, "poisson": pu, "kalibrasyon": kt, "performans": perf,
-             "renk": None if rd is None else {k: v for k, v in rd.items() if k != "karisiklik"},
-             "sayim": None if sd is None else {"genel": sd["genel"], "yon": sd["yon"], "senaryo": sd["senaryo"]}}
+    kayit = {"birim_testleri": bt, "hiz_tutarliligi": ht, "poisson": pu, "kalibrasyon": kt, "performans": perf,}
     (DEG / "sonuclar.json").write_text(json.dumps(kayit, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
     print("Rapor yazildi:", BELGE / "TEST_RAPORU.md")
 

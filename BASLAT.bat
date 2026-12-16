@@ -18,7 +18,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-%PY% -c "import ultralytics, streamlit, cv2, scipy, lap, altair, imageio_ffmpeg, yaml, matplotlib" >nul 2>nul
+%PY% -c "import ultralytics, cv2, scipy, lap, imageio_ffmpeg, yaml, matplotlib, pandas, PIL" >nul 2>nul
 if errorlevel 1 (
     echo [1/2] Gerekli kutuphaneler kuruluyor. Ilk calistirmada 5-10 dakika surebilir...
     %PY% -m pip install --disable-pip-version-check --no-cache-dir -r requirements.txt

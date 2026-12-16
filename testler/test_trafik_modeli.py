@@ -1,5 +1,3 @@
-import math
-
 import numpy as np
 import pytest
 
@@ -54,11 +52,3 @@ def test_greenshields_yetersiz_veride_none():
     assert tm.greenshields_uydur([10, 10, 10], [90, 95, 100]) is None
     assert tm.greenshields_uydur([10, 20], [90, 80]) is None
     assert tm.greenshields_uydur([10, 20, 30], [80, 90, 100]) is None  # pozitif eğim fiziksel değil
-
-
-def test_hata_olculeri():
-    olc = tm.hata_olculeri([10, 20, 0], [9, 22, 1])
-    assert olc["mae"] == pytest.approx(4 / 3)
-    assert olc["mape"] == pytest.approx((0.1 + 0.1) / 2 * 100)
-    assert olc["toplam_dogruluk"] == pytest.approx((1 - 2 / 30) * 100)
-    assert not math.isnan(olc["segment_dogrulugu"])

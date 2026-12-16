@@ -64,11 +64,8 @@ def main(klasor: Path) -> None:
 
     if (klasor / "kalibrasyon.jpg").exists():
         shutil.copy(klasor / "kalibrasyon.jpg", HEDEF / "kalibrasyon.jpg")
-    for ad in ("arka_plan.jpg",):
-        for aday in (klasor / ad, KOK / "ciktilar" / "deneme" / ad):
-            if aday.exists():
-                shutil.copy(aday, HEDEF / ad)
-                break
+    if (klasor / "arka_plan.jpg").exists():
+        shutil.copy(klasor / "arka_plan.jpg", HEDEF / "arka_plan.jpg")
     video = klasor / (ozet.get("isaretli_video") or "")
     if video.is_file():
         for t in (14, 45):

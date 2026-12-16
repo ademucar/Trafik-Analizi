@@ -17,7 +17,7 @@ doğrulanabilir.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Iterable, Mapping, Sequence
+from typing import Mapping, Sequence
 
 import numpy as np
 
@@ -141,23 +141,3 @@ def greenshields_uydur(
         r_kare=r2,
         gozlem_sayisi=int(len(k)),
     )
-
-
-def hata_olculeri(gercek: Iterable[float], tahmin: Iterable[float]) -> dict[str, float]:
-    """Sayım doğrulaması için MAE, MAPE ve toplam doğruluk."""
-    g = np.asarray(list(gercek), dtype=float)
-    t = np.asarray(list(tahmin), dtype=float)
-    if len(g) == 0 or len(g) != len(t):
-        raise ValueError("Gerçek ve tahmin dizileri aynı uzunlukta ve boş olmamalı.")
-    mutlak = np.abs(g - t)
-    sifirdan_farkli = g > 0
-    mape = float(np.mean(mutlak[sifirdan_farkli] / g[sifirdan_farkli]) * 100) if sifirdan_farkli.any() else float("nan")
-    toplam_g = g.sum()
-    return {
-        "mae": float(mutlak.mean()),
-        "mape": mape,
-        "toplam_dogruluk": float(1 - abs(toplam_g - t.sum()) / toplam_g) * 100 if toplam_g > 0 else float("nan"),
-        "segment_dogrulugu": float(np.mean(1 - np.minimum(mutlak[sifirdan_farkli] / g[sifirdan_farkli], 1)) * 100)
-        if sifirdan_farkli.any()
-        else float("nan"),
-    }

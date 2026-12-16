@@ -34,7 +34,6 @@ import cv2
 import numpy as np
 
 # Araç rengi literatüründe yaygın kullanılan sınıflar (gümüş, gri içindedir).
-RENKLER = ("beyaz", "gri", "siyah", "kirmizi", "mavi", "yesil", "sari", "turuncu", "kahverengi")
 RENK_ADI = {"beyaz": "Beyaz", "gri": "Gri / gümüş", "siyah": "Siyah", "kirmizi": "Kırmızı", "mavi": "Mavi",
             "yesil": "Yeşil", "sari": "Sarı", "turuncu": "Turuncu", "kahverengi": "Kahverengi / bej",
             "belirsiz": "Belirsiz"}

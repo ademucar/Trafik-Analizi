@@ -27,7 +27,7 @@ Proje **bireysel** olarak yürütülmektedir. Şablondaki teknik rollerin tamam�
 | Veri toplama ve ön işleme | Adem Uçar | Video verisinin temini, kare örnekleme, arka plan modeli ve görüntü sabitleme. | `kamera.py`, `kalibrasyon.py` |
 | Bilgisayarlı görü / ML akışı | Adem Uçar | YOLOv8 tespit ve ByteTrack takip hattının kurulması, OpenVINO hızlandırma. | `analizci.py`, `araclar/hizlandir.py` |
 | Matematiksel model | Adem Uçar | Kaçış noktası kalibrasyonu, q–k–v bağıntıları, Greenshields EKK, HCM hizmet düzeyi. | `trafik_modeli.py`, `sayim.py`, `ozet.py` |
-| Arayüz / backend | Adem Uçar | Masaüstü uygulaması, Streamlit paneli, komut satırı aracı ve çıktı dosya biçimleri. | `uygulama.py`, `panel.py`, `analiz.py` |
+| Arayüz / backend | Adem Uçar | Masaüstü uygulaması, komut satırı aracı ve çıktı dosya biçimleri. | `uygulama.py`, `analiz.py` |
 | Test ve doğrulama | Adem Uçar | Birim testleri, hiç görülmemiş videolarda genelleme testi, model karşılaştırması ve otomatik test raporu. | `testler/`, `araclar/genelleme_testi.py`, `araclar/degerlendir.py` |
 
 ## 3. Proje Konusu ve Teknik Odak
@@ -73,17 +73,17 @@ Gerçek hayatta da trafik verisi toplamak pahalı ve sınırlıdır. Kalıcı sa
 
 **Sistem akışı:**
 
-> **Video** → **Görüntü sabitleme** (ORB + RANSAC, Lucas–Kanade) → **YOLOv8 tespit + ByteTrack takip** → **Genel otomatik kalibrasyon** (piksel → metre) → **Sayım · hız · şerit · takip aralığı · anomali** → **Trafik akış modeli** ($q = k \cdot v$, Greenshields, HCM) → **Güven/uyumluluk kontrolü** → **İnsan incelemesi** → **Panel ve rapor**
+> **Video** → **Görüntü sabitleme** (ORB + RANSAC, Lucas–Kanade) → **YOLOv8 tespit + ByteTrack takip** → **Genel otomatik kalibrasyon** (piksel → metre) → **Sayım · hız · şerit · takip aralığı · anomali** → **Trafik akış modeli** ($q = k \cdot v$, Greenshields, HCM) → **Güven/uyumluluk kontrolü** → **İnsan incelemesi** → **Masaüstü uygulaması ve rapor**
 
 **AKIŞ'ı hazır bir sohbet botundan veya standart bir “nesne sayma” demosundan ayıran yönler:**
 
 1. **Her videoda ayarsız çalışan, kendi kendini kalibre eden geometri (genel model).** Kullanıcıdan nokta işaretlemesi ya da videoya özel ayar istenmez. Kaçış noktası, araç izlerinin (RANSAC) ve şerit çizgisi parçalarının ortak kesişiminden; trafik yönü (sağdan veya soldan akan) araçların hareket yönünden; taraf başına şerit sayısı ve yanal ölçek (3,65 m şerit) şerit çizgilerinin eşit aralığından; boyuna ölçek kesikli çizgilerin tekrar periyodundan bulunur. Kesikli çizgi standardı ülkeden ülkeye değiştiği için (ABD 12,19 m, İngiltere 9 m, Avrupa 12 m, Fransa 13 m, Almanya 18 m) sarı kenar çizgisi ve serbest akış hızı ipucuyla otomatik seçilir. Yol virajlıysa şerit çizgileri uzağa doğru izlenip ortak bir viraj eğrisi uydurulur ve şeritler eğri çizilir. Sayım çizgisi ve ölçüm bölgesi araçların güvenilir görüldüğü uzaklıklara konur; küçük araçlı videolarda YOLO çözünürlüğü otomatik büyütülür. Kalibrasyon kendi güvenini (yüksek / orta / düşük) ve dayanaklarını raporlar. Sistem, geliştirmede hiç kullanılmamış beş farklı ülke ve çekim tipinden videoyla sınanmıştır. Periyot kestiriminde harmonik belirsizliği (K, 2K, 3K…) için özel bir arama yöntemi geliştirilmiştir. Araçlar, 31 hizalanmış karenin medyanı alınarak görüntüden silinir ve kalibrasyon araçsız yol görüntüsü üzerinde yapılır.
 2. **Kamera hareketine dayanıklılık.** Her kare referans kareye homografiyle hizalanır. Ölçüm çizgileri ve bölgeleri metre cinsinden tanımlandığı için kamera eğilse bile yol üzerinde aynı yerde kalır.
 3. **Kendini doğrulayan ölçüm (matematiksel skorlama + yapay zekâ hibrit yapısı).** Ortalama hız iki bağımsız yoldan hesaplanır: makroskopik $v = q/k$ bağıntısı ve araç izlerinden regresyon. Bu iki tahmin birbirini tutmadığında, görüntü sabitleme başarısı düştüğünde, örneklem azaldığında veya hız fiziksel olarak makul aralığın dışına çıktığında ilgili pencere otomatik olarak “güvenilmez” işaretlenir.
-4. **İnsan onaylı doğrulama mekanizması.** Güven kontrolünden geçemeyen pencereler ve davranış olayları panelde bir inceleyicinin onayına sunulur. “Onaylandı / Reddedildi” kararları kaydedilir ve reddedilen ölçümler raporlara alınmaz.
-5. **Halüsinasyonsuz açıklama.** Panelin ürettiği Türkçe yorumlar bir dil modeli tarafından serbestçe yazılmaz, kural tabanlı olarak üretilir. Her cümle doğrudan ölçülen bir sayıya dayanır ve “otomatik yorum” olarak etiketlenir.
+4. **İnsan onaylı doğrulama mekanizması.** Güven kontrolünden geçemeyen pencereler uygulamada bir inceleyicinin onayına sunulur. “Onaylandı / Reddedildi” kararları kaydedilir ve reddedilen ölçümler raporlara alınmaz.
+5. **Halüsinasyonsuz açıklama.** Uygulamanın ürettiği Türkçe yorumlar bir dil modeli tarafından serbestçe yazılmaz, kural tabanlı olarak üretilir. Her cümle doğrudan ölçülen bir sayıya dayanır ve “otomatik yorum” olarak etiketlenir.
 6. **Doğruluğu ölçülen renk tanıma.** Tek karelik renk tahmini gölge, cam ve yansıma yüzünden güvenilmezdir. AKIŞ, kalibrasyonla bilinen asfalt yüzeyini renksiz referans alarak her karede ışığı (beyaz dengesini) düzeltir, yalnızca camlar ve tekerlekler dışındaki gövde bölgesine bakar ve rengi aracın görüldüğü tüm uygun karelerin ağırlıklı oylamasıyla belirler. Oylar yetersiz veya dağınıksa tahmin yerine “belirsiz” der. Doğruluk, sistemin tahminini görmeyen bir insanın etiketleriyle ölçülür.
-7. **Gizlilik.** Sistem plaka veya yüz tanımaz ve kimlik saklamaz. Paylaşılan işaretli videoda ve araç arama görüntülerinde yakın araçların plaka bölgesi bulanıklaştırılır.
+7. **Gizlilik.** Sistem plaka veya yüz tanımaz ve kimlik saklamaz. Paylaşılan işaretli videoda ve kaydedilen araç görüntülerinde yakın araçların plaka bölgesi bulanıklaştırılır.
 
 ## 7. Proje İçin Neler Gerekli? (Veri, Araçlar ve Etik Sınırlar)
 
@@ -95,10 +95,10 @@ Gerçek hayatta da trafik verisi toplamak pahalı ve sınırlıdır. Kalıcı sa
 | Tespit modeli | YOLOv8n (COCO ön eğitimli, Ultralytics) | CPU'da gerçek zamana yakın hız, 4 araç sınıfı |
 | Takip | ByteTrack | Düşük güvenli tespitleri de kullanarak kimlik sürekliliği |
 | Görüntü işleme | OpenCV | ORB, RANSAC, homografi, Lucas–Kanade optik akış, morfoloji |
-| Hızlandırma | OpenVINO | Intel CPU'da ek donanım olmadan hızlanma |
+| Hızlandırma (isteğe bağlı) | OpenVINO | Intel CPU'da ek donanım olmadan hızlanma |
 | Hesaplama / veri | NumPy, pandas | EKK, istatistik, CSV/JSON çıktılar |
-| Arayüz | Streamlit + Altair | Hızlı, etkileşimli web paneli |
-| Video çıktısı | imageio-ffmpeg (H.264) | Tarayıcıda oynatılabilen işaretli video |
+| Arayüz | Tkinter (Python ile gelir) | Tarayıcı gerektirmeyen masaüstü penceresi |
+| Video çıktısı | imageio-ffmpeg (H.264) | Her oynatıcıda açılan işaretli video |
 | Test | pytest | Birim testleri ve sentetik doğrulama |
 | Sürüm kontrolü | Git / GitHub | Kod deposu ve dokümantasyon |
 
@@ -115,7 +115,7 @@ Veritabanı yerine her analiz için düz dosya (CSV + JSON) kullanılmıştır. 
 
 - Sistem **kişisel veri işlemez**: plaka okuma, yüz tanıma veya kişi takibi yoktur. İz numaraları yalnızca video içinde geçerli olan anonim sayılardır.
 - Paylaşılan işaretli videoda yakın araçların **plaka bölgesi bulanıklaştırılır**.
-- Tüm sayısal çıktılar panelde ve raporlarda **“yapay zekâ tahmini”** olarak etiketlenir; ölçüm belirsizliği (kalibrasyon tekrarlanabilirliği) raporlanır.
+- Tüm sayısal çıktılar uygulamada ve raporlarda **“yapay zekâ tahmini”** olarak etiketlenir; ölçüm belirsizliği (kalibrasyon tekrarlanabilirliği) raporlanır.
 - Sistem **resmî ölçüm veya hukuki delil değildir**: hız değerleri ceza amaçlı kullanılamaz, bu durum arayüzde açıkça belirtilir.
 - Güven kontrolünden geçemeyen ölçümler otomatik olarak kullanılmaz; **insan onayına** sunulur.
 
@@ -140,8 +140,7 @@ Veritabanı yerine her analiz için düz dosya (CSV + JSON) kullanılmıştır. 
 
 **İP-3 Arayüz ve Entegrasyon**
 
-- Streamlit paneli: video seçme/yükleme, ayarlar, canlı önizleme, 9 sekmeli sonuç ekranı (özet, zaman serisi, hız ve güvenlik, akım modeli, kuşbakışı, insan incelemesi, doğrulama, kalibrasyon, araç arama).
-- Araç arama: renk, sınıf, yön ve hıza göre süzme; her aracın plakası gizlenmiş en net görüntüsü.
+- Masaüstü uygulaması: video seçme, süre seçimi, canlı önizleme; yön kartları, şeritlere göre araç sayıları, renk dağılımı, insan incelemesi ve otomatik yorum.
 - Kuşbakışı harita ve plaka bulanıklaştırmalı işaretli video; kural tabanlı Türkçe yorum.
 - OpenVINO ile hızlandırılmış model seçeneği.
 - **Çıktı:** uçtan uca kullanılabilir prototip uygulama.
@@ -162,7 +161,7 @@ Toplam süre **8 hafta** olarak planlanmıştır.
 | 2. hafta | İP-1: Veri hazırlığı | Görüntü sabitleme, arka plan modeli, otomatik kalibrasyon | Kalibrasyon dosyası ve doğrulama görseli |
 | 3–4. hafta | İP-2: Çekirdek model | Tespit + takip, metrik sayım, hız, şerit, anomali kuralları | Komut satırında çalışan çekirdek (v1.0) |
 | 5. hafta | İP-2: Trafik modeli | q-k-v, HCM LOS, Greenshields, güven kontrolü, birim testleri | Pencere özetleri, test paketi |
-| 6. hafta | İP-3: Arayüz ve entegrasyon | Streamlit paneli, kuşbakışı, işaretli video, OpenVINO | Kullanılabilir prototip uygulama |
+| 6. hafta | İP-3: Arayüz ve entegrasyon | Masaüstü uygulaması, kuşbakışı, işaretli video, OpenVINO | Kullanılabilir prototip uygulama |
 | 7. hafta | İP-4: Pilot test | Beş yeni videoda genelleme testi, model karşılaştırması, tutarlılık ve tekrarlanabilirlik testleri | Test bulguları, hata analizi |
 | 8. hafta | Kapanış | İyileştirmeler, test raporu, GitHub dokümantasyonu, sunum | Nihai prototip, kod deposu, sunum |
 
@@ -182,7 +181,7 @@ Toplam süre **8 hafta** olarak planlanmıştır.
 
 | Çıktı | Açıklama |
 |---|---|
-| Çalışan prototip | `BASLAT.bat` ile tarayıcısız masaüstü uygulaması; `python analiz.py` ile komut satırı; isteğe bağlı `PANEL.bat` ile ayrıntılı panel |
+| Çalışan prototip | `BASLAT.bat` ile tarayıcısız masaüstü uygulaması; `python analiz.py` ile komut satırı |
 | Kod deposu | Modüler Python paketi (`akis/`), birim testleri, README, kurulum dosyası |
 | Test ve doğruluk raporu | `belgeler/TEST_RAPORU.md`, `araclar/degerlendir.py` ile otomatik üretilir |
 | Analiz çıktıları | CSV/JSON veri dosyaları, işaretli video, kalibrasyon görseli |
@@ -265,7 +264,7 @@ Ayrıca 4 şerit değiştirme tespit edilmiş, ters yön ve duran araç olayı g
 | İki hız tahmininin uyumu | ≤ %15 | %6,8 | Karşılandı |
 | Görüntü sabitleme başarısı | ≥ %95 | %100 | Karşılandı |
 | Kalibrasyon tekrarlanabilirliği | ≤ %5 | en çok %0,7 | Karşılandı |
-| Birim testleri | %100 | 77 / 77 | Karşılandı |
+| Birim testleri | %100 | 76 / 76 | Karşılandı |
 | İşlem hızı (CPU) | ≥ 10 kare/sn | 640 pikselde ≈10 kare/sn; otomatik seçilen 1280 pikselde 6,7 kare/sn | Kısmen |
 
 OpenVINO ile dışa aktarılan model, yalnız çıkarım aşamasında PyTorch'a göre 1,51 kat hızlıdır (43,1 / 28,6 kare/sn) ve karelerin %97'sinde aynı sayıda araç tespit eder.
