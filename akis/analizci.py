@@ -25,7 +25,8 @@ import cv2
 import numpy as np
 import pandas as pd
 
-from .ayarlar import ARAC_SINIFLARI, BINEK_ARAC_ESDEGERI, CIKTI_KLASORU, EN_FAZLA_VIDEO_SN, AnalizAyarlari
+from .ayarlar import (ARAC_SINIFLARI, BINEK_ARAC_ESDEGERI, CIKTI_KLASORU, EN_AZ_VIDEO_SN, EN_FAZLA_VIDEO_SN,
+                      AnalizAyarlari)
 from .genel_kalibrasyon import genel_kalibre, goruntu_boyutu_sec, iz_topla, sabitleyici_kur, takipciyi_sifirla
 from .kalibrasyon import YolKalibrasyonu, kalibrasyon_ciz, otomatik_kalibre
 from .renk import BELIRSIZ, RENK_BGR, RenkTahmincisi, yol_ornek_noktalari
@@ -51,6 +52,21 @@ class AnalizSonucu:
     anomaliler: pd.DataFrame
     izler: pd.DataFrame
     video_yolu: Path | None
+
+
+def _video_denetle(video_yolu: Path) -> None:
+    """Video açılamıyorsa ya da ölçüm için çok kısaysa anlaşılır bir hata verir."""
+    video = cv2.VideoCapture(cv2_yolu(video_yolu))
+    ok = video.isOpened() and video.read()[0]
+    fps = video.get(cv2.CAP_PROP_FPS) if ok else 0
+    kare = video.get(cv2.CAP_PROP_FRAME_COUNT) if ok else 0
+    video.release()
+    if not ok:
+        raise ValueError(f"Video açılamadı: {video_yolu.name}. Dosya bozuk ya da desteklenmeyen bir biçimde olabilir.")
+    sure = kare / fps if fps and fps > 0 else 0
+    if 0 < sure < EN_AZ_VIDEO_SN:
+        raise ValueError(f"Video çok kısa ({sure:.0f} sn). Ölçüm için en az {EN_AZ_VIDEO_SN:.0f} saniyelik "
+                         f"video gerekir.")
 
 
 def kalibrasyon_hazirla(video_yolu: Path, model=None, imgsz: int = 640, cikti: Path | None = None,
@@ -88,8 +104,10 @@ def kalibrasyon_hazirla(video_yolu: Path, model=None, imgsz: int = 640, cikti: P
             kal.kaynak = f"sarı kenar çizgisi yöntemi (genel yöntem başarısız: {hata})"
             kal.guven = "orta"
         except RuntimeError:
-            raise RuntimeError(f"Otomatik kalibrasyon başarısız: {hata}. "
-                               f"{kal_yolu.name} dosyasını elle oluşturabilirsiniz.") from hata
+            neden = str(hata).rstrip(".")
+            neden = neden[:1].lower() + neden[1:]
+            raise RuntimeError(f"Otomatik kalibrasyon yapılamadı ({neden}). Video, kameranın yola baktığı ve "
+                               f"araçların aktığı bir otoyol görüntüsü olmalıdır.") from hata
     kal.kaydet(kal_yolu)
     if cikti is not None:
         cikti.mkdir(parents=True, exist_ok=True)
@@ -380,6 +398,7 @@ class VideoAnalizci:
         en_fazla_sn: float | None = None,
     ) -> AnalizSonucu:
         video_yolu = Path(video_yolu)
+        _video_denetle(video_yolu)
         klasor = Path(cikti_klasoru) if cikti_klasoru else CIKTI_KLASORU / video_yolu.stem
         klasor.mkdir(parents=True, exist_ok=True)
 

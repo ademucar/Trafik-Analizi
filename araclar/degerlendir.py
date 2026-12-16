@@ -27,6 +27,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # proje kökü: akis paketi için
 from akis.ayarlar import CIKTI_KLASORU, PROJE_KOKU, VARSAYILAN_VIDEO, YON_ADI
+from akis.rapor import turkce_ondalik
 
 DEG = PROJE_KOKU / "degerlendirme"
 BELGE = PROJE_KOKU / "belgeler"
@@ -109,6 +110,29 @@ def kalibrasyon_tekrarlanabilirligi(video: Path, grup: int = 4, ornek: int = 25)
             "tum": df.round(2).to_dict(orient="records")}
 
 
+def _serit_metni(serit: dict | int) -> str:
+    """{'gelen': 4, 'giden': 4} -> '4'; yönler farklıysa '4 / 3'."""
+    if not isinstance(serit, dict):
+        return str(serit)
+    degerler = list(dict.fromkeys(serit.values()))
+    return " / ".join(str(v) for v in degerler)
+
+
+def _bulunma_eki(sayi: float) -> str:
+    """Yüzde sayısına gelen bulunma eki: %97'sinde, %100'ünde, %90'ında."""
+    n = int(round(sayi))
+    if n == 0:
+        return "ında"
+    ekler = {0: "ünde", 1: "inde", 2: "sinde", 3: "ünde", 4: "ünde", 5: "inde", 6: "sında", 7: "sinde",
+             8: "inde", 9: "unda"}
+    if n % 100 == 0:
+        return "ünde"
+    if n % 10 == 0:
+        return {10: "unda", 20: "sinde", 30: "unda", 40: "ında", 50: "sinde", 60: "ında", 70: "inde", 80: "inde",
+                90: "ında"}[n % 100]
+    return ekler[n % 10]
+
+
 def md_tablo(df: pd.DataFrame) -> str:
     satirlar = ["| " + " | ".join(map(str, df.columns)) + " |", "|" + "---|" * len(df.columns)]
     for _, r in df.iterrows():
@@ -151,7 +175,7 @@ def genelleme_bolumu() -> list[str]:
           "ilerlerken de boyalı çizgilerde kalır, ölçek kesikli çizgilerin elle ölçümüyle %5 içinde uyuşur (ortanca hız "
           "~51 km/sa); ancak sayım çizgisi kamerayla ilerlediği için akım kameraya göredir ve pencereler güvenilmez "
           "işaretlenir. Sıkışık trafikte (dur-kalk) hiçbir pencere güven kontrolünden geçmez ve sistem bunları insan "
-          "incelemesine bırakır. Yani sistem her videoda çalışır, güvenle ölçemediği durumu da kendisi söyler.", ""]
+          "incelemesine bırakır. Her iki durumda da sistem güvenle ölçemediği sonuçları kendisi işaretlemiştir.", ""]
     return r
 
 
@@ -191,7 +215,7 @@ def main() -> None:
         "## 1. Test düzeni",
         "",
         f"- **Veri:** `{ozet['video']}` – {ozet['sure_sn']:.0f} saniye, 1920×1080, 29,97 kare/sn; iki yönlü, "
-        f"yön başına {ozet['serit_sayisi']} şeritli otoyol; elde tutulan (titreşen ve eğilen) kamera.",
+        f"yön başına {_serit_metni(ozet['serit_sayisi'])} şeritli otoyol; elde tutulan (titreşen ve eğilen) kamera.",
         "- **Sistem:** YOLOv8n (COCO) + ByteTrack, iki aşamalı görüntü sabitleme (ORB + RANSAC, Lucas–Kanade), "
         "kaçış noktası kalibrasyonu, iz bazlı renk oylaması.",
         f"- **Sayım çizgisi:** kameradan {ozet['ayarlar']['sayim_mesafesi']:.0f} m; yoğunluk bölgesi "
@@ -205,13 +229,13 @@ def main() -> None:
         "sayımı (titreşimde çift sayım olmaması), ters yön, şerit değiştirme kararlılığı, duran araç, takip aralığı, "
         "kalibrasyon dönüşümlerinin tersinirliği ve **bilinen parametrelerle çizilmiş sentetik yolda otomatik kalibrasyonun parametreleri geri bulması**.",
         "",
-        "## 3. Sayım doğruluğu (insan sayımıyla kıyas)",
+        "## 3. Sayım doğruluğu",
         "",
     ]
     r += ["Bu dönem insan sayımı yapılmamıştır. Sayımın dayandığı araç tespitinin doğruluğu Bölüm 11'deki model "
           "karşılaştırmasıyla, sistemin farklı videolardaki davranışı genelleme testiyle değerlendirilmiştir.", ""]
 
-    r += ["## 4. Renk tanıma doğruluğu (kör insan etiketleriyle kıyas)", "",
+    r += ["## 4. Renk tanıma", "",
           "Renk, aracın görüldüğü tüm uygun karelerde asfalta göre ışığı düzeltilmiş gövde bölgesinden oylanır; oylar "
           "yetersiz veya dağınıksa sistem 'belirsiz' der.", ""]
     karar = int((gecisler.renk != "belirsiz").sum()) if "renk" in gecisler.columns else 0
@@ -271,7 +295,7 @@ def main() -> None:
     r += ["## 10. Performans", "", f"- Uçtan uca işlem hızı (PyTorch, CPU): {ozet['islem_hizi_fps']} kare/sn"]
     if perf:
         r += [f"- Yalnız model çıkarımı: PyTorch {perf['pytorch_fps']} → OpenVINO {perf['openvino_fps']} kare/sn "
-              f"(**{perf['hizlanma']}×**); iki modelin tespit sayısı karelerin %{perf['tespit_sayisi_ayni_kare_orani'] * 100:.0f}'inde birebir aynı."]
+              f"(**{perf['hizlanma']}×**); iki modelin tespit sayısı karelerin %{perf['tespit_sayisi_ayni_kare_orani'] * 100:.0f}'{_bulunma_eki(perf['tespit_sayisi_ayni_kare_orani'] * 100)} birebir aynı."]
     r.append("")
 
     r += genelleme_bolumu()
@@ -296,7 +320,7 @@ def main() -> None:
           "saat verisi gerekir.", ""]
 
     BELGE.mkdir(exist_ok=True)
-    (BELGE / "TEST_RAPORU.md").write_text("\n".join(r), encoding="utf-8")
+    (BELGE / "TEST_RAPORU.md").write_text(turkce_ondalik("\n".join(r)), encoding="utf-8")
     DEG.mkdir(exist_ok=True)
     kayit = {"birim_testleri": bt, "hiz_tutarliligi": ht, "poisson": pu, "kalibrasyon": kt, "performans": perf,}
     (DEG / "sonuclar.json").write_text(json.dumps(kayit, ensure_ascii=False, indent=2, default=str), encoding="utf-8")

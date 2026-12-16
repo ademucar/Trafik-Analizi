@@ -907,7 +907,7 @@ def _geometri_kalibre(izler: list[IzVerisi], zemin: np.ndarray, serit_genisligi:
             break
     l_olcek = np.mean([kal.sol_olcek, kal.sag_olcek])
     yaricap = kal.boyuna_k ** 2 / (2 * abs(c) * l_olcek)
-    yaricap_yazi = f"{yaricap:,.0f}".replace(",", ".")
+    yaricap_yazi = f"{yaricap:.0f}"
     viraj = (f"Yol virajlı ({'sağa' if c > 0 else 'sola'} kıvrılıyor, yarıçap ≈ {yaricap_yazi} m"
              f"); şerit çizgileri uzağa doğru izlenip ortak eğriye oturtuldu (ölçüm hatası "
              f"{egri['hata_duz']:.1f} → {egri['hata']:.1f} px). Şeritler eğri olarak kullanılır.")

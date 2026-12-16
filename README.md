@@ -4,7 +4,7 @@ Yapay zekâ destekli, video tabanlı otoyol trafik akışı, hız ve sürüş g�
 
 Sıradan bir kamera videosundan (titreyen, elde tutulan bir kamera bile olsa) ek donanım ve elle ölçüm
 gerektirmeden araç sayısını, hızları, şerit kullanımını, trafik yoğunluğunu ve hizmet düzeyini çıkarır.
-Ölçümlerinin güvenilirliğini kendisi denetler; şüpheli olanları insan onayına sunar.
+Ölçümlerinin güvenilirliğini kendisi denetler; şüpheli olanları kullanıcının onayına sunar.
 
 ![Kalibrasyon](belgeler/gorseller/kalibrasyon.jpg)
 
@@ -39,13 +39,14 @@ python uygulama.py
 |---|---|
 | Üst kutular | Toplam, gelen ve giden araç sayısı; ortalama hız |
 | Yön kartları | Araç sayısı, ortalama hız, yoğunluk, akım, hizmet düzeyi, şeritlere göre araç sayısı |
-| İnsan incelemesi | Güven kontrolünden geçemeyen 15 saniyelik pencereler; **Onayla / Reddet** kararı `inceleme.csv` dosyasına yazılır |
+| Kullanıcı incelemesi | Güven kontrolünden geçemeyen 15 saniyelik pencereler; **Onayla / Reddet** kararı `inceleme.csv` dosyasına yazılır |
 | Araç renkleri | Renk dağılımı çubuğu ve sayılar |
-| Otomatik yorum | Ölçülen sayılara dayanan kural tabanlı Türkçe cümleler |
+| Otomatik yorum | Ölçülen sayılara dayanan kural tabanlı Türkçe cümleler ve sonuçların tahmin olduğuna dair not |
 
 Hiçbir ayar girmek gerekmez; kalibrasyon videodan otomatik bulunur. Yalnızca işlemciyle 60 saniyelik ana video
 yaklaşık 5 dakikada analiz edilir; dizüstü bilgisayar pil tasarrufu modundaysa süre birkaç katına çıkar.
-Ana video ve beş test videosunun kayıtlı sonuçları hazırdır.
+Video en az 5 saniye olmalıdır; MP4, AVI, MOV ve MKV dosyaları açılır. 4K videolar daha yavaş işlenir
+(15 saniyelik 4K video yaklaşık 2 dakika). Ana video ve beş test videosunun kayıtlı sonuçları hazırdır.
 
 ## 3. Klasör yapısı
 
@@ -115,7 +116,7 @@ Sistemi kullanmak için bunlara gerek yoktur; ölçümleri ve belgeleri yeniden 
 ```
 Video → Görüntü sabitleme → YOLOv8 + ByteTrack → Otomatik kalibrasyon (piksel → metre)
       → Sayım · hız · şerit · takip aralığı · anomali → q = k·v, Greenshields, HCM hizmet düzeyi
-      → Güven kontrolü → İnsan incelemesi → Uygulama ve rapor
+      → Güven kontrolü → Kullanıcı incelemesi → Uygulama ve rapor
 ```
 
 | Gösterge | Yöntem |
@@ -139,9 +140,9 @@ Video → Görüntü sabitleme → YOLOv8 + ByteTrack → Otomatik kalibrasyon (
   (yüksek / orta / düşük) bildirir. Beş farklı ülke ve çekim tipindeki videoda denenmiştir.
 - **Kamera hareketine dayanıklı.** Her kare iki aşamada hizalanır; 175 piksellik kamera kaymasında ölçüm
   çizgilerinin titremesi 0,8 pikselde kalır.
-- **Kendini denetler.** İki bağımsız hız tahmini, Poisson geliş modeli ve sabitleme başarısı her 15 saniyede
-  denetlenir; geçemeyen ölçümler insan onayına düşer.
-- **Uydurma yorum yok.** Otomatik metinler kural tabanlıdır; her cümle ölçülen bir sayıya dayanır.
+- **Kendini denetler.** Her 15 saniyelik pencerede sabitleme başarısı, kamera hareketi, araç sayısı, hız aralığı,
+  iki bağımsız hız tahmininin uyumu ve yön tutarlılığı denetlenir; geçemeyen pencereler kullanıcı onayına sunulur.
+- **Kural tabanlı yorum.** Otomatik metinler dil modeliyle yazılmaz; her cümle ölçülen bir sayıdan üretilir.
 - **KVKK.** Plaka ve yüz tanıma yoktur; işaretli videoda ve araç görüntülerinde plaka bölgesi bulanıklaştırılır.
 
 Ölçülen sonuçlar ve başarı ölçütleri için: [belgeler/PROJE_RAPORU.pdf](belgeler/PROJE_RAPORU.pdf). Sunum: [belgeler/AKIS_Sunum.pptx](belgeler/AKIS_Sunum.pptx).
@@ -157,7 +158,7 @@ Video → Görüntü sabitleme → YOLOv8 + ByteTrack → Otomatik kalibrasyon (
 | `izler.csv` | Yol düzleminde araç izleri (kuşbakışı görünüm için) |
 | `kareler.csv` | Kare bazında doluluk ve sabitleme kalitesi |
 | `araclar/<iz>.jpg` | Her aracın en net görüntüsü (plaka gizli) |
-| `sonuc_ozeti.txt`, `inceleme.csv` | Uygulamanın yazdığı özet ve insan incelemesi kararları |
+| `sonuc_ozeti.txt`, `inceleme.csv` | Uygulamanın yazdığı özet ve kullanıcı inceleme kararları |
 | `isaretli_video.mp4` | Kutular, hızlar, şeritler ve kuşbakışı harita işlenmiş video |
 | `kalibrasyon.jpg` | Kalibrasyonun görsel kontrolü |
 

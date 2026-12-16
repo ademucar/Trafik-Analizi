@@ -39,6 +39,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # proje kökü: akis paketi için
 from akis.ayarlar import ARAC_SINIFLARI, CIKTI_KLASORU, PROJE_KOKU, AnalizAyarlari
+from akis.rapor import turkce_ondalik
 from akis.yol import cv2_yolu
 
 VIDEO_KLASORU = PROJE_KOKU / "videolar"
@@ -308,7 +309,7 @@ def main() -> int:
         sonuclar["videolar"][ad] = kayit
         sonuc_yolu.write_text(json.dumps(sonuclar, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
 
-    RAPOR.write_text(rapor_yaz(sonuclar), encoding="utf-8")
+    RAPOR.write_text(turkce_ondalik(rapor_yaz(sonuclar)), encoding="utf-8")
     print(f"\nRapor: {RAPOR}\nSonuçlar: {sonuc_yolu}")
     return 0
 

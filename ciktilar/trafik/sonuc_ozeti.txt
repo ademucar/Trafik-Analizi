@@ -20,3 +20,5 @@ Yorum:
  - Davranış olayları: 4 şerit değiştirme, 0 ters yön, 0 duran araç tespit edildi.
  - Araç renkleri (rengi belirlenen 133 araç): siyah %61, gri / gümüş %19, beyaz %13, kırmızı %8. 1 aracın rengi, oylar yetersiz veya dağınık olduğu için belirsiz bırakıldı.
  - Greenshields modeli kalibre edilemedi: gözlenen yoğunluk aralığı dar (yalnızca serbest akış). Kalibrasyon için zirve saat verisi gerekir.
+
+Sonuçlar yapay zekâ tahminidir; resmî ölçüm veya hukuki delil yerine kullanılamaz. Yorumlar ölçülen sayılardan kurallarla üretilir.

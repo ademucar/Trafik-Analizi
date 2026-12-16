@@ -4,21 +4,21 @@
 
 ## 1. Test düzeni
 
-- **Veri:** `trafik.mp4` – 60 saniye, 1920×1080, 29,97 kare/sn; iki yönlü, yön başına {'gelen': 4, 'giden': 4} şeritli otoyol; elde tutulan (titreşen ve eğilen) kamera.
+- **Veri:** `trafik.mp4` – 60 saniye, 1920×1080, 29,97 kare/sn; iki yönlü, yön başına 4 şeritli otoyol; elde tutulan (titreşen ve eğilen) kamera.
 - **Sistem:** YOLOv8n (COCO) + ByteTrack, iki aşamalı görüntü sabitleme (ORB + RANSAC, Lucas–Kanade), kaçış noktası kalibrasyonu, iz bazlı renk oylaması.
 - **Sayım çizgisi:** kameradan 67 m; yoğunluk bölgesi 40–108 m; özet penceresi 15 sn.
-- **Donanım:** yalnızca CPU; işlem hızı 6.7 kare/sn.
+- **Donanım:** yalnızca CPU; işlem hızı 6,7 kare/sn.
 
 ## 2. Birim testleri
 
-- Sonuç: **BAŞARILI** – `76 passed in 10.27s`
+- Sonuç: **BAŞARILI** – `76 passed in 14.16s`
 - Kapsam: trafik akışı formülleri, HCM hizmet düzeyi eşikleri, Greenshields EKK uydurması, çizgi geçiş sayımı (titreşimde çift sayım olmaması), ters yön, şerit değiştirme kararlılığı, duran araç, takip aralığı, kalibrasyon dönüşümlerinin tersinirliği ve **bilinen parametrelerle çizilmiş sentetik yolda otomatik kalibrasyonun parametreleri geri bulması**.
 
-## 3. Sayım doğruluğu (insan sayımıyla kıyas)
+## 3. Sayım doğruluğu
 
 Bu dönem insan sayımı yapılmamıştır. Sayımın dayandığı araç tespitinin doğruluğu Bölüm 11'deki model karşılaştırmasıyla, sistemin farklı videolardaki davranışı genelleme testiyle değerlendirilmiştir.
 
-## 4. Renk tanıma doğruluğu (kör insan etiketleriyle kıyas)
+## 4. Renk tanıma
 
 Renk, aracın görüldüğü tüm uygun karelerde asfalta göre ışığı düzeltilmiş gövde bölgesinden oylanır; oylar yetersiz veya dağınıksa sistem 'belirsiz' der.
 
@@ -29,8 +29,8 @@ Bu dönem insan etiketiyle renk doğruluğu ölçülmemiştir. Sistem 134 araçt
 Ortalama hız iki farklı yoldan hesaplanır: (a) makroskopik bağıntı $v = q/k$ (sayım çizgisi + bölge doluluğu), (b) her aracın izinden doğrusal regresyonla ölçülen hız. İkisi farklı ölçümlere dayandığı için uyumları kalibrasyonun ve takibin doğruluğuna dair bağımsız bir kanıttır.
 
 - Güvenilir pencere sayısı: 8
-- Ortalama fark: **%6.8** (hedef ≤ %15: karşılandı); en büyük fark %11.1
-- Korelasyon: 0.272
+- Ortalama fark: **%6,8** (hedef ≤ %15: karşılandı); en büyük fark %11,1
+- Korelasyon: 0,272
 
 ## 6. Teorik tutarlılık: takip aralıkları ve Poisson modeli
 
@@ -47,15 +47,15 @@ Video 4 ayrık kare kümesine bölündü; her kümeden ayrı arka plan üretilip
 
 | Parametre | Ortalama | Göreli std |
 |---|---|---|
-| K | 8918.93 | %0.39 |
-| L_sol | 7.3 | %0.74 |
-| L_sag | 7.52 | %0.06 |
-| x_k | 979.23 | %0.01 |
-| y_u | 334.2 | %0.06 |
+| K | 8918,93 | %0,39 |
+| L_sol | 7,3 | %0,74 |
+| L_sag | 7,52 | %0,06 |
+| x_k | 979,23 | %0,01 |
+| y_u | 334,2 | %0,06 |
 
 ## 8. Güven kontrolü ve davranış olayları
 
-- Görüntü sabitleme başarısı: %100.0
+- Görüntü sabitleme başarısı: %100,0
 - Güven kontrolünden geçen pencere: %100
 - Şüpheli (yön/taraf tutarsız) geçiş: 0
 - Şerit değiştirme: 4 · ters yön: 0 · duran araç: 0
@@ -64,13 +64,13 @@ Video 4 ayrık kare kümesine bölündü; her kümeden ayrı arka plan üretilip
 
 | Yön | Araç | Akım (BAE/sa/şerit) | Yoğunluk (BAE/km/şerit) | Ort. hız | v85 | LOS | 2 sn kuralı ihlali |
 |---|---|---|---|---|---|---|---|
-| Gelen yön (kameraya yaklaşan) | 60 | 915 | 8.5 | 105.4 km/sa | 114.6 | B | %32 |
-| Giden yön (kameradan uzaklaşan) | 74 | 1185 | 10.9 | 99.1 km/sa | 108.5 | B | %40 |
+| Gelen yön (kameraya yaklaşan) | 60 | 915 | 8,5 | 105,4 km/sa | 114,6 | B | %32 |
+| Giden yön (kameradan uzaklaşan) | 74 | 1185 | 10,9 | 99,1 km/sa | 108,5 | B | %40 |
 
 ## 10. Performans
 
-- Uçtan uca işlem hızı (PyTorch, CPU): 6.7 kare/sn
-- Yalnız model çıkarımı: PyTorch 28.6 → OpenVINO 43.1 kare/sn (**1.51×**); iki modelin tespit sayısı karelerin %97'inde birebir aynı.
+- Uçtan uca işlem hızı (PyTorch, CPU): 6,7 kare/sn
+- Yalnız model çıkarımı: PyTorch 28,6 → OpenVINO 43,1 kare/sn (**1,51×**); iki modelin tespit sayısı karelerin %97'sinde birebir aynı.
 
 ## 11. Genelleme testi (hiç görülmemiş videolar)
 
@@ -78,15 +78,15 @@ Sistem, geliştirmede kullanılmamış beş videoda (İngiltere, Avrupa, ABD; k�
 
 | Video | Trafik yönü (bulunan) | Kalibrasyon güveni | Gelen / giden | Ortanca hız | Sabitleme |
 |---|---|---|---|---|---|
-| abd_otoyol_drone | sağdan akan | yüksek | 22 / 5 | 51.2 km/sa | %100 |
-| avrupa_otoyol | sağdan akan | orta | 9 / 11 | 95.9 km/sa | %100 |
-| avrupa_otoyol_tek_yon | sağdan akan | orta | 21 / 0 | 108.5 km/sa | %100 |
-| ingiltere_otoyol_b | soldan akan | orta | 25 / 10 | 104.1 km/sa | %100 |
-| ingiltere_yogun_trafik | soldan akan | orta | 50 / 38 | 5.7 km/sa | %100 |
+| abd_otoyol_drone | sağdan akan | yüksek | 22 / 5 | 51,2 km/sa | %100 |
+| avrupa_otoyol | sağdan akan | orta | 9 / 11 | 95,9 km/sa | %100 |
+| avrupa_otoyol_tek_yon | sağdan akan | orta | 21 / 0 | 108,5 km/sa | %100 |
+| ingiltere_otoyol_b | soldan akan | orta | 25 / 10 | 104,1 km/sa | %100 |
+| ingiltere_yogun_trafik | soldan akan | orta | 50 / 38 | 5,7 km/sa | %100 |
 
-**Model karşılaştırması** (her saniyeden bir kare; referans YOLOv8x 1280 piksel, IoU ≥ 0,5; referans insan etiketi değildir): ortalama F1 yolov8n 0.79, yolov8s 0.86, yolov8m 0.87.
+**Model karşılaştırması** (her saniyeden bir kare; referans YOLOv8x 1280 piksel, IoU ≥ 0,5; referans insan etiketi değildir): ortalama F1 yolov8n 0,79, yolov8s 0,86, yolov8m 0,87.
 
-**Değerlendirme.** Trafik yönü (İngiltere'de soldan akan trafik dahil) tüm videolarda doğru bulundu. Virajlı Avrupa otoyolunda viraj bulundu ve şeritler eğri yerleştirildi. Köprüden sabit çekimlerde kalibrasyon ve hızlar makuldür (ortanca 95–110 km/sa; İngiltere videosunda kamyonlar dış şeritte ~90 km/sa, bu ülkenin kamyon hız sınırlayıcısıyla uyumlu). Sabitleme bütün videolarda başarılıdır. Dron videosunda şeritler kamera ilerlerken de boyalı çizgilerde kalır, ölçek kesikli çizgilerin elle ölçümüyle %5 içinde uyuşur (ortanca hız ~51 km/sa); ancak sayım çizgisi kamerayla ilerlediği için akım kameraya göredir ve pencereler güvenilmez işaretlenir. Sıkışık trafikte (dur-kalk) hiçbir pencere güven kontrolünden geçmez ve sistem bunları insan incelemesine bırakır. Yani sistem her videoda çalışır, güvenle ölçemediği durumu da kendisi söyler.
+**Değerlendirme.** Trafik yönü (İngiltere'de soldan akan trafik dahil) tüm videolarda doğru bulundu. Virajlı Avrupa otoyolunda viraj bulundu ve şeritler eğri yerleştirildi. Köprüden sabit çekimlerde kalibrasyon ve hızlar makuldür (ortanca 95–110 km/sa; İngiltere videosunda kamyonlar dış şeritte ~90 km/sa, bu ülkenin kamyon hız sınırlayıcısıyla uyumlu). Sabitleme bütün videolarda başarılıdır. Dron videosunda şeritler kamera ilerlerken de boyalı çizgilerde kalır, ölçek kesikli çizgilerin elle ölçümüyle %5 içinde uyuşur (ortanca hız ~51 km/sa); ancak sayım çizgisi kamerayla ilerlediği için akım kameraya göredir ve pencereler güvenilmez işaretlenir. Sıkışık trafikte (dur-kalk) hiçbir pencere güven kontrolünden geçmez ve sistem bunları insan incelemesine bırakır. Her iki durumda da sistem güvenle ölçemediği sonuçları kendisi işaretlemiştir.
 
 ## 12. Hata analizi ve sınırlılıklar
 

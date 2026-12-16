@@ -57,6 +57,8 @@ Prototip teslim paketi
      düğmeleri çıktılara götürür. "Kayıtlı sonucu göster" hazır sonucu beklemeden açar.
      Bir videonun en fazla ilk 60 saniyesi analiz edilir; 60 saniyelik ana video yalnızca
      işlemciyle yaklaşık 5 dakikada biter.
+     Başka bir otoyol videosu da seçilebilir (MP4, AVI, MOV veya MKV; en az 5 saniye).
+     Kalibrasyon her videoda otomatik yapılır, ayar girmek gerekmez.
 
 KOMUT SATIRI (isteğe bağlı)
   python analiz.py                     ana videoyu analiz eder

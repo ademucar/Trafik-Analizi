@@ -1,11 +1,12 @@
 """Analiz özetinden kural tabanlı Türkçe yorum üretir.
 
-Bu metinler bir dil modeli tarafından değil, sabit kurallarla üretilir;
-bu nedenle her cümle doğrudan ölçülen bir sayıya dayanır ve uydurma
-(halüsinasyon) içermez. Arayüzde "otomatik yorum" olarak etiketlenir.
+Bu metinler bir dil modeliyle değil, sabit kurallarla üretilir; her cümle
+doğrudan ölçülen bir sayıya dayanır. Arayüzde "otomatik yorum" başlığıyla gösterilir.
 """
 
 from __future__ import annotations
+
+import re
 
 from .ayarlar import YON_ADI
 from .renk import RENK_ADI
@@ -113,3 +114,10 @@ def otomatik_yorum(ozet: dict) -> list[str]:
             "Kalibrasyon için zirve saat verisi gerekir."
         )
     return cumleler
+
+def turkce_ondalik(metin: str) -> str:
+    """Kod parçaları dışındaki ondalık noktaları virgüle çevirir (6.8 -> 6,8; 16.12.2026 gibi tarihler değişmez)."""
+    parcalar = metin.split("`")
+    for i in range(0, len(parcalar), 2):
+        parcalar[i] = re.sub(r"(?<!\d)(?<!\d\.)(\d+)\.(\d+)(?!\d|\.\d)", r"\1,\2", parcalar[i])
+    return "`".join(parcalar)

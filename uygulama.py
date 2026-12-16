@@ -24,7 +24,7 @@ from tkinter import filedialog, messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from akis.ayarlar import CIKTI_KLASORU, EN_FAZLA_VIDEO_SN, PROJE_KOKU, VARSAYILAN_VIDEO
+from akis.ayarlar import CIKTI_KLASORU, EN_AZ_VIDEO_SN, EN_FAZLA_VIDEO_SN, PROJE_KOKU, VARSAYILAN_VIDEO
 
 # Sunumla aynı renkler
 KOYU = "#14505C"
@@ -71,7 +71,12 @@ def ozet_metni(ozet: dict) -> str:
     if oran is not None:
         s.append(f"Güven kontrolünden geçen pencereler: %{oran * 100:.0f}")
     s += ["", "Yorum:"] + [f" - {c}" for c in otomatik_yorum(ozet)]
+    s += ["", NOT_METNI]
     return "\n".join(s)
+
+
+NOT_METNI = ("Sonuçlar yapay zekâ tahminidir; resmî ölçüm veya hukuki delil yerine kullanılamaz. "
+             "Yorumlar ölçülen sayılardan kurallarla üretilir.")
 
 
 def video_bilgisi(yol: Path) -> tuple[float, int, int, Image.Image | None]:
@@ -81,12 +86,20 @@ def video_bilgisi(yol: Path) -> tuple[float, int, int, Image.Image | None]:
     from akis.analizci import cv2_yolu
 
     v = cv2.VideoCapture(cv2_yolu(yol))
-    fps = v.get(cv2.CAP_PROP_FPS) or 30.0
-    sure = (v.get(cv2.CAP_PROP_FRAME_COUNT) or 0) / fps
+    ok, kare = v.read() if v.isOpened() else (False, None)
+    if not ok or kare is None:
+        v.release()
+        return 0.0, 0, 0, None
+    fps = v.get(cv2.CAP_PROP_FPS)
+    fps = fps if fps and fps > 0 else 30.0
+    sure = max(v.get(cv2.CAP_PROP_FRAME_COUNT) or 0, 0) / fps
     w, h = int(v.get(cv2.CAP_PROP_FRAME_WIDTH)), int(v.get(cv2.CAP_PROP_FRAME_HEIGHT))
-    ok, kare = v.read()
     v.release()
-    return sure, w, h, (Image.fromarray(cv2.cvtColor(kare, cv2.COLOR_BGR2RGB)) if ok else None)
+    return sure, w, h, Image.fromarray(cv2.cvtColor(kare, cv2.COLOR_BGR2RGB))
+
+
+OKUNAMADI = ("Bu dosya video olarak açılamadı. Dosya bozuk ya da desteklenmeyen bir biçimde olabilir.\n"
+             "MP4, AVI, MOV veya MKV biçiminde bir video seçin.")
 
 
 def kisa_yol(yol: Path) -> str:
@@ -166,8 +179,6 @@ class Uygulama:
                  padx=18).pack(side="left", fill="y")
         tk.Label(baslik, text="Video Tabanlı Otoyol Trafik Analizi", bg=KOYU, fg="white",
                  font=(YAZI_TIPI, 15, "bold"), padx=16).pack(side="left")
-        tk.Label(baslik, text="Şerit · hız · yoğunluk · araç rengi", bg=KOYU, fg="#BFD9DF",
-                 font=(YAZI_TIPI, 10), padx=16).pack(side="right")
 
         # Araç çubuğu
         arac = ttk.Frame(kok, style="Kart.TFrame", padding=(16, 12))
@@ -352,6 +363,8 @@ class Uygulama:
         for cumle in otomatik_yorum(ozet)[1:]:
             ttk.Label(k, text="•  " + cumle, style="Kart.TLabel", wraplength=380,
                       justify="left").pack(anchor="w", pady=1)
+        ttk.Label(k, text=NOT_METNI, style="KartSoluk.TLabel", wraplength=380,
+                  justify="left").pack(anchor="w", pady=(8, 0))
 
         # Çıktı düğmeleri
         dugmeler = ttk.Frame(ic, style="Zemin.TFrame")
@@ -466,7 +479,8 @@ class Uygulama:
         except Exception:
             sure, w, h, ilk = 0, 0, 0, None
         ek = (f" · yalnızca ilk {EN_FAZLA_VIDEO_SN:.0f} sn analiz edilir" if sure > EN_FAZLA_VIDEO_SN + 0.5 else "")
-        self.video_ayrinti.config(text=f"{sure:.0f} sn · {w}×{h}{ek}" if w else "Video okunamadı")
+        self.video_ayrinti.config(text=f"{sure:.0f} sn · {w}×{h}{ek}" if ilk is not None
+                                  else "Bu dosya video olarak açılamadı")
         if ilk is not None and not self.calisiyor:
             self.kare_goster(ilk)
 
@@ -500,6 +514,17 @@ class Uygulama:
     def analizi_baslat(self) -> None:
         if not self.video.exists():
             messagebox.showerror("AKIŞ", f"Video bulunamadı:\n{self.video}")
+            return
+        try:
+            uzunluk, _, _, ilk = video_bilgisi(self.video)
+        except Exception:
+            uzunluk, ilk = 0.0, None
+        if ilk is None:
+            messagebox.showerror("AKIŞ", OKUNAMADI)
+            return
+        if 0 < uzunluk < EN_AZ_VIDEO_SN:
+            messagebox.showerror("AKIŞ", f"Video çok kısa ({uzunluk:.0f} sn). Ölçüm için en az "
+                                         f"{EN_AZ_VIDEO_SN:.0f} saniyelik video gerekir.")
             return
         sure = float(self.sure_var.get().split()[1])
         self.calisiyor = True
@@ -550,10 +575,14 @@ class Uygulama:
                 elif olay[0] == "hata":
                     self.sag.temizle()
                     k = self._kart(self.sag.ic)
-                    ttk.Label(k, text="Analiz sırasında hata oluştu", style="KartBaslik.TLabel").pack(anchor="w")
-                    ttk.Label(k, text=olay[1][-1500:], style="KartSoluk.TLabel", wraplength=380,
-                              justify="left").pack(anchor="w")
-                    self.durum.config(text="Hata oluştu.")
+                    ttk.Label(k, text="Analiz tamamlanamadı", style="KartBaslik.TLabel").pack(anchor="w")
+                    son = olay[1].strip().splitlines()[-1] if olay[1].strip() else ""
+                    tur, _, metin = son.partition(": ")
+                    if metin and tur.replace(".", "").isidentifier():
+                        son = metin
+                    ttk.Label(k, text=son[-400:] + "\n\nBaşka bir video seçip yeniden deneyebilirsiniz.",
+                              style="Kart.TLabel", wraplength=380, justify="left").pack(anchor="w", pady=(4, 0))
+                    self.durum.config(text="Analiz tamamlanamadı.")
                     self._bitti()
         except queue.Empty:
             pass
