@@ -11,7 +11,8 @@ kendisinden otomatik bulunur.
 | `avrupa_otoyol.mp4` | Avrupa, köprüden otoyol, sabit kamera | Farklı çizgi standardı, az araç | https://www.pexels.com/video/7390245/ |
 | `avrupa_otoyol_tek_yon.mp4` | Avrupa, köprüden tek taşıt yolu, elde çekim | Tek yön görünür, hafif kamera titremesi | https://www.pexels.com/video/27936887/ |
 | `ingiltere_yogun_trafik.mp4` | İngiltere, yoğun / duran trafik, uzak çekim | Sıkışık akış, araçların sürekli göründüğü arka plan | https://www.pexels.com/video/2103099/ |
-| `abd_otoyol_drone.mp4` | ABD, dron ile yüksekten otoyol | Küçük araçlar, yüksek açı, kamera kayması | https://www.pexels.com/video/11880383/ |
+| `almanya_otoyol.mp4` | Almanya, köprüden yandan çekim, iki yönlü otoyol | Alman kesikli çizgi ölçüsü (18 m), eğik bakış açısı | https://www.pexels.com/video/33037313/ |
+| `abd_ustgecit.mp4` | ABD, üstgeçitten yola dik bakan yakın çekim | Az kesikli çizgi, dik açı; sistemin ölçeği bulamadığı zor durum | https://www.pexels.com/video/6571483/ |
 
 Videolar Pexels'ten 1280×720 olarak indirildi. Pexels lisansı ücretsiz
 kullanıma ve değiştirmeye izin verir, atıf zorunlu değildir

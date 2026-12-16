@@ -162,7 +162,7 @@
     "guven": "orta",
     "notlar": [
       "Kaçış noktası 9 araç izi ve 124 şerit çizgisi parçasından bulundu.",
-      "Yol virajlı (sağa kıvrılıyor, yarıçap ≈ 3.994 m); şerit çizgileri uzağa doğru izlenip ortak eğriye oturtuldu (ölçüm hatası 3.4 → 1.9 px). Şeritler eğri olarak kullanılır.",
+      "Yol virajlı (sağa kıvrılıyor, yarıçap ≈ 3994 m); şerit çizgileri uzağa doğru izlenip ortak eğriye oturtuldu (ölçüm hatası 3.4 → 1.9 px). Şeritler eğri olarak kullanılır.",
       "Boyuna ölçek kesikli şerit çizgilerinden (periyot 13 m, Fransa (3 m + 10 m); ölçüm saçılımı %9.0).",
       "Kalibrasyon bölümündeki ortanca araç hızı 94 km/sa.",
       "3 şerit sınırı yoldaki boyalı çizgiye ayrıca oturtuldu (şerit genişlikleri eşit değil, birleşen şerit ya da genişleyen kenar var); şeritler bu çizgilere göre atanır."

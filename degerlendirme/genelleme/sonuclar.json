@@ -1,77 +1,5 @@
 {
   "videolar": {
-    "abd_otoyol_drone": {
-      "bilgi": {
-        "genislik": 1280,
-        "yukseklik": 720,
-        "fps": 59.94,
-        "sure_sn": 11.7
-      },
-      "model": {
-        "ornek_kare": 12,
-        "referans_arac": 326,
-        "yolov8n": {
-          "kesinlik": 0.784,
-          "duyarlilik": 0.681,
-          "f1": 0.729,
-          "ms_kare": 534.0
-        },
-        "yolov8s": {
-          "kesinlik": 0.703,
-          "duyarlilik": 0.88,
-          "f1": 0.782,
-          "ms_kare": 1226.2
-        },
-        "yolov8m": {
-          "kesinlik": 0.709,
-          "duyarlilik": 0.933,
-          "f1": 0.805,
-          "ms_kare": 2625.7
-        }
-      },
-      "analiz": {
-        "arac": {
-          "gelen": 22,
-          "giden": 5
-        },
-        "toplam": 27,
-        "ortanca_hiz": 51.2,
-        "hiz_olcum": 26,
-        "guvenilir_pencere_orani": 0.0,
-        "hizalama": 1.0,
-        "islem_hizi_fps": 2.6,
-        "goruntu_boyutu": 1280,
-        "sayim_mesafesi": 132.4,
-        "kalibrasyon": {
-          "guven": "yuksek",
-          "taraf_yon": {
-            "sol": "gelen",
-            "sag": "giden"
-          },
-          "sol_serit_sayisi": 6,
-          "sag_serit_sayisi": 4,
-          "kesikli_periyot_m": 12.19,
-          "boyuna_k": 45603.2,
-          "sol_olcek": 40.802,
-          "olcum_araligi": {
-            "gecerli_yakin": 69.2,
-            "gecerli_uzak": 179.5,
-            "sayim_mesafesi": 132.4,
-            "bolge_yakin": 93.1,
-            "bolge_uzak": 160.1,
-            "sayim_kapsami": 0.57
-          },
-          "notlar": [
-            "Kaçış noktası 32 araç izi ve 293 şerit çizgisi parçasından bulundu.",
-            "Kesikli çizgi periyodu, ardışık çizgi çiftlerinin en sık verdiği aralıktan bulundu (periyot uyumu alışılmadık bir kamera açısı veriyordu).",
-            "Boyuna ölçek kesikli şerit çizgilerinden (periyot 12.19 m, ABD (3 m + 9 m); ölçüm saçılımı %3.6).",
-            "Kalibrasyon bölümündeki ortanca araç hızı 57 km/sa.",
-            "1 şerit sınırı yoldaki boyalı çizgiye ayrıca oturtuldu (şerit genişlikleri eşit değil, birleşen şerit ya da genişleyen kenar var); şeritler bu çizgilere göre atanır."
-          ],
-          "kaynak": "genel otomatik kalibrasyon"
-        }
-      }
-    },
     "avrupa_otoyol": {
       "bilgi": {
         "genislik": 1280,
@@ -135,7 +63,7 @@
           },
           "notlar": [
             "Kaçış noktası 9 araç izi ve 124 şerit çizgisi parçasından bulundu.",
-            "Yol virajlı (sağa kıvrılıyor, yarıçap ≈ 3.994 m); şerit çizgileri uzağa doğru izlenip ortak eğriye oturtuldu (ölçüm hatası 3.4 → 1.9 px). Şeritler eğri olarak kullanılır.",
+            "Yol virajlı (sağa kıvrılıyor, yarıçap ≈ 3994 m); şerit çizgileri uzağa doğru izlenip ortak eğriye oturtuldu (ölçüm hatası 3.4 → 1.9 px). Şeritler eğri olarak kullanılır.",
             "Boyuna ölçek kesikli şerit çizgilerinden (periyot 13 m, Fransa (3 m + 10 m); ölçüm saçılımı %9.0).",
             "Kalibrasyon bölümündeki ortanca araç hızı 94 km/sa.",
             "3 şerit sınırı yoldaki boyalı çizgiye ayrıca oturtuldu (şerit genişlikleri eşit değil, birleşen şerit ya da genişleyen kenar var); şeritler bu çizgilere göre atanır."
@@ -355,6 +283,148 @@
             "2 şerit sınırı yoldaki boyalı çizgiye ayrıca oturtuldu (şerit genişlikleri eşit değil, birleşen şerit ya da genişleyen kenar var); şeritler bu çizgilere göre atanır."
           ],
           "kaynak": "genel otomatik kalibrasyon"
+        }
+      }
+    },
+    "almanya_otoyol": {
+      "bilgi": {
+        "genislik": 1280,
+        "yukseklik": 720,
+        "fps": 30.01,
+        "sure_sn": 29.6
+      },
+      "analiz": {
+        "arac": {
+          "gelen": 22,
+          "giden": 23
+        },
+        "toplam": 45,
+        "ortanca_hiz": 128.6,
+        "hiz_olcum": 44,
+        "guvenilir_pencere_orani": 0.75,
+        "hizalama": 1.0,
+        "islem_hizi_fps": 7.4,
+        "goruntu_boyutu": 1280,
+        "sayim_mesafesi": 78.1,
+        "kalibrasyon": {
+          "guven": "orta",
+          "taraf_yon": {
+            "sol": "gelen",
+            "sag": "giden"
+          },
+          "sol_serit_sayisi": 3,
+          "sag_serit_sayisi": 2,
+          "kesikli_periyot_m": 18.0,
+          "boyuna_k": 10519.8,
+          "sol_olcek": 6.285,
+          "olcum_araligi": {
+            "gecerli_yakin": 31.5,
+            "gecerli_uzak": 203.1,
+            "sayim_mesafesi": 78.1,
+            "bolge_yakin": 39.3,
+            "bolge_uzak": 130.7,
+            "sayim_kapsami": 0.62
+          },
+          "notlar": [
+            "Kaçış noktası 26 araç izi ve 313 şerit çizgisi parçasından bulundu.",
+            "Boyuna ölçek kesikli şerit çizgilerinden (periyot 18 m, Almanya otoban (6 m + 12 m); ölçüm saçılımı %4.4).",
+            "Kalibrasyon bölümündeki ortanca araç hızı 108 km/sa.",
+            "2 şerit sınırı yoldaki boyalı çizgiye ayrıca oturtuldu (şerit genişlikleri eşit değil, birleşen şerit ya da genişleyen kenar var); şeritler bu çizgilere göre atanır."
+          ],
+          "kaynak": "genel otomatik kalibrasyon"
+        }
+      },
+      "model": {
+        "ornek_kare": 30,
+        "referans_arac": 239,
+        "yolov8n": {
+          "kesinlik": 0.87,
+          "duyarlilik": 0.703,
+          "f1": 0.778,
+          "ms_kare": 102.2
+        },
+        "yolov8s": {
+          "kesinlik": 0.774,
+          "duyarlilik": 0.874,
+          "f1": 0.821,
+          "ms_kare": 231.6
+        },
+        "yolov8m": {
+          "kesinlik": 0.773,
+          "duyarlilik": 0.941,
+          "f1": 0.849,
+          "ms_kare": 549.8
+        }
+      }
+    },
+    "abd_ustgecit": {
+      "bilgi": {
+        "genislik": 1280,
+        "yukseklik": 720,
+        "fps": 29.97,
+        "sure_sn": 15.0
+      },
+      "analiz": {
+        "arac": {
+          "gelen": 14,
+          "giden": 0
+        },
+        "toplam": 14,
+        "ortanca_hiz": 14.9,
+        "hiz_olcum": 12,
+        "guvenilir_pencere_orani": 0.0,
+        "hizalama": 0.971,
+        "islem_hizi_fps": 7.7,
+        "goruntu_boyutu": 640,
+        "sayim_mesafesi": 11.3,
+        "kalibrasyon": {
+          "guven": "dusuk",
+          "taraf_yon": {
+            "sol": "gelen",
+            "sag": "giden"
+          },
+          "sol_serit_sayisi": 2,
+          "sag_serit_sayisi": 0,
+          "kesikli_periyot_m": null,
+          "boyuna_k": 15856.8,
+          "sol_olcek": 10.447,
+          "olcum_araligi": {
+            "gecerli_yakin": 9.7,
+            "gecerli_uzak": 17.7,
+            "sayim_mesafesi": 11.3,
+            "bolge_yakin": 10.7,
+            "bolge_uzak": 13.7,
+            "sayim_kapsami": 0.78
+          },
+          "notlar": [
+            "Yeterli araç izi yok (3); kaçış noktası 57 çizgi parçasından bulundu.",
+            "Kesikli çizgi bulunamadı; boyuna ölçek 60° görüş açısı varsayımıyla kestirildi (hızlar yalnızca kaba göstergedir).",
+            "Kalibrasyon bölümündeki ortanca araç hızı 15 km/sa.",
+            "2 şerit sınırı yoldaki boyalı çizgiye ayrıca oturtuldu (şerit genişlikleri eşit değil, birleşen şerit ya da genişleyen kenar var); şeritler bu çizgilere göre atanır."
+          ],
+          "kaynak": "genel otomatik kalibrasyon"
+        }
+      },
+      "model": {
+        "ornek_kare": 15,
+        "referans_arac": 30,
+        "yolov8n": {
+          "kesinlik": 0.926,
+          "duyarlilik": 0.833,
+          "f1": 0.877,
+          "ms_kare": 35.7
+        },
+        "yolov8s": {
+          "kesinlik": 0.8,
+          "duyarlilik": 0.8,
+          "f1": 0.8,
+          "ms_kare": 74.0
+        },
+        "yolov8m": {
+          "kesinlik": 0.758,
+          "duyarlilik": 0.833,
+          "f1": 0.794,
+          "ms_kare": 174.1
         }
       }
     }

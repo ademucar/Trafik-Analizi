@@ -46,7 +46,7 @@ python uygulama.py
 Hiçbir ayar girmek gerekmez; kalibrasyon videodan otomatik bulunur. Yalnızca işlemciyle 60 saniyelik ana video
 yaklaşık 5 dakikada analiz edilir; dizüstü bilgisayar pil tasarrufu modundaysa süre birkaç katına çıkar.
 Video en az 5 saniye olmalıdır; MP4, AVI, MOV ve MKV dosyaları açılır. 4K videolar daha yavaş işlenir
-(15 saniyelik 4K video yaklaşık 2 dakika). Ana video ve beş test videosunun kayıtlı sonuçları hazırdır.
+(15 saniyelik 4K video yaklaşık 2 dakika). Ana video ve altı test videosunun kayıtlı sonuçları hazırdır.
 
 ## 3. Klasör yapısı
 
@@ -71,7 +71,7 @@ AKIŞ/
 │   └── yol.py              Türkçe karakterli dosya yolları için yardımcı
 │
 ├── veri/               Ana test videosu (trafik.mp4) ve kalibrasyonu
-├── videolar/           Genelleme testi için beş ayrı video (kaynaklar: videolar/README.md)
+├── videolar/           Genelleme testi için altı ayrı video (kaynaklar: videolar/README.md)
 ├── modeller/           YOLOv8n ağırlıkları ve hızlandırılmış OpenVINO sürümü
 ├── ciktilar/           Her videonun analiz sonuçları (ciktilar/<video adı>/)
 ├── degerlendirme/      Test ve genelleme ölçümlerinin ham sonuçları (json)
@@ -82,7 +82,7 @@ AKIŞ/
 │   ├── PROJE_ONERISI       proje öneri formu (pdf; md kaynağı)
 │   ├── AKIS_Sunum.pptx     sunum
 │   ├── TEST_RAPORU         otomatik test raporu
-│   ├── GENELLEME_RAPORU    beş videoda genelleme ve model karşılaştırması
+│   ├── GENELLEME_RAPORU    altı videoda genelleme ve model karşılaştırması
 │   └── gorseller/          belgelerdeki şekiller
 │
 └── araclar/            Değerlendirme ve belge üretme betikleri (aşağıda)
@@ -105,7 +105,7 @@ Sistemi kullanmak için bunlara gerek yoktur; ölçümleri ve belgeleri yeniden 
 | Komut | Ne yapar |
 |---|---|
 | `python araclar/degerlendir.py` | Birim testleri, tutarlılık ve tekrarlanabilirlik ölçümü → `belgeler/TEST_RAPORU.md` |
-| `python araclar/genelleme_testi.py` | Beş test videosunda ayarsız çalışma ve model karşılaştırması → `belgeler/GENELLEME_RAPORU.md` |
+| `python araclar/genelleme_testi.py` | Altı test videosunda ayarsız çalışma ve model karşılaştırması → `belgeler/GENELLEME_RAPORU.md` |
 | `python araclar/hizlandir.py` | Modeli OpenVINO biçimine çevirir, hız kıyası yapar (önce `pip install openvino`) |
 | `python araclar/gorsel_uret.py` | Belgelerdeki grafikleri analiz sonuçlarından yeniden çizer |
 | `python araclar/md_to_pdf.py belgeler/PROJE_RAPORU.md` | Belgeyi PDF'e çevirir (Microsoft Edge gerekir) |
@@ -137,7 +137,7 @@ Video → Görüntü sabitleme → YOLOv8 + ByteTrack → Otomatik kalibrasyon (
 - **Her videoda ayarsız çalışır.** Videoya özel değer girilmez. Kaçış noktası araç izlerinin ve şerit
   çizgilerinin kesişiminden, trafik yönü araçların hareketinden, şerit sayısı ve ölçek yol çizgilerinden bulunur.
   Kesikli çizgi standardı (ABD, İngiltere, Avrupa, Fransa, Almanya) videodan seçilir. Kalibrasyon kendi güvenini
-  (yüksek / orta / düşük) bildirir. Beş farklı ülke ve çekim tipindeki videoda denenmiştir.
+  (yüksek / orta / düşük) bildirir. Dört ülkeden altı farklı videoda denenmiştir.
 - **Kamera hareketine dayanıklı.** Her kare iki aşamada hizalanır; 175 piksellik kamera kaymasında ölçüm
   çizgilerinin titremesi 0,8 pikselde kalır.
 - **Kendini denetler.** Her 15 saniyelik pencerede sabitleme başarısı, kamera hareketi, araç sayısı, hız aralığı,

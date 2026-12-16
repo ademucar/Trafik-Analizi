@@ -11,7 +11,7 @@
 
 ## 2. Birim testleri
 
-- Sonuç: **BAŞARILI** – `76 passed in 14.16s`
+- Sonuç: **BAŞARILI** – `76 passed in 24.32s`
 - Kapsam: trafik akışı formülleri, HCM hizmet düzeyi eşikleri, Greenshields EKK uydurması, çizgi geçiş sayımı (titreşimde çift sayım olmaması), ters yön, şerit değiştirme kararlılığı, duran araç, takip aralığı, kalibrasyon dönüşümlerinin tersinirliği ve **bilinen parametrelerle çizilmiş sentetik yolda otomatik kalibrasyonun parametreleri geri bulması**.
 
 ## 3. Sayım doğruluğu
@@ -74,19 +74,20 @@ Video 4 ayrık kare kümesine bölündü; her kümeden ayrı arka plan üretilip
 
 ## 11. Genelleme testi (hiç görülmemiş videolar)
 
-Sistem, geliştirmede kullanılmamış beş videoda (İngiltere, Avrupa, ABD; köprü, elde ve dron çekimi; serbest ve sıkışık akış) **videoya özel hiçbir ayar yapılmadan** çalıştırıldı. Ayrıntılar: `belgeler/GENELLEME_RAPORU.md`.
+Sistem, geliştirmede kullanılmamış altı videoda (İngiltere, Avrupa, Almanya, ABD; köprüden, elde ve üstgeçitten çekim; serbest ve sıkışık akış) **videoya özel hiçbir ayar yapılmadan** çalıştırıldı. Ayrıntılar: `belgeler/GENELLEME_RAPORU.md`.
 
 | Video | Trafik yönü (bulunan) | Kalibrasyon güveni | Gelen / giden | Ortanca hız | Sabitleme |
 |---|---|---|---|---|---|
-| abd_otoyol_drone | sağdan akan | yüksek | 22 / 5 | 51,2 km/sa | %100 |
 | avrupa_otoyol | sağdan akan | orta | 9 / 11 | 95,9 km/sa | %100 |
 | avrupa_otoyol_tek_yon | sağdan akan | orta | 21 / 0 | 108,5 km/sa | %100 |
 | ingiltere_otoyol_b | soldan akan | orta | 25 / 10 | 104,1 km/sa | %100 |
 | ingiltere_yogun_trafik | soldan akan | orta | 50 / 38 | 5,7 km/sa | %100 |
+| almanya_otoyol | sağdan akan | orta | 22 / 23 | 128,6 km/sa | %100 |
+| abd_ustgecit | sağdan akan | düşük | 14 / 0 | 14,9 km/sa | %97 |
 
-**Model karşılaştırması** (her saniyeden bir kare; referans YOLOv8x 1280 piksel, IoU ≥ 0,5; referans insan etiketi değildir): ortalama F1 yolov8n 0,79, yolov8s 0,86, yolov8m 0,87.
+**Model karşılaştırması** (her saniyeden bir kare; referans YOLOv8x 1280 piksel, IoU ≥ 0,5; referans insan etiketi değildir): ortalama F1 yolov8n 0,81, yolov8s 0,85, yolov8m 0,86.
 
-**Değerlendirme.** Trafik yönü (İngiltere'de soldan akan trafik dahil) tüm videolarda doğru bulundu. Virajlı Avrupa otoyolunda viraj bulundu ve şeritler eğri yerleştirildi. Köprüden sabit çekimlerde kalibrasyon ve hızlar makuldür (ortanca 95–110 km/sa; İngiltere videosunda kamyonlar dış şeritte ~90 km/sa, bu ülkenin kamyon hız sınırlayıcısıyla uyumlu). Sabitleme bütün videolarda başarılıdır. Dron videosunda şeritler kamera ilerlerken de boyalı çizgilerde kalır, ölçek kesikli çizgilerin elle ölçümüyle %5 içinde uyuşur (ortanca hız ~51 km/sa); ancak sayım çizgisi kamerayla ilerlediği için akım kameraya göredir ve pencereler güvenilmez işaretlenir. Sıkışık trafikte (dur-kalk) hiçbir pencere güven kontrolünden geçmez ve sistem bunları insan incelemesine bırakır. Her iki durumda da sistem güvenle ölçemediği sonuçları kendisi işaretlemiştir.
+**Değerlendirme.** Trafik yönü (İngiltere'de soldan akan trafik dahil) tüm videolarda doğru bulundu. Virajlı Avrupa otoyolunda viraj bulundu ve şeritler eğri yerleştirildi. Köprüden sabit çekimlerde kalibrasyon ve hızlar makuldür (ortanca 95–110 km/sa; İngiltere videosunda kamyonlar dış şeritte ~90 km/sa, bu ülkenin kamyon hız sınırlayıcısıyla uyumlu). Almanya videosunda sistem Alman otoyolunun 18 m'lik kesikli çizgi ölçüsünü kendisi seçmiş, ortanca hız 129 km/sa ölçülmüştür. Sabitleme bütün videolarda başarılıdır. Kameranın yola üstgeçitten neredeyse dik baktığı ABD videosunda şeritler doğru çizilmiş, ancak görüntüde yeterli kesikli çizgi olmadığı için ölçek bulunamamış ve hızlar gerçeğin çok altında çıkmıştır; kalibrasyon güveni düşük bildirilmiş ve hiçbir pencere güven kontrolünden geçmemiştir. Sıkışık trafikte (dur-kalk) de hiçbir pencere güven kontrolünden geçmez ve sistem bunları insan incelemesine bırakır. Her iki durumda da sistem güvenle ölçemediği sonuçları kendisi işaretlemiştir.
 
 ## 12. Hata analizi ve sınırlılıklar
 
@@ -94,6 +95,6 @@ Sistem, geliştirmede kullanılmamış beş videoda (İngiltere, Avrupa, ABD; k�
 - **Örtüşme:** Yan yana giden araçlarda kısa süreli iz kaybı ve kimlik değişimi olabilir; çizgi geçişi iz başına bir kez sayıldığından kimlik değişimi çizgi üzerinde olursa çift sayım riski vardır.
 - **Sınıf karışıklığı:** COCO modeli pikap/SUV'leri zaman zaman 'kamyon' sanır; çoğunluk oylaması bunu azaltır, ancak BAE hesabında küçük bir fazlalık yaratabilir.
 - **Kalibrasyon varsayımları:** Düz ve düz zeminli yol, yola bakan ve yuvarlanması sıfıra yakın kamera varsayılır. Kesikli çizgi standardı videodan seçilir; sarı kenar çizgisi yoksa seçim serbest akış hızına dayanır, bu yüzden sıkışık trafikte ölçek ±%35 kayabilir (kalibrasyon bunu düşük güvenle bildirir).
-- **Hareketli kamera:** Dron gibi sürekli ilerleyen ya da telefoto ve araçlarla dolu görüntülerde sabitleme başarısı düşer; ilgili pencereler güven kontrolünden geçmez.
+- **Kamera açısı:** Kameranın yola çok dik ve yakından baktığı görüntülerde birkaç kesikli çizgi görünür ve ölçek bulunamaz; kalibrasyon bunu düşük güvenle bildirir. Sürekli ilerleyen kameralar (dron) kapsam dışıdır.
 - **Renk sınırları:** Gümüş–beyaz, lacivert–siyah ve koyu gri–siyah ayrımı ışığa çok duyarlıdır (insan etiketleyiciler arasında da karışır). Gümüş boyada gökyüzü yansıması mavimsi görünebilir; bu yüzden mavi için daha sıkı eşik kullanılır. Giden yönde araçlar arkadan ve gölgede kalan yanlarından görüldüğü için koyu gri ve lacivert araçlar siyaha kayabilir. Uzak/küçük araçlar renk oyu vermez.
 - **Veri kapsamı:** Video yalnızca serbest akış rejimini içerir; Greenshields modelinin kalibrasyonu için zirve saat verisi gerekir.

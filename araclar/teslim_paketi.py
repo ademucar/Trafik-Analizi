@@ -3,7 +3,7 @@
 Kullanım:  python araclar/teslim_paketi.py
 
 Üretilenler: proje raporu (pdf), sunum, işaretli demo videosu, prototip zip dosyası
-(git ile izlenen dosyalar; beş genelleme videosu boyut nedeniyle hariç) ve OKUBENI.txt.
+(git ile izlenen dosyalar; altı genelleme videosu boyut nedeniyle hariç) ve OKUBENI.txt.
 """
 import shutil
 import subprocess
@@ -27,7 +27,7 @@ with zipfile.ZipFile(T / "AKIS_prototip.zip", "w", zipfile.ZIP_DEFLATED, compres
             continue
         z.write(PROJE / d, f"AKIS/{d}")
     z.writestr("AKIS/videolar/VIDEOLAR_NEREDE.txt",
-               "Bes genelleme testi videosu (75 MB) paketi kucuk tutmak icin buraya konmadi.\r\n"
+               "Alti genelleme testi videosu (91 MB) paketi kucuk tutmak icin buraya konmadi.\r\n"
                "GitHub deposundan indirilebilir: https://github.com/ademucar/Trafik-Analizi/tree/main/videolar\r\n"
                "Indirilen .mp4 dosyalari bu klasore konursa uygulamada ve araclar/genelleme_testi.py ile kullanilir.\r\n")
 
@@ -64,9 +64,9 @@ KOMUT SATIRI (isteğe bağlı)
   python analiz.py                     ana videoyu analiz eder
   python analiz.py <video.mp4>         başka bir videoyu ayarsız analiz eder
   python -m pytest testler             birim testleri
-  python araclar/genelleme_testi.py    beş test videosunda genelleme testi
+  python araclar/genelleme_testi.py    altı test videosunda genelleme testi
 
-Beş genelleme testi videosu ve kodun tamamı GitHub'dadır:
+Altı genelleme testi videosu ve kodun tamamı GitHub'dadır:
   https://github.com/ademucar/Trafik-Analizi
 """
 (T / "OKUBENI.txt").write_bytes(not_metni.replace("\n", "\r\n").encode("utf-8-sig"))

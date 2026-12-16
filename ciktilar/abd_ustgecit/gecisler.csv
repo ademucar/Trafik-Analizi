@@ -1,0 +1,15 @@
+﻿zaman_sn,kare,iz_id,yon,taraf,serit,sinif,hiz,guven,supheli,renk,renk_payi,takip_araligi,yakin_takip
+1.635,49,1,gelen,sol,2,otomobil,14.9,0.791,False,beyaz,0.86,,False
+2.502,75,12,gelen,sol,1,kamyon,,0.384,False,belirsiz,0.0,,False
+2.536,76,2,gelen,sol,1,otomobil,13.3,0.599,False,beyaz,0.884,0.03,True
+3.37,101,3,gelen,sol,2,otomobil,13.9,0.575,False,beyaz,0.911,1.74,True
+8.342,250,19,gelen,sol,2,otomobil,14.3,0.69,False,beyaz,0.825,4.97,False
+8.508,255,23,gelen,sol,2,kamyon,23.8,0.403,False,belirsiz,0.0,0.17,True
+9.009,270,28,gelen,sol,1,otomobil,16.0,0.66,False,kirmizi,1.0,6.47,False
+9.142,274,21,gelen,sol,1,otomobil,14.9,0.681,False,kirmizi,0.954,0.13,True
+10.377,311,38,gelen,sol,1,otomobil,14.1,0.656,False,belirsiz,0.457,1.24,True
+10.444,313,39,gelen,sol,2,otomobil,14.8,0.758,False,beyaz,1.0,1.94,True
+12.546,376,59,gelen,sol,1,otomobil,15.7,0.786,False,gri,1.0,2.17,False
+12.98,389,71,gelen,sol,2,kamyon,17.5,0.655,False,gri,0.554,2.54,False
+13.046,391,76,gelen,sol,2,otomobil,,0.388,False,belirsiz,0.0,0.07,True
+14.281,428,69,gelen,sol,2,otomobil,14.3,0.89,False,siyah,1.0,1.24,True

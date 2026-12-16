@@ -77,7 +77,7 @@ Bu çalışmada ele alınan eksik, sıradan bir kamera videosundan kurulum gerek
 
 **Projenin özgün yönleri:**
 
-1. **Her videoda ayarsız çalışan kalibrasyon.** Kullanıcıdan nokta işaretlemesi ya da videoya özel ayar istenmez. Kaçış noktası araç izlerinden ve şerit çizgilerinden, trafik yönü araçların hareketinden, şerit sayısı ve yanal ölçek (3,65 m şerit) çizgilerin eşit aralığından, boyuna ölçek ise kesikli çizgilerin tekrar periyodundan bulunur. Kesikli çizgi ölçüleri ülkeden ülkeye değiştiği için (ABD 12,19 m, İngiltere 9 m, Avrupa 12 m, Fransa 13 m, Almanya 18 m) standart, sarı kenar çizgisine ve araçların serbest akış hızına bakılarak seçilir. Yol virajlıysa şeritler eğri olarak yerleştirilir. Kalibrasyon araçsız yol görüntüsü üzerinde yapılır ve kendi güven düzeyini (yüksek, orta, düşük) raporlar. Yöntem, geliştirmede kullanılmamış beş videoda denenmiştir.
+1. **Her videoda ayarsız çalışan kalibrasyon.** Kullanıcıdan nokta işaretlemesi ya da videoya özel ayar istenmez. Kaçış noktası araç izlerinden ve şerit çizgilerinden, trafik yönü araçların hareketinden, şerit sayısı ve yanal ölçek (3,65 m şerit) çizgilerin eşit aralığından, boyuna ölçek ise kesikli çizgilerin tekrar periyodundan bulunur. Kesikli çizgi ölçüleri ülkeden ülkeye değiştiği için (ABD 12,19 m, İngiltere 9 m, Avrupa 12 m, Fransa 13 m, Almanya 18 m) standart, sarı kenar çizgisine ve araçların serbest akış hızına bakılarak seçilir. Yol virajlıysa şeritler eğri olarak yerleştirilir. Kalibrasyon araçsız yol görüntüsü üzerinde yapılır ve kendi güven düzeyini (yüksek, orta, düşük) raporlar. Yöntem, geliştirmede kullanılmamış altı videoda denenmiştir.
 2. **Kamera hareketine dayanıklılık.** Her kare ilk kareye homografiyle hizalanır. Ölçüm çizgileri metre cinsinden tanımlandığı için kamera oynasa da yol üzerinde aynı yerde kalır.
 3. **Ölçümlerin kendi içinde denetlenmesi.** Ortalama hız iki bağımsız yoldan hesaplanır: $v = q/k$ bağıntısı ve araç izlerinden regresyon. İki tahmin uyuşmadığında, görüntü sabitleme başarısız olduğunda, araç sayısı az kaldığında veya hız makul aralığın dışına çıktığında ilgili 15 saniyelik pencere güvenilmez olarak işaretlenir.
 4. **Kullanıcı onayı.** Güven kontrolünden geçemeyen pencereler uygulamada kullanıcıya gösterilir. Kullanıcının onay ve ret kararları `inceleme.csv` dosyasına kaydedilir.
@@ -147,7 +147,7 @@ Veritabanı yerine her analiz için düz dosya (CSV + JSON) kullanılmıştır. 
 
 **İP-4 Pilot Test ve Değerlendirme**
 
-- Genelleme testi (farklı ülke ve çekim tipinden beş videoda ayarsız çalışma); araç tespit doğruluğu (YOLOv8 n/s/m, referans YOLOv8x); iki bağımsız hız tahmininin uyumu; takip aralıklarının Poisson modeliyle uyumu; kalibrasyonun ayrık kare kümeleriyle tekrarlanabilirliği; işlem hızı.
+- Genelleme testi (farklı ülke ve çekim tipinden altı videoda ayarsız çalışma); araç tespit doğruluğu (YOLOv8 n/s/m, referans YOLOv8x); iki bağımsız hız tahmininin uyumu; takip aralıklarının Poisson modeliyle uyumu; kalibrasyonun ayrık kare kümeleriyle tekrarlanabilirliği; işlem hızı.
 - Hata analizi ve iyileştirme; otomatik test raporu (`araclar/degerlendir.py`).
 - **Çıktı:** test bulguları ve iyileştirilmiş sürüm.
 
@@ -162,7 +162,7 @@ Toplam süre **8 hafta** olarak planlanmıştır.
 | 3–4. hafta | İP-2: Çekirdek model | Tespit + takip, metrik sayım, hız, şerit, anomali kuralları | Komut satırında çalışan çekirdek (v1.0) |
 | 5. hafta | İP-2: Trafik modeli | q-k-v, HCM LOS, Greenshields, güven kontrolü, birim testleri | Pencere özetleri, test paketi |
 | 6. hafta | İP-3: Arayüz ve entegrasyon | Masaüstü uygulaması, kuşbakışı, işaretli video, OpenVINO | Kullanılabilir prototip uygulama |
-| 7. hafta | İP-4: Pilot test | Beş yeni videoda genelleme testi, model karşılaştırması, tutarlılık ve tekrarlanabilirlik testleri | Test bulguları, hata analizi |
+| 7. hafta | İP-4: Pilot test | Altı yeni videoda genelleme testi, model karşılaştırması, tutarlılık ve tekrarlanabilirlik testleri | Test bulguları, hata analizi |
 | 8. hafta | Kapanış | İyileştirmeler, test raporu, GitHub dokümantasyonu, sunum | Nihai prototip, kod deposu, sunum |
 
 **Risk planı:**
@@ -192,7 +192,7 @@ Toplam süre **8 hafta** olarak planlanmıştır.
 | Ölçüt | Hedef | Nasıl ölçülür |
 |---|---|---|
 | Araç tespit doğruluğu | F1 ≥ 0,75 | Her saniyeden bir karede referans modelle (YOLOv8x, 1280 piksel) kıyas |
-| Genelleme | Hiç görülmemiş 5 videoda ayarsız çalışma, trafik yönünün doğru bulunması | `araclar/genelleme_testi.py` |
+| Genelleme | Hiç görülmemiş videolarda ayarsız çalışma, trafik yönünün doğru bulunması | `araclar/genelleme_testi.py` |
 | Renk kararı | Araçların ≥ %90'ında renge karar verilmesi | Oy payı ve dağınıklık eşikleri |
 | İki bağımsız hız tahmininin uyumu | Ortalama fark ≤ %15 | Güvenilir pencerelerde $\lvert v_{q/k} - v_{ölçülen} \rvert / v_{ölçülen}$ |
 | Görüntü sabitleme başarısı | ≥ %95 kare | Hizalama iç nokta eşiği |
@@ -224,7 +224,7 @@ Aşağıdaki sonuçlar prototipin 60 saniyelik test videosu (1798 kare, 1920×10
 
 ![Otomatik kalibrasyon: kaçış noktası, şerit sınırları ve metre çizgileri](gorseller/kalibrasyon.jpg)
 
-**Genelleme testi.** Sistem, geliştirmede hiç kullanılmamış beş videoda (İngiltere, Avrupa ve ABD; köprüden, elde ve dronla çekim; serbest ve sıkışık akış) videoya özel hiçbir ayar yapılmadan çalıştırılmıştır. Trafik yönü, İngiltere'deki soldan akan trafik dahil, her videoda doğru bulunmuştur. Virajlı Avrupa otoyolunda viraj otomatik bulunmuş ve şeritler eğri yerleştirilmiştir. Köprüden sabit çekimlerde ortanca hızlar 96–109 km/sa çıkmıştır; İngiltere videosunda kamyonlar dış şeritte yaklaşık 90 km/sa ile ölçülmüştür, bu değer o ülkedeki kamyon hız sınırlayıcısıyla uyumludur. Görüntü sabitleme beş videonun hepsinde %100 başarılıdır. Dron videosunda (ilerleyen kamera) şeritler boyalı çizgilerde kalır ve ortanca hız 51 km/sa ölçülür; ölçek kesikli çizgilerin elle ölçümüyle %5 içinde uyuşur. Ancak sayım çizgisi kamerayla ilerlediği için akım kameraya göredir; sıkışık trafikte (dur-kalk akış) de hız ipucu çalışmaz. Bu iki videoda hiçbir pencere güven kontrolünden geçmez ve sistem sonuçları kendisi güvenilmez olarak işaretler. Model karşılaştırmasında (referans YOLOv8x) ortalama F1 YOLOv8n için 0,79, YOLOv8s için 0,86, YOLOv8m için 0,87'dir. Ayrıntılar `belgeler/GENELLEME_RAPORU.md` dosyasındadır.
+**Genelleme testi.** Sistem, geliştirmede hiç kullanılmamış altı videoda (İngiltere, Avrupa, Almanya ve ABD; köprüden, elde ve üstgeçitten çekim; serbest ve sıkışık akış) videoya özel hiçbir ayar yapılmadan çalıştırılmıştır. Trafik yönü, İngiltere'deki soldan akan trafik dahil, her videoda doğru bulunmuştur. Virajlı Avrupa otoyolunda viraj otomatik bulunmuş ve şeritler eğri yerleştirilmiştir. Köprüden sabit çekimlerde ortanca hızlar 96–109 km/sa çıkmıştır; İngiltere videosunda kamyonlar dış şeritte yaklaşık 90 km/sa ile ölçülmüştür, bu değer o ülkedeki kamyon hız sınırlayıcısıyla uyumludur. Almanya videosunda sistem Alman otoyollarının 18 m'lik kesikli çizgi ölçüsünü kendisi seçmiş, ortanca hız 129 km/sa ölçülmüştür. Görüntü sabitleme videoların hepsinde karelerin en az %97'sinde başarılıdır. Kameranın yola üstgeçitten dik baktığı ABD videosunda şeritler doğru çizilmiş, ancak yeterli kesikli çizgi görünmediği için ölçek bulunamamış ve hızlar hatalı çıkmıştır; sıkışık trafikte (dur-kalk akış) de hız ipucu çalışmaz. Bu iki videoda hiçbir pencere güven kontrolünden geçmez ve sistem sonuçları kendisi güvenilmez olarak işaretler. Model karşılaştırmasında (referans YOLOv8x) ortalama F1 YOLOv8n için 0,81, YOLOv8s için 0,85, YOLOv8m için 0,86'dır. Ayrıntılar `belgeler/GENELLEME_RAPORU.md` dosyasındadır.
 
 **Görüntü sabitleme.** Karelerin tamamı (%100) referans kareye başarıyla hizalanmıştır. Kamera merkezinin referansa göre ortanca kayması 175 pikseldir; buna rağmen metre cinsinden tanımlanan sayım çizgileri yol üzerinde aynı yerde kalmaktadır. İki aşamalı hizalama (ORB + Lucas–Kanade) ile çizgilerin kareden kareye titremesi 9,2 pikselden 0,8 piksele inmiştir.
 
@@ -258,8 +258,8 @@ Ayrıca 4 şerit değiştirme tespit edilmiş, ters yön ve duran araç olayı g
 
 | Ölçüt | Hedef | Sonuç | Durum |
 |---|---|---|---|
-| Araç tespit doğruluğu (F1) | ≥ 0,75 | 0,79 (YOLOv8n); 0,87 (YOLOv8m) | Karşılandı |
-| Genelleme (5 yeni video) | ayarsız çalışma, doğru yön | 5 / 5 çalıştı, yön 5 / 5 doğru; 2 videoda sonuçlar güvenilmez işaretlendi | Karşılandı |
+| Araç tespit doğruluğu (F1) | ≥ 0,75 | 0,81 (YOLOv8n); 0,86 (YOLOv8m) | Karşılandı |
+| Genelleme (6 yeni video) | ayarsız çalışma, doğru yön | 6 / 6 çalıştı, yön 6 / 6 doğru; 2 videoda sonuçlar güvenilmez işaretlendi | Karşılandı |
 | Renk kararı | ≥ %90 | %99 (133 / 134) | Karşılandı |
 | İki hız tahmininin uyumu | ≤ %15 | %6,8 | Karşılandı |
 | Görüntü sabitleme başarısı | ≥ %95 | %100 | Karşılandı |

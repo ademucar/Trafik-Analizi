@@ -1,0 +1,540 @@
+{
+  "video": "abd_ustgecit.mp4",
+  "sure_sn": 15.0,
+  "islenen_kare": 450,
+  "islem_suresi_sn": 58.2,
+  "islem_hizi_fps": 7.7,
+  "serit_sayisi": {
+    "gelen": 2,
+    "giden": 0
+  },
+  "toplam_arac": 14,
+  "supheli_gecis": 0,
+  "ortalama_tespit_guveni": 0.637,
+  "hizalama_basarisi": 0.971,
+  "anomaliler": {
+    "serit_degistirme": 0,
+    "ters_yon": 0,
+    "duran_arac": 0
+  },
+  "renkler": {
+    "toplam": {
+      "beyaz": 5,
+      "belirsiz": 4,
+      "kirmizi": 2,
+      "gri": 2,
+      "siyah": 1
+    },
+    "gelen": {
+      "beyaz": 5,
+      "belirsiz": 4,
+      "kirmizi": 2,
+      "gri": 2,
+      "siyah": 1
+    },
+    "giden": {}
+  },
+  "yonler": {
+    "gelen": {
+      "arac": 14,
+      "siniflar": {
+        "otomobil": 11,
+        "motosiklet": 0,
+        "otobus": 0,
+        "kamyon": 3
+      },
+      "bae": 17.0,
+      "akim": 2038.0,
+      "serit_sayisi": 2,
+      "toplam_akim": 4075.9,
+      "yogunluk": 127.71,
+      "hiz_qk": 16.0,
+      "hiz": {
+        "ortalama": 15.6,
+        "medyan": 14.9,
+        "v85": 16.5,
+        "std": 2.7,
+        "ihlal_orani": 0.0,
+        "olcum": 12
+      },
+      "hizmet_duzeyi": "F",
+      "v_c": 0.886,
+      "serit_dagilimi": {
+        "1": 6,
+        "2": 8
+      },
+      "yakin_takip_orani": 0.667,
+      "medyan_takip_araligi": 1.49,
+      "serit_degistirme": 0,
+      "guvenilir_pencere": 0,
+      "toplam_pencere": 1
+    },
+    "giden": {
+      "arac": 0,
+      "siniflar": {
+        "otomobil": 0,
+        "motosiklet": 0,
+        "otobus": 0,
+        "kamyon": 0
+      },
+      "bae": 0.0,
+      "akim": 0.0,
+      "serit_sayisi": 0,
+      "toplam_akim": 0.0,
+      "yogunluk": 0.0,
+      "hiz_qk": null,
+      "hiz": {
+        "ortalama": null,
+        "medyan": null,
+        "v85": null,
+        "std": null,
+        "ihlal_orani": null,
+        "olcum": 0
+      },
+      "hizmet_duzeyi": "A",
+      "v_c": 0.0,
+      "serit_dagilimi": {},
+      "yakin_takip_orani": null,
+      "medyan_takip_araligi": null,
+      "serit_degistirme": 0,
+      "guvenilir_pencere": 0,
+      "toplam_pencere": 1
+    }
+  },
+  "greenshields": null,
+  "guvenilir_pencere_orani": 0.0,
+  "ayarlar": {
+    "model_yolu": "C:\\Users\\ADEM UÇAR\\Desktop\\Sembolik Proje\\modeller\\yolov8n.pt",
+    "goruntu_boyutu": 0,
+    "guven_esigi": 0.3,
+    "takipci": "bytetrack.yaml",
+    "sayim_mesafesi": 11.3,
+    "bolge_yakin": 10.7,
+    "bolge_uzak": 13.7,
+    "gecerli_yakin": 9.7,
+    "gecerli_uzak": 17.7,
+    "pencere_sn": 15.0,
+    "kapasite": 2300.0,
+    "hiz_siniri": 113.0,
+    "takip_esigi_sn": 2.0,
+    "min_hiz": 20.0,
+    "max_hiz": 180.0,
+    "tutarlilik_esigi": 0.3,
+    "hizli_pan_px": 20.0,
+    "olcum_otomatik": true,
+    "serit_genisligi": 3.65,
+    "kesikli_periyot": null,
+    "kare_atlama": 0,
+    "isaretli_video": true
+  },
+  "kalibrasyon": {
+    "kacis_x": 1215.6,
+    "ufuk_y": -676.86,
+    "boyuna_k": 15856.8,
+    "sol_sari_egim": -0.0885,
+    "sag_sari_egim": 0.9115,
+    "sol_olcek": 10.447,
+    "sag_olcek": 10.447,
+    "serit_sayisi": 2,
+    "serit_genisligi": 3.65,
+    "referans_kare": 0,
+    "kaynak": "genel otomatik kalibrasyon",
+    "boyuna_k_goreli_std": null,
+    "sol_serit_sayisi": 2,
+    "sag_serit_sayisi": 0,
+    "taraf_yon": {
+      "sol": "gelen",
+      "sag": "giden"
+    },
+    "olcum_araligi": {
+      "gecerli_yakin": 9.7,
+      "gecerli_uzak": 17.7,
+      "sayim_mesafesi": 11.3,
+      "bolge_yakin": 10.7,
+      "bolge_uzak": 13.7,
+      "sayim_kapsami": 0.78
+    },
+    "kesikli_periyot_m": null,
+    "guven": "dusuk",
+    "notlar": [
+      "Yeterli araç izi yok (3); kaçış noktası 57 çizgi parçasından bulundu.",
+      "Kesikli çizgi bulunamadı; boyuna ölçek 60° görüş açısı varsayımıyla kestirildi (hızlar yalnızca kaba göstergedir).",
+      "Kalibrasyon bölümündeki ortanca araç hızı 15 km/sa.",
+      "2 şerit sınırı yoldaki boyalı çizgiye ayrıca oturtuldu (şerit genişlikleri eşit değil, birleşen şerit ya da genişleyen kenar var); şeritler bu çizgilere göre atanır."
+    ],
+    "egrilik": null,
+    "egrilik_siniri": null,
+    "serit_sinirlari": {
+      "sol": [
+        [
+          [
+            11.38,
+            0.101
+          ],
+          [
+            11.55,
+            0.086
+          ],
+          [
+            11.73,
+            0.052
+          ],
+          [
+            11.92,
+            0.022
+          ],
+          [
+            12.11,
+            -0.002
+          ],
+          [
+            12.31,
+            -0.022
+          ],
+          [
+            12.52,
+            -0.036
+          ],
+          [
+            12.73,
+            -0.046
+          ],
+          [
+            12.95,
+            -0.051
+          ],
+          [
+            13.18,
+            -0.051
+          ],
+          [
+            13.41,
+            -0.046
+          ],
+          [
+            13.66,
+            -0.036
+          ],
+          [
+            13.91,
+            -0.022
+          ],
+          [
+            14.18,
+            -0.002
+          ],
+          [
+            14.45,
+            0.022
+          ],
+          [
+            14.73,
+            0.051
+          ],
+          [
+            15.03,
+            0.085
+          ],
+          [
+            15.34,
+            0.124
+          ],
+          [
+            15.66,
+            0.168
+          ],
+          [
+            15.99,
+            0.217
+          ],
+          [
+            16.34,
+            0.27
+          ],
+          [
+            16.7,
+            0.329
+          ],
+          [
+            17.09,
+            0.392
+          ],
+          [
+            17.48,
+            0.46
+          ],
+          [
+            17.9,
+            0.533
+          ],
+          [
+            18.34,
+            0.611
+          ],
+          [
+            18.8,
+            0.694
+          ],
+          [
+            19.29,
+            0.782
+          ],
+          [
+            19.8,
+            0.874
+          ],
+          [
+            20.33,
+            0.916
+          ]
+        ],
+        [
+          [
+            11.38,
+            3.65
+          ],
+          [
+            11.55,
+            3.65
+          ],
+          [
+            11.73,
+            3.65
+          ],
+          [
+            11.92,
+            3.65
+          ],
+          [
+            12.11,
+            3.65
+          ],
+          [
+            12.31,
+            3.65
+          ],
+          [
+            12.52,
+            3.65
+          ],
+          [
+            12.73,
+            3.65
+          ],
+          [
+            12.95,
+            3.65
+          ],
+          [
+            13.18,
+            3.65
+          ],
+          [
+            13.41,
+            3.65
+          ],
+          [
+            13.66,
+            3.65
+          ],
+          [
+            13.91,
+            3.65
+          ],
+          [
+            14.18,
+            3.65
+          ],
+          [
+            14.45,
+            3.65
+          ],
+          [
+            14.73,
+            3.65
+          ],
+          [
+            15.03,
+            3.65
+          ],
+          [
+            15.34,
+            3.65
+          ],
+          [
+            15.66,
+            3.65
+          ],
+          [
+            15.99,
+            3.65
+          ],
+          [
+            16.34,
+            3.65
+          ],
+          [
+            16.7,
+            3.65
+          ],
+          [
+            17.09,
+            3.65
+          ],
+          [
+            17.48,
+            3.65
+          ],
+          [
+            17.9,
+            3.65
+          ],
+          [
+            18.34,
+            3.65
+          ],
+          [
+            18.8,
+            3.65
+          ],
+          [
+            19.29,
+            3.65
+          ],
+          [
+            19.8,
+            3.65
+          ],
+          [
+            20.33,
+            3.65
+          ]
+        ],
+        [
+          [
+            11.38,
+            7.25
+          ],
+          [
+            11.55,
+            7.25
+          ],
+          [
+            11.73,
+            7.25
+          ],
+          [
+            11.92,
+            7.25
+          ],
+          [
+            12.11,
+            7.25
+          ],
+          [
+            12.31,
+            7.25
+          ],
+          [
+            12.52,
+            7.25
+          ],
+          [
+            12.73,
+            7.25
+          ],
+          [
+            12.95,
+            7.25
+          ],
+          [
+            13.18,
+            7.25
+          ],
+          [
+            13.41,
+            7.25
+          ],
+          [
+            13.66,
+            7.25
+          ],
+          [
+            13.91,
+            7.25
+          ],
+          [
+            14.18,
+            7.25
+          ],
+          [
+            14.45,
+            7.25
+          ],
+          [
+            14.73,
+            7.25
+          ],
+          [
+            15.03,
+            7.25
+          ],
+          [
+            15.34,
+            7.205
+          ],
+          [
+            15.66,
+            7.152
+          ],
+          [
+            15.99,
+            7.116
+          ],
+          [
+            16.34,
+            7.097
+          ],
+          [
+            16.7,
+            7.096
+          ],
+          [
+            17.09,
+            7.112
+          ],
+          [
+            17.48,
+            7.145
+          ],
+          [
+            17.9,
+            7.196
+          ],
+          [
+            18.34,
+            7.264
+          ],
+          [
+            18.8,
+            7.349
+          ],
+          [
+            19.29,
+            7.451
+          ],
+          [
+            19.8,
+            7.571
+          ],
+          [
+            20.33,
+            7.628
+          ]
+        ]
+      ]
+    }
+  },
+  "goruntu_boyutu": 640,
+  "isaretli_video": "isaretli_video.mp4"
+}

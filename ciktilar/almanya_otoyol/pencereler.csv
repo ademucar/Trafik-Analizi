@@ -1,0 +1,5 @@
+﻿yon,baslangic_sn,bitis_sn,arac,bae,akim,yogunluk,hiz_qk,hiz_olculen,v85,hiz_ihlali,yakin_takip_orani,serit_degistirme,hizmet_duzeyi,v_c,hizalama_orani,guvenilir,uyarilar,otomobil,motosiklet,otobus,kamyon
+gelen,0.0,15.0,9,10.0,800.0,4.21,189.9,124.5,144.8,6,0.5,1,A,0.348,1.0,False,q/k hızı makul aralık dışında (190 km/sa); İki hız tahmini tutarsız (q/k 190 – ölçülen 124 km/sa),8,0,1,0
+giden,0.0,15.0,15,17.0,2040.0,12.34,165.4,127.4,154.3,11,0.615,2,C,0.887,1.0,True,,13,0,0,2
+gelen,15.0,29.59,13,15.0,1233.7,8.69,142.0,130.3,157.2,8,0.538,1,B,0.536,1.0,True,,11,0,0,2
+giden,15.0,29.59,8,8.0,987.0,8.86,111.4,128.0,146.4,5,0.5,3,B,0.429,1.0,True,,8,0,0,0

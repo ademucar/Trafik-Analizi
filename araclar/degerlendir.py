@@ -148,8 +148,8 @@ def genelleme_bolumu() -> list[str]:
     g = json.loads(yol.read_text(encoding="utf-8"))
     guven_tr = {"yuksek": "yüksek", "orta": "orta", "dusuk": "düşük"}
     r = ["## 11. Genelleme testi (hiç görülmemiş videolar)", "",
-         "Sistem, geliştirmede kullanılmamış beş videoda (İngiltere, Avrupa, ABD; köprü, elde ve dron çekimi; serbest ve "
-         "sıkışık akış) **videoya özel hiçbir ayar yapılmadan** çalıştırıldı. Ayrıntılar: `belgeler/GENELLEME_RAPORU.md`.", "",
+         "Sistem, geliştirmede kullanılmamış altı videoda (İngiltere, Avrupa, Almanya, ABD; köprüden, elde ve üstgeçitten "
+         "çekim; serbest ve sıkışık akış) **videoya özel hiçbir ayar yapılmadan** çalıştırıldı. Ayrıntılar: `belgeler/GENELLEME_RAPORU.md`.", "",
          "| Video | Trafik yönü (bulunan) | Kalibrasyon güveni | Gelen / giden | Ortanca hız | Sabitleme |",
          "|---|---|---|---|---|---|"]
     f1 = {}
@@ -171,11 +171,13 @@ def genelleme_bolumu() -> list[str]:
     r += ["**Değerlendirme.** Trafik yönü (İngiltere'de soldan akan trafik dahil) tüm videolarda doğru bulundu. Virajlı "
           "Avrupa otoyolunda viraj bulundu ve şeritler eğri yerleştirildi. Köprüden sabit çekimlerde kalibrasyon ve "
           "hızlar makuldür (ortanca 95–110 km/sa; İngiltere videosunda kamyonlar dış şeritte ~90 km/sa, bu ülkenin "
-          "kamyon hız sınırlayıcısıyla uyumlu). Sabitleme bütün videolarda başarılıdır. Dron videosunda şeritler kamera "
-          "ilerlerken de boyalı çizgilerde kalır, ölçek kesikli çizgilerin elle ölçümüyle %5 içinde uyuşur (ortanca hız "
-          "~51 km/sa); ancak sayım çizgisi kamerayla ilerlediği için akım kameraya göredir ve pencereler güvenilmez "
-          "işaretlenir. Sıkışık trafikte (dur-kalk) hiçbir pencere güven kontrolünden geçmez ve sistem bunları insan "
-          "incelemesine bırakır. Her iki durumda da sistem güvenle ölçemediği sonuçları kendisi işaretlemiştir.", ""]
+          "kamyon hız sınırlayıcısıyla uyumlu). Almanya videosunda sistem Alman otoyolunun 18 m'lik kesikli çizgi ölçüsünü "
+          "kendisi seçmiş, ortanca hız 129 km/sa ölçülmüştür. Sabitleme bütün videolarda başarılıdır. Kameranın yola "
+          "üstgeçitten neredeyse dik baktığı ABD videosunda şeritler doğru çizilmiş, ancak görüntüde yeterli kesikli "
+          "çizgi olmadığı için ölçek bulunamamış ve hızlar gerçeğin çok altında çıkmıştır; kalibrasyon güveni düşük "
+          "bildirilmiş ve hiçbir pencere güven kontrolünden geçmemiştir. Sıkışık trafikte (dur-kalk) de hiçbir pencere "
+          "güven kontrolünden geçmez ve sistem bunları insan incelemesine bırakır. Her iki durumda da sistem güvenle "
+          "ölçemediği sonuçları kendisi işaretlemiştir.", ""]
     return r
 
 
@@ -309,8 +311,8 @@ def main() -> None:
           "- **Kalibrasyon varsayımları:** Düz ve düz zeminli yol, yola bakan ve yuvarlanması sıfıra yakın kamera "
           "varsayılır. Kesikli çizgi standardı videodan seçilir; sarı kenar çizgisi yoksa seçim serbest akış hızına "
           "dayanır, bu yüzden sıkışık trafikte ölçek ±%35 kayabilir (kalibrasyon bunu düşük güvenle bildirir).",
-          "- **Hareketli kamera:** Dron gibi sürekli ilerleyen ya da telefoto ve araçlarla dolu görüntülerde sabitleme "
-          "başarısı düşer; ilgili pencereler güven kontrolünden geçmez.",
+          "- **Kamera açısı:** Kameranın yola çok dik ve yakından baktığı görüntülerde birkaç kesikli çizgi görünür ve "
+          "ölçek bulunamaz; kalibrasyon bunu düşük güvenle bildirir. Sürekli ilerleyen kameralar (dron) kapsam dışıdır.",
           "- **Renk sınırları:** Gümüş–beyaz, lacivert–siyah ve koyu gri–siyah ayrımı ışığa çok duyarlıdır (insan "
           "etiketleyiciler arasında da karışır). Gümüş boyada gökyüzü yansıması mavimsi görünebilir; bu yüzden mavi için "
           "daha sıkı eşik kullanılır. Giden yönde araçlar arkadan ve gölgede kalan yanlarından görüldüğü için koyu gri ve "
