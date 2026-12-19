@@ -61,9 +61,17 @@ figure img { max-width: 100%; max-height: 100mm; }
 figcaption { font-size: 10pt; margin-top: 4px; line-height: 1.3; }
 .formul { text-align: center; font-style: italic; margin: 8px 0; }
 .sayfa-sonu { page-break-after: always; }
-.kapak { padding-top: 60mm; text-align: center; }
-.kapak h1 { font-size: 18pt; line-height: 1.3; } .kapak p { text-align: center; font-size: 13pt; }
-.kapak table { margin-top: 35mm; }
+.yeni-sayfa { break-before: page; }
+@page :first { @bottom-center { content: none; } }
+.kapak { padding-top: 4mm; text-align: center; }
+.kapak p { text-align: center; }
+.kapak > p:first-child { font-size: 11pt; letter-spacing: 3px; margin-bottom: 10mm; }
+.kapak h1 { font-size: 22pt; line-height: 1.3; margin: 0; padding: 6mm 0 5mm; border-top: 2pt solid #000; }
+.kapak h1 + p { font-size: 13pt; font-style: italic; padding-bottom: 6mm; border-bottom: 0.75pt solid #000; margin-bottom: 9mm; }
+.kapak figure.sade { margin: 0 0 9mm; }
+.kapak figure.sade img { width: 100%; max-height: none; border: 0.75pt solid #000; }
+.kapak figure + p { font-size: 13pt; letter-spacing: 4px; margin-bottom: 5mm; }
+.kapak table { margin: 0 auto; font-size: 11.5pt; } .kapak table.kunye td { padding: 3px 14px; }
 a { color: #000; text-decoration: none; }
 """
 
@@ -120,7 +128,9 @@ def html_uret(md_yolu: Path) -> str:
         resim = re.match(r"!\[(.*?)\]\((.*?)\)", k)
         if resim:
             yol = (md_yolu.parent / resim.group(2)).resolve()
-            if yol.exists():
+            if yol.exists() and not resim.group(1):   # açıklamasız görsel (kapak): numarasız
+                g.append(f'<figure class="sade"><img src="{yol.as_uri()}" alt=""></figure>')
+            elif yol.exists():
                 sekil_no += 1
                 g.append(f'<figure><img src="{yol.as_uri()}" alt="{html.escape(resim.group(1))}">'
                          f"<figcaption><b>Şekil {sekil_no}.</b> {html.escape(resim.group(1))}</figcaption></figure>")
@@ -173,6 +183,10 @@ def html_uret(md_yolu: Path) -> str:
     if kapak_var:   # ilk sayfa sonundan önceki kısa bölüm kapaktır
         k = g.index('<div class="sayfa-sonu"></div>')
         g = ['<div class="kapak">'] + g[:k] + ["</div>"] + g[k:]
+    # sayfa sonunu boş bir öğe yerine sonraki başlığa bağla: sayfa tam dolduğunda boş sayfa çıkmaz
+    for n in range(len(g) - 1):
+        if g[n] == '<div class="sayfa-sonu"></div>' and g[n + 1].startswith("<h"):
+            g[n], g[n + 1] = "", g[n + 1].replace(">", ' class="yeni-sayfa">', 1)
     baslik = html.escape(md_yolu.stem.replace("_", " ").title())
     return (f'<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>{baslik}</title>'
             f"<style>{CSS}</style></head><body>{''.join(g)}</body></html>")

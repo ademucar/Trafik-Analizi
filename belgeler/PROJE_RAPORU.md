@@ -1,8 +1,12 @@
+**SEMBOLİK HESAPLAMA DERSİ**
+
 # AKIŞ: Akıllı Kamera ile İzleme ve Şerit Analizi
 
-**Yapay zekâ destekli, video tabanlı otoyol trafik akışı, hız ve sürüş güvenliği analiz sistemi**
+Yapay zekâ destekli, video tabanlı otoyol trafik akışı, hız ve sürüş güvenliği analiz sistemi
 
-**Proje Raporu**
+![](gorseller/isaretli_kare_45s.jpg)
+
+**PROJE RAPORU**
 
 | | |
 |---|---|
@@ -12,18 +16,6 @@
 | Öğrenci no | 821620241069 |
 | Teslim tarihi | 19 Aralık 2026 |
 | Kod deposu | https://github.com/ademucar/Trafik-Analizi |
-
----
-
-# Özet
-
-Trafik verisi genellikle sayım istasyonları, yola gömülü dedektörler ya da elle sayım ile toplanır. Bu yöntemler ya pahalıdır ya da çok emek ister. Bu projede sıradan bir kamera videosundan trafik ölçümleri çıkaran AKIŞ adlı bir sistem geliştirilmiştir.
-
-Araçlar YOLOv8 ile bulunmuş ve ByteTrack ile takip edilmiştir. Kamera elde tutulduğu için her kare ilk kareye hizalanmıştır. Piksel ile metre arasındaki ilişki, yoldaki şerit çizgileri ve araçların hareketi kullanılarak her videoda otomatik olarak bulunmuştur; kullanıcıdan nokta işaretlemesi ya da videoya özel bir ayar istenmemiştir. Sistem yön ve şerit bazında sayım, akım, yoğunluk, hız, hizmet düzeyi, takip aralığı, şerit değiştirme ve araç rengi bilgisi üretir. Her 15 saniyelik ölçüm penceresi altı kontrolden geçirilir; geçemeyen pencereler kullanıcının onayına bırakılır.
-
-60 saniyelik ana test videosunda 134 araç sayılmıştır. Ortalama hız iki farklı yoldan hesaplanmış, iki sonuç arasındaki fark ortalama %6,8 çıkmıştır. Görüntü sabitleme bütün karelerde başarılı olmuştur. Sistem, geliştirme sırasında kullanılmayan altı videoda (İngiltere, Avrupa, Almanya ve ABD'den) hiçbir ayar değiştirilmeden denenmiştir. Trafik yönü altı videoda da doğru bulunmuş, virajlı yolda şeritler eğri olarak çizilmiş, Almanya videosunda Alman otoyollarının kesikli çizgi ölçüsü kendiliğinden seçilmiştir. Kameranın yola dik baktığı bir videoda ve sıkışık trafik videosunda hız güvenilir biçimde ölçülemediği için sistem bu sonuçları güvenilmez olarak işaretlemiştir. Kullanılan YOLOv8n modeli, en büyük YOLOv8x modeline göre 0,81 F1 değeri almıştır.
-
-**Anahtar kelimeler:** bilgisayarlı görü, nesne takibi, kamera kalibrasyonu, trafik akış teorisi, hizmet düzeyi
 
 ---
 
