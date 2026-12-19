@@ -1,5 +1,3 @@
-Kod deposu: https://github.com/ademucar/Trafik-Analizi
-
 # AKIŞ: Akıllı Kamera ile İzleme ve Şerit Analizi
 
 Yapay zekâ destekli, video tabanlı otoyol trafik akışı, hız ve sürüş güvenliği analiz sistemi

@@ -12,9 +12,14 @@ from pathlib import Path
 
 PROJE = Path(__file__).resolve().parents[1]
 T = PROJE / "teslim"
-if T.exists():
-    shutil.rmtree(T)
-T.mkdir()
+T.mkdir(exist_ok=True)   # klasör silinmez; açık bir dosya varsa diğerleri yarım kalmasın diye dosyalar tek tek yazılır
+
+
+def kopyala(kaynak: Path, hedef: Path) -> None:
+    try:
+        shutil.copy(kaynak, hedef)
+    except PermissionError:
+        raise SystemExit(f"{hedef.name} başka bir programda açık. Dosyayı kapatıp komutu yeniden çalıştırın.")
 
 dosyalar = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=PROJE,
                           capture_output=True, check=True).stdout.decode("utf-8").split("\0")
@@ -31,9 +36,8 @@ with zipfile.ZipFile(T / "AKIS_prototip.zip", "w", zipfile.ZIP_DEFLATED, compres
                "GitHub deposundan indirilebilir: https://github.com/ademucar/Trafik-Analizi/tree/main/videolar\r\n"
                "Indirilen .mp4 dosyalari bu klasore konursa uygulamada ve araclar/genelleme_testi.py ile kullanilir.\r\n")
 
-shutil.copy(PROJE / "belgeler/PROJE_RAPORU.pdf", T / "AKIS_Proje_Raporu.pdf")
-shutil.copy(PROJE / "belgeler/AKIS_Sunum.pptx", T / "AKIS_Sunum.pptx")
-shutil.copy(PROJE / "ciktilar/trafik/isaretli_video.mp4", T / "AKIS_demo_video.mp4")
+kopyala(PROJE / "ciktilar/trafik/isaretli_video.mp4", T / "AKIS_demo_video.mp4")
+kopyala(PROJE / "belgeler/AKIS_Sunum.pptx", T / "AKIS_Sunum.pptx")
 
 not_metni = """AKIŞ: Akıllı Kamera ile İzleme ve Şerit Analizi
 Prototip teslim paketi
@@ -71,5 +75,6 @@ Altı genelleme testi videosu ve kodun tamamı GitHub'dadır:
 """
 (T / "OKUBENI.txt").write_bytes(not_metni.replace("\n", "\r\n").encode("utf-8-sig"))
 
+kopyala(PROJE / "belgeler/PROJE_RAPORU.pdf", T / "AKIS_Proje_Raporu.pdf")
 for f in sorted(T.iterdir()):
     print(f"{f.name:28s} {f.stat().st_size / 1e6:7.1f} MB")
