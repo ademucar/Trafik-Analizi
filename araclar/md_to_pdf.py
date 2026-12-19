@@ -65,7 +65,7 @@ figcaption { font-size: 10pt; margin-top: 4px; line-height: 1.3; }
 @page :first { @bottom-center { content: none; } }
 .kapak { padding-top: 4mm; text-align: center; }
 .kapak p { text-align: center; }
-.kapak > p:first-child { font-size: 11pt; letter-spacing: 3px; margin-bottom: 10mm; }
+.kapak > p:first-child { font-size: 11pt; margin-bottom: 10mm; }
 .kapak h1 { font-size: 22pt; line-height: 1.3; margin: 0; padding: 6mm 0 5mm; border-top: 2pt solid #000; }
 .kapak h1 + p { font-size: 13pt; font-style: italic; padding-bottom: 6mm; border-bottom: 0.75pt solid #000; margin-bottom: 9mm; }
 .kapak figure.sade { margin: 0 0 9mm; }

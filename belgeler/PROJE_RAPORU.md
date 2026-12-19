@@ -1,4 +1,4 @@
-**SEMBOLİK HESAPLAMA DERSİ**
+Kod deposu: https://github.com/ademucar/Trafik-Analizi
 
 # AKIŞ: Akıllı Kamera ile İzleme ve Şerit Analizi
 
@@ -15,7 +15,6 @@ Yapay zekâ destekli, video tabanlı otoyol trafik akışı, hız ve sürüş g�
 | Hazırlayan | Adem Uçar |
 | Öğrenci no | 821620241069 |
 | Teslim tarihi | 19 Aralık 2026 |
-| Kod deposu | https://github.com/ademucar/Trafik-Analizi |
 
 ---
 
