@@ -13,6 +13,8 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
+import time
 from pathlib import Path
 
 SATIR_ICI = re.compile(r"(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`|\$[^$]+\$|https?://[^\s|)]+)")
@@ -56,8 +58,11 @@ table.kunye td:first-child { font-weight: bold; }
 code { font: 10.5pt 'Courier New', monospace; }
 pre { font: 9.5pt/1.3 'Courier New', monospace; margin: 4px 0 12px 18px; white-space: pre-wrap; }
 blockquote { margin: 6px 36px 10px; }
+blockquote.akis { margin: 6px 0 10px; font-size: 9.2pt; text-align: center; white-space: nowrap; }
 figure { margin: 10px 0 14px; text-align: center; page-break-inside: avoid; }
 figure img { max-width: 100%; max-height: 100mm; }
+.yan-yana { display: flex; gap: 6mm; align-items: flex-end; justify-content: center; page-break-inside: avoid; }
+.yan-yana figure { flex: 1; } .yan-yana img { max-height: 75mm; }
 figcaption { font-size: 10pt; margin-top: 4px; line-height: 1.3; }
 .formul { text-align: center; font-style: italic; margin: 8px 0; }
 .sayfa-sonu { page-break-after: always; }
@@ -89,7 +94,7 @@ def satir_ici(metin: str) -> str:
         elif parca.startswith("*") and parca.endswith("*"):
             cikti.append(f"<i>{html.escape(parca[1:-1])}</i>")
         elif parca.startswith("http"):
-            cikti.append(f'<a href="{html.escape(parca)}">{html.escape(parca)}</a>')
+            cikti.append(f'<a href="{html.escape(parca)}">{html.escape(parca).replace("/", "/<wbr>")}</a>')
         else:
             cikti.append(html.escape(parca))
     return "".join(cikti)
@@ -124,6 +129,16 @@ def html_uret(md_yolu: Path) -> str:
             g.append(f"<h{min(seviye, 3)}>{satir_ici(s[seviye:].strip())}</h{min(seviye, 3)}>")
             i += 1
             continue
+        yan_yana = re.findall(r"!\[(.*?)\]\((.*?)\)", k)
+        if len(yan_yana) > 1:   # aynı satırdaki görseller yan yana dizilir
+            g.append('<div class="yan-yana">')
+            for aciklama, dosya in yan_yana:
+                sekil_no += 1
+                g.append(f'<figure><img src="{(md_yolu.parent / dosya).resolve().as_uri()}" alt="{html.escape(aciklama)}">'
+                         f"<figcaption><b>Şekil {sekil_no}.</b> {html.escape(aciklama)}</figcaption></figure>")
+            g.append("</div>")
+            i += 1
+            continue
         resim = re.match(r"!\[(.*?)\]\((.*?)\)", k)
         if resim:
             yol = (md_yolu.parent / resim.group(2)).resolve()
@@ -152,7 +167,9 @@ def html_uret(md_yolu: Path) -> str:
             g.append("</table>")
             continue
         if k.startswith(">"):
-            g.append(f"<blockquote>{satir_ici(k[1:].strip())}</blockquote>")
+            tek_satir = "→" in k and len(k) < 130   # kısa akış şeması tek satırda kalır
+            etiket = '<blockquote class="akis">' if tek_satir else "<blockquote>"
+            g.append(f"{etiket}{satir_ici(k[1:].strip())}</blockquote>")
             i += 1
             continue
         liste = re.match(r"^(\s*)([-*]|\d+\.)\s+(.*)", s)
@@ -206,10 +223,19 @@ def donustur(md_yolu: Path) -> Path:
     html_yolu = md_yolu.with_suffix(".html")
     pdf_yolu = md_yolu.with_suffix(".pdf")
     html_yolu.write_text(html_uret(md_yolu), encoding="utf-8")
-    subprocess.run([edge_bul(), "--headless", "--disable-gpu", "--no-pdf-header-footer",
-                    f"--print-to-pdf={pdf_yolu.resolve()}", html_yolu.resolve().as_uri()],
-                   check=True, timeout=120, capture_output=True)
-    html_yolu.unlink()
+    # Edge açıksa komut hemen döner ve dosya sonradan yazılır; ayrı profil kullanılır ve yeni dosya beklenir
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as gecici:
+        yeni = Path(gecici) / "cikti.pdf"
+        subprocess.run([edge_bul(), "--headless", "--disable-gpu", "--no-pdf-header-footer",
+                        f"--user-data-dir={Path(gecici) / 'profil'}", f"--print-to-pdf={yeni}",
+                        html_yolu.resolve().as_uri()], check=True, timeout=120, capture_output=True)
+        son = time.time() + 60
+        while time.time() < son and not (yeni.exists() and yeni.read_bytes()[-1024:].rstrip().endswith(b"%%EOF")):
+            time.sleep(0.5)
+        html_yolu.unlink()
+        if not yeni.exists():
+            raise SystemExit("PDF üretilemedi: Edge çıktı dosyasını yazmadı.")
+        shutil.copy(yeni, pdf_yolu)
     return pdf_yolu
 
 

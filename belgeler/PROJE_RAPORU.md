@@ -16,126 +16,96 @@ Yapay zekâ destekli, video tabanlı otoyol trafik akışı, hız ve sürüş g�
 
 ---
 
-# 1. Giriş
+# 1. Proje İsmi ve Kısa Adı
 
-## 1.1 Problem
+Projenin adı Yapay Zekâ Destekli Video Tabanlı Otoyol Trafik Akışı, Hız ve Sürüş Güvenliği Analiz Sistemi'dir. Kısa adı olan **AKIŞ**, “**A**kıllı **K**amera ile **İ**zleme ve **Ş**erit Analizi” ifadesinden gelir. Sistem bir yol videosundaki araçları sayar; hızlarını, şeritlerini, takip mesafelerini ve renklerini bulur, yolun trafik durumunu değerlendirir.
 
-Trafik mühendisliğinde bir yol kesiminin durumu akım (q, araç/saat), yoğunluk (k, araç/km) ve ortalama hız (v) ile ifade edilir. Bu üç büyüklük arasında $q = k \cdot v$ bağıntısı vardır ve hizmet düzeyi (A–F) yoğunluğa göre belirlenir.
+# 2. Proje Ekibi ve Görev Dağılımı
 
-Bu büyüklükler bugün çoğunlukla sayım istasyonları ve döngü dedektörleriyle ölçülür. Bu cihazların kurulumu pahalıdır ve yalnızca belirli noktalarda bulunurlar. Elle sayım uzun sürer ve hız ölçümüne imkân vermez. Navigasyon uygulamaları trafiği renklerle gösterir, ancak şerit bazında sayım ya da takip mesafesi gibi bilgiler vermez.
+Proje bireyseldir; bütün görevler Adem Uçar tarafından yürütülmüştür.
 
-Bu projeden önce hazırlanan basit bir programda her karedeki araç kutuları sayılıyordu. Bu yaklaşımda aynı araç her karede yeniden sayılır, ölçümler piksel cinsinden olduğu için hız ve yoğunluk hesaplanamaz, kamera oynadığında da elle çizilen bölgeler yolun dışına kayar. AKIŞ bu sorunları gidermek için geliştirilmiştir.
+| Görev | Sorumluluk |
+|---|---|
+| Veri toplama ve ön işleme | Videoların bulunması, görüntünün sabitlenmesi ve araçsız yol görüntüsünün çıkarılması |
+| Yapay zekâ ve matematiksel model | Araç tespiti ve takibi, otomatik kalibrasyon, hız ve trafik akış hesapları |
+| Arayüz geliştirme | Masaüstü uygulaması, komut satırı aracı ve işaretli çıktı videosu |
+| Test ve doğrulama | Birim testleri, yeni videolarla deneme ve model karşılaştırması |
 
-## 1.2 Amaç
+# 3. Proje Konusu ve Teknik Odak
 
-Projenin amacı, tek bir kamera videosundan metre cinsinden trafik ölçümleri üreten ve bu ölçümlerin güvenilir olup olmadığını kendisi kontrol eden bir sistem geliştirmektir. Bunun için üç hedef belirlenmiştir. Birincisi, kalibrasyonun kullanıcıdan nokta işaretlemesi veya videoya özel ayar istemeden yapılmasıdır. İkincisi, elde tutulan ve titreyen kameralarda da ölçüm çizgilerinin yol üzerinde sabit kalmasıdır. Üçüncüsü, her ölçümün bağımsız kontrollerden geçirilmesi ve şüpheli sonuçların kullanıcıya sorulmasıdır.
+Proje üç alana dayanır: bilgisayarlı görü, projektif geometri ve trafik akış teorisi. Şablonda istenen bileşenlerden üçü projede yer alır:
 
-## 1.3 Kapsam
+- Makine öğrenmesi: Araçlar YOLOv8n modeliyle bulunur, ByteTrack ile kareler boyunca izlenir.
+- Görüntü işleme: Kareler ORB, RANSAC ve Lucas–Kanade yöntemleriyle hizalanır; şerit çizgileri ve araç renkleri görüntüden çıkarılır.
+- Matematiksel modelleme: Piksel ile metre arasındaki ilişki, hızlar ve trafik akış büyüklükleri geometri, en küçük kareler ve $q = k \cdot v$ bağıntısıyla hesaplanır.
 
-Sistem, yola bakan bir kameradan çekilmiş otoyol ve ayrılmış yol videolarını hedefler; yol düz ya da geniş yarıçaplı virajlı olabilir. Plaka ve yüz tanıma yapılmaz, kimlik bilgisi saklanmaz. Kamera sabit ya da elde tutulan olmalıdır. Kavşaklar, keskin virajlar, gece görüntüleri ve sürekli ilerleyen (dron) kameralar kapsam dışındadır.
+# 4. Proje Fikri Nereden Geldi? (Problem ve İhtiyaç)
 
----
+Bir yolun durumu akım (q, araç/saat), yoğunluk (k, araç/km) ve ortalama hız (v) ile ifade edilir. Bu değerler çoğunlukla sayım istasyonları ve yola gömülü dedektörlerle ölçülür. Bu cihazlar pahalıdır ve yalnızca belirli noktalarda bulunur. Elle sayım uzun sürer ve hız ölçümüne imkân vermez. Navigasyon uygulamaları trafiği renklerle gösterir, ancak şerit bazında sayım ya da takip mesafesi vermez.
 
-# 2. Yöntem
+Proje fikri, daha önce hazırladığım basit bir programın eksiklerinden doğdu. Program her karedeki araç kutularını saydığı için aynı aracı defalarca sayıyordu. Ölçümler piksel cinsinden olduğundan hız ve yoğunluk hesaplanamıyordu. Kamera oynadığında da elle çizilen şerit bölgeleri yolun dışına kayıyordu.
 
-## 2.1 Sistem akışı
+# 5. Projenin Amacı, Hedef Kitlesi ve Kapsam Sınırı
 
-Sistem sırasıyla şu adımlardan oluşur: görüntü sabitleme, YOLOv8 ile araç tespiti ve ByteTrack ile takip, otomatik kalibrasyon (pikselden metreye dönüşüm), ölçümler (sayım, hız, şerit, takip aralığı, anomali ve renk), trafik akış modeli ($q = k \cdot v$, Greenshields, HCM), güven kontrolü ve kullanıcı incelemesi. Sonuçlar masaüstü uygulamasında gösterilir ve dosyalara yazılır.
+**Amaç.** Tek bir kamera videosundan, kullanıcıdan nokta işaretlemesi veya ayar istemeden, metre cinsinden trafik ölçümleri üretmek ve bu ölçümlerin güvenilir olup olmadığını denetlemektir.
 
-## 2.2 Görüntü sabitleme
+**Hedef kitle.** Belediyelerin ulaşım birimleri, yol işletmecileri, ulaştırma mühendisliği öğrencileri ve araştırmacılar ile trafik güvenliği eğitimi veren kurumlardır.
 
-Elde tutulan kamerada görüntü sürekli kayar; ana test videosunda kamera merkezinin referans kareye göre ortanca kayması 175 pikseldir. Her kare iki aşamada ilk kareye (referans kare) hizalanır:
+**Kapsam.** Gündüz ve kuru havada, sabit ya da elde tutulan kamerayla çekilmiş otoyol ve bölünmüş yol videoları analiz edilir. Bir videonun en fazla ilk 60 saniyesi işlenir.
 
-1. Kaba hizalama: ORB öznitelikleri eşleştirilir ve RANSAC ile homografi hesaplanır.
-2. İnce hizalama: Lucas–Kanade optik akışıyla alt piksel düzeltme yapılır.
+**Kapsam dışı.** Plaka ve yüz tanıma, ceza amaçlı hız ölçümü, kavşaklar, keskin virajlar, gece ve yağmur görüntüleri ile sürekli ilerleyen (dron) kameralar kapsam dışındadır.
 
-Eşleştirmeden önce iki karedeki araçlar YOLO kutularıyla maskelenir. Maskeleme yapılmadığında RANSAC, sıkışık trafikte hareket eden araç kuyruğunu kamera hareketi sanmaktadır: yoğun trafik videosunda maskesiz hizalamanın başarısı %20, maskeli hizalamanın başarısı %100 olmuştur.
+# 6. Özgün Değer ve Çalışma Mantığı (Sistem Akışı)
 
-Yalnızca dönen bir kamerada iki kare arasındaki ilişki bütün sahne için tek bir homografidir; bu durumda bütün sahne kullanılır ve uzaktaki sabit yapılar en kararlı öznitelikleri verir. Sistem analiz başlamadan referans kareyi beş saniye sonraki kareyle de karşılaştırır: görüntü ölçeği belirgin biçimde değişmişse kamera ilerliyor kabul edilir ve öznitelikler yalnızca yol yüzeyinden alınır, çünkü bu durumda yüksek nesneler paralaks nedeniyle yoldan farklı kayar. Bu sınırlama sabit kamerada uygulanmaz; ana videoda kareden kareye ortalama kaymayı 0,8 pikselden 3,6 piksele çıkarmaktadır.
+> Video → Sabitleme → Tespit, takip → Kalibrasyon → Ölçüm → Akış modeli → Güven kontrolü → Kullanıcı ekranı
 
-Ölçüm bölgesi yere bağlıdır. Kameranın 200 piksel kadar dönmesi sayım çizgisini görüntüde kaydırsa da çizgi yol üzerinde aynı yerde kalır; bölge görüntüye bağlı olsaydı aynı dönme sayım çizgisini yol üzerinde yaklaşık 35 m kaydırırdı. Uzaklıklar ilk karenin yol koordinatlarında tutulduğu için hızlar yere göre ölçülür.
+Projenin özgün yönleri, kalibrasyonun her videoda ayarsız yapılması, ölçümlerin iki ayrı hız hesabıyla denetlenmesi ve şüpheli sonuçların kullanıcı onayına sunulmasıdır.
 
-İki aşamalı yöntemle sayım çizgilerinin kareden kareye titremesi 9,2 pikselden 0,8 piksele inmiştir. Hizalama başarısız olursa son geçerli dönüşüm kullanılır ve ilgili pencere güvenilmez sayılır.
+**Görüntü sabitleme.** Her kare ilk kareye önce ORB ve RANSAC ile kaba, sonra Lucas–Kanade optik akışıyla ince olarak hizalanır. Araçlar hizalama sırasında maskelenir. Ana videoda kamera ortanca 175 piksel kaymasına rağmen sayım çizgilerinin titremesi 9,2 pikselden 0,8 piksele inmiştir.
 
-## 2.3 Tespit ve takip
-
-Araçlar COCO veri kümesiyle eğitilmiş YOLOv8n modeliyle bulunur (otomobil, motosiklet, otobüs, kamyon) ve ByteTrack ile kareler boyunca izlenir. Uzaktan ya da yüksekten çekilmiş videolarda araçlar küçük kaldığı için sistem birkaç örnek karede 640, 960 ve 1280 piksel çözünürlükleri dener ve belirgin biçimde daha çok araç bulan çözünürlüğü seçer. 50–60 kare/sn'lik videolar takip için gereksiz olduğundan yaklaşık 30 kare/sn'ye indirilir.
-
-## 2.4 Genel otomatik kalibrasyon
-
-Düz bir yol ve yuvarlanması sıfıra yakın bir kamera için görüntüdeki bir $(x, y)$ noktasının yol düzlemindeki karşılığı
+**Otomatik kalibrasyon.** Hizalanmış 31 karenin ortancası alınarak araçlar görüntüden silinir. Görüntüdeki bir $(x, y)$ noktasının yol üzerindeki yeri şu bağıntıyla bulunur:
 
 $$Z = \dfrac{K}{y - y_u}, \qquad X = L\,\dfrac{x - x_k}{y - y_u}$$
 
-ile verilir. Burada $(x_k, y_u)$ kaçış noktası, $Z$ kameradan uzaklık, $X$ yanal konumdur. Kalibrasyon bu dört parametreyi videodan bulur:
+Burada $Z$ kameradan uzaklık, $X$ yanal konum, $(x_k, y_u)$ ise yolun ufukta birleştiği kaçış noktasıdır. Bu nokta araç izlerinden ve şerit çizgilerinden bulunur. $L$, şerit genişliği 3,65 m kabul edilerek; $K$, kesikli çizgilerin tekrar aralığından hesaplanır. Bu aralık ülkeye göre değişir (ABD 12,19 m, İngiltere 9 m, Avrupa 12 m, Fransa 13 m, Almanya 18 m). Sistem uygun standardı sarı kenar çizgisine ve araçların serbest akış hızına bakarak seçer. Son adımda her şerit sınırı boyalı çizgi boyunca izlenir; virajlı yolda sınırlar eğri olarak çizilir.
 
-1. Araçsız yol görüntüsü: Hizalanmış 31 karenin piksel bazında ortancası alınarak araçlar görüntüden silinir. İlerleyen kamerada her piksel için yalnızca o pikseli gören kareler kullanılır.
-2. Kaçış noktası: Araç izlerinden geçen doğruların ortak kesişimi RANSAC ile bulunur ve şerit çizgisi parçalarıyla inceltilir. Sıkışık trafikte araçlar birbirini örttüğü için izler kayar; bu durumda şerit çizgileri yakın bir noktayı en az üç kat daha güçlü destekliyorsa kaçış noktası çizgilerden alınır.
-3. Trafik yönü: Kaçış noktasının iki yanındaki araçların kameraya yaklaşıp uzaklaşmasından trafiğin sağdan mı soldan mı aktığı belirlenir; İngiltere'deki soldan akan trafik de bu yolla bulunur.
-4. Şeritler ve yanal ölçek (L): Kaçış noktasından çıkan ışınlar boyunca çizgi şiddeti profili çıkarılır. Yanal konum $(x-x_k)/(y-y_u)$ ile orantılı olduğundan şerit çizgileri bu eksende eşit aralıklıdır. Her taşıt yolu için iç kenardan başlayan eşit aralıklı bir çizgi dizisi aranır ve iki ölçüte göre puanlanır: dizinin boyalı çizgilere oturması ve araçların şeritlerin ortasından geçmesi. Parlak bir bariyerin soluk şerit çizgilerinden ağır basmaması için çizgi puanı doyumlu tutulur. Şerit sayısı en az iki aracın geçtiği şeritlerden bulunur; en dıştaki araçlı şeridin çizgisi kesikliyse ötesinde bir şerit daha olduğu kabul edilir. $L$, 3,65 m şerit genişliğinden hesaplanır.
-5. Boyuna ölçek (K): Kesikli şerit çizgilerinin tekrar periyodundan bulunur; puanlama, periyodun iki katının yanlışlıkla seçilmesine karşı dayanıklıdır. Kesikli çizgi ölçüleri ülkeden ülkeye değiştiği için (ABD 12,19 m, İngiltere 9 m, Avrupa 12 m, Fransa 13 m, Almanya 18 m) sarı kenar çizgisi varsa ABD standardı, yoksa araçların serbest akış hızını en makul yapan standart seçilir.
-   Periyot yalnızca fiziksel olarak mümkün aralıkta aranır. İğne deliği kamera modelinde odak uzaklığı $f$ (piksel) ve görüntü yüksekliği $h$ için $K = L\sqrt{f^2 + (h/2 - y_u)^2}$ bağıntısı geçerlidir; yatay görüş açısı 19°–110° arasında tutularak $K$ sınırlanır. Görüntüde hiç kesikli çizgi bulunamazsa ölçek bu bağıntıdan 60° görüş açısı varsayılarak kestirilir; bu durumda hızlar yalnızca kaba göstergedir ve kalibrasyon güveni düşük bildirilir.
-6. Ölçüm aralığı: Sayım çizgisi ve yoğunluk bölgesi, araçların en güvenilir görüldüğü uzaklıklara otomatik yerleştirilir.
-7. Viraj: Sabit yarıçaplı ($R$) bir virajda şerit çizgileri yolda $X = X_0 + Z^2/(2R)$ eğrileridir; görüntüde bu, her çizgiye aynı $c/(y - y_u)$ yatay kaymasının eklenmesi anlamına gelir ($c = K^2 / (2RL)$). Şerit çizgileri kameradan uzağa doğru bant bant izlenir ve $x = x_k + s_j (y - y_u) + c/(y - y_u)$ modeli dayanıklı en küçük karelerle uydurulur ($x_k$ ve $c$ ortak, $s_j$ çizgiye özgü). Düz yolda yapay bir eğri uydurulmaması için viraj, ancak ortanca hatayı en az %40 azaltıyor ve en uzak noktada en az bir şerit genişliği kadar kayma veriyorsa kabul edilir. Viraj bulunursa görüntü ve araç izleri bu kayma çıkarılarak düzeltilir ve 4–6. adımlar yinelenir.
-8. Çizgiye oturtma: Gerçek yolda şeritler her zaman eşit genişlikte değildir. Bu nedenle her şerit sınırı, modelin öngördüğü yerden başlanarak araçsız görüntüde boyalı çizgi boyunca ayrı ayrı izlenir ve aykırı noktalara dayanıklı (Huber ağırlıklı) bir eğri uydurulur. İzlenen çizgi yalnızca modelden belirgin biçimde daha fazla boya üzerinden geçiyorsa ve komşu sınırı kesmiyorsa kabul edilir. Araçların şerit ataması bu sınırlara göre yapılır.
+**Ölçümler.** Her araç sayım çizgisini geçtiğinde bir kez sayılır. Hız, aracın yoldaki konumunun zamana göre doğrusal regresyonundan bulunur. Şerit, takip aralığı, şerit değiştirme, ters yön ve duran araç da aynı izlerden çıkarılır. Araç rengi asfaltın parlaklığına göre değerlendirilir ve aracın göründüğü karelerde oylanır; oylar dağınıksa sonuç “belirsiz” bırakılır.
 
-Kalibrasyon kendi güven düzeyini (yüksek, orta, düşük) ve dayanaklarını raporlar. Örneğin trafik akmıyorsa kesikli çizgi standardı hızdan seçilemez ve güven düşük bildirilir.
+**Trafik akış modeli ve güven kontrolü.** Her 15 saniyelik pencerede akım, yoğunluk, hizmet düzeyi (HCM, A–F) ve Greenshields modeli hesaplanır. Ortalama hız hem $v = q/k$ bağıntısından hem araç izlerinden bulunur. Pencere; sabitleme başarısı, kamera hareketi, araç sayısı, makul hız aralığı, iki hızın uyumu ve araç yönü açısından denetlenir. Kontrolden geçemeyen pencereler kullanıcıya gösterilir.
 
-![Ana test videosunda otomatik kalibrasyon: kaçış noktası, şerit sınırları ve metre çizgileri](gorseller/kalibrasyon.jpg)
+![Otomatik kalibrasyon sonucu](gorseller/kalibrasyon.jpg) ![İşaretli video karesi](gorseller/isaretli_kare_14s.jpg)
 
-## 2.5 Ölçümler
+# 7. Proje İçin Neler Gerekli? (Veri, Araçlar ve Etik Sınırlar)
 
-- Sayım: Her araç, metre cinsinden tanımlı sanal çizgiyi geçtiğinde bir kez sayılır. Titreşim nedeniyle çizginin iki yanında gidip gelen bir araç çift sayılmaz.
-- Hız: Aracın yol düzlemindeki izinden doğrusal regresyonla ölçülür.
-- Şerit: Aracın yanal konumunun ortancasından bulunur; şerit değiştirme, araç yeni şeritte belirli bir süre kaldığında kabul edilir.
-- Takip aralığı: Aynı şeritte art arda geçen iki aracın zaman farkıdır; 2 saniyeden kısa aralıklar güvenlik göstergesi olarak raporlanır.
-- Anomaliler: Ters yön (aracın hareketi bulunduğu taşıt yolunun yönüyle çelişirse) ve duran araç.
-- Renk: Asfalt renksiz kabul edilerek her karede ışık dengesi düzeltilir ve yalnızca aracın gövde bölgesine bakılır. Beyaz, gri ve siyah kararı gövde parlaklığının (CIE Lab L) aynı karedeki asfalt parlaklığına oranıyla verilir; böylece eşikler videonun ışığına uyum sağlar. Yüksek açıdan çekimde tavan ve camlar gökyüzünü yansıttığı için araçlar mavimsi görünebilir; bu kayma, videodaki araçların ortanca renk tonu çıkarılarak giderilir. Renk, aracın görüldüğü bütün uygun karelerde oylanır; oylar yetersiz veya dağınıksa sonuç “belirsiz” olarak bırakılır ve renk işaretli videoda hızın yanında gösterilir. Eşikler, beş videodan 114 araç görüntüsünün geliştirici tarafından gözle etiketlenmesiyle ayarlanmıştır. Bu etiketler ayar verisi olduğundan doğruluk ölçümü olarak kullanılmamıştır.
+**Yazılım ve modeller.** Python, YOLOv8n, ByteTrack, OpenCV, NumPy, pandas ve Tkinter kullanılmıştır. Hepsi ücretsizdir ve sistem ekran kartı olmadan çalışır. Kod Git ile yönetilir. Veritabanı yerine CSV ve JSON dosyaları kullanılır.
 
-## 2.6 Trafik akış modeli
+**Veri kaynağı.** Ana test videosu 60 saniyelik, 1920×1080 çözünürlüklü, yön başına dört şeritli bir otoyol görüntüsüdür. Yeni videolarla deneme için Pexels sitesinden ücretsiz lisanslı altı video alınmıştır. YOLOv8n, COCO veri kümesiyle eğitilmiş hazır ağırlıklarla kullanılmış, yeniden eğitilmemiştir.
 
-Her yön ve her 15 saniyelik pencere için:
+**Etik ve KVKK.** Sistem plaka veya yüz tanımaz, kimlik bilgisi saklamaz. İşaretli videoda yakın araçların plaka bölgesi bulanıklaştırılır. Uygulamada sonuçların yapay zekâ tahmini olduğu, resmî ölçüm veya hukuki delil yerine kullanılamayacağı belirtilir.
 
-- Akım: q = BAE · 3600 / (T · n); T pencere süresi (sn), n şerit sayısıdır. Ağır taşıtlar HCM'ye göre 2,0 binek araç eşdeğeri (BAE) sayılır.
-- Yoğunluk: $k$ = ölçüm bölgesindeki ortalama araç sayısı / (bölge uzunluğu × şerit sayısı).
-- Ortalama hız iki bağımsız yoldan: (a) $v = q/k$ (Edie), (b) araç izlerinden ölçülen hızların ortalaması.
-- Hizmet düzeyi: HCM temel otoyol kesimi yoğunluk eşikleriyle A–F.
-- Greenshields modeli: Hız–yoğunluk ilişkisi en küçük kareler ile uydurulur; serbest akış hızı, sıkışma yoğunluğu ve kapasite tahmin edilir.
+# 8. Yapılacak Faaliyetler (Temel İş Paketleri)
 
-## 2.7 Güven kontrolü ve insan incelemesi
+- **İP-1 Hazırlık ve Veri:** Problem tanımlanmış, benzer yöntemler incelenmiş, videolar toplanmış ve sistemin yapısı çizilmiştir.
+- **İP-2 Çekirdek Model:** Görüntü sabitleme, araç tespiti ve takibi, otomatik kalibrasyon, hız ve renk ölçümü ile trafik akış modeli kodlanmıştır.
+- **İP-3 Arayüz ve Entegrasyon:** Bütün adımlar tek bir masaüstü uygulamasında birleştirilmiştir. Kullanıcı video seçer, analizi canlı izler, sonuçları ve incelenecek pencereleri aynı ekranda görür (Şekil 3).
+- **İP-4 Pilot Test ve Değerlendirme:** Sistem 17 durumda denenmiştir: ana video, altı yeni video, farklı biçim ve çözünürlükte altı video (4K, 640×360, dikey, `.mov`, `.avi`, 8 saniyelik) ve dört geçersiz girdi. Geçerli videoların hepsi işlenmiş, geçersiz girdilerde anlaşılır bir hata mesajı verilmiştir.
 
-Her pencere altı kontrolden geçer: görüntü sabitleme başarısı, kamera hareket hızı, örneklem büyüklüğü, makul hız aralığı, iki bağımsız hız tahmininin tutarlılığı ve araç hareketi ile taşıt yolu yönünün tutarlılığı. Kontrolden geçemeyen pencereler model kalibrasyonuna katılmaz ve uygulamada insan onayına sunulur. Otomatik yorumlar kural tabanlıdır; her cümle ölçülen bir sayıya dayanır.
+![Masaüstü uygulamasının sonuç ekranı](gorseller/uygulama.png)
 
----
+# 9. Proje Takvimi ve Risk Planı (B Planı)
 
-# 3. Uygulama
+Proje 8 hafta olarak planlanmıştır; haftalık ayrıntı Bölüm 11'deki tabloda verilmiştir. Projeyi durdurabilecek en önemli iki teknik risk ve bunlara karşı hazırlanan B planları şöyledir:
 
-Sistem Python ile yazılmış modüler bir pakettir (`akis/`). Bütün bileşenler açık kaynaktır ve yalnızca CPU ile çalışır.
+| Risk | Alınan önlem | B planı |
+|---|---|---|
+| Kamera hareketinin ölçüm çizgilerini kaydırması | Her kare iki aşamada ilk kareye hizalanır. | Hizalama başarısız olursa son geçerli dönüşüm kullanılır ve pencere kullanıcı incelemesine düşer. |
+| Otomatik kalibrasyonun yanlış ölçek bulması | Çizgi standardı videodan seçilir, iki hız hesabı karşılaştırılır. | Güven düşük bildirilir; kesikli çizgi aralığı veya kalibrasyon dosyası elle verilebilir. |
 
-| Modül | Görevi |
-|---|---|
-| `kamera.py` | İki aşamalı görüntü sabitleme, araç maskeleme |
-| `genel_kalibrasyon.py` | Her videoda ayarsız kalibrasyon: kaçış noktası, yön, şerit, ölçek, ölçüm aralığı |
-| `kalibrasyon.py` | Yol düzlemi modeli, arka plan modeli, kesikli çizgi periyodu |
-| `sayim.py` | İz yönetimi: geçiş, hız, şerit, şerit değiştirme, ters yön, duran araç |
-| `renk.py` | Videonun ışığına ve renk kaymasına göre ayarlanan, iz boyunca oylamalı renk tanıma |
-| `trafik_modeli.py` | q–k–v bağıntıları, HCM hizmet düzeyi, Greenshields |
-| `ozet.py`, `rapor.py` | Pencere özetleri, güven kontrolü, kural tabanlı yorum |
-| `analizci.py` | Uçtan uca video işleme hattı |
+# 10. Beklenen Çıktılar ve Gelecek Potansiyeli
 
-Kullanıcı sistemi iki yoldan çalıştırabilir: masaüstü uygulaması (`uygulama.py`) ya da komut satırı (`analiz.py`). Uygulama bilgisayarda çalışır, tarayıcı veya internet gerektirmez. Kullanıcı bir video seçer; analiz sırasında işaretli kareler pencerede görünür. Analiz bitince yön bazında araç sayısı, hız, yoğunluk, akım ve hizmet düzeyi, şeritlere göre araç sayıları, renk dağılımı ve otomatik yorum gösterilir. Güven kontrolünden geçemeyen pencereler aynı ekranda listelenir; kullanıcı her birini onaylar ya da reddeder ve kararlar `inceleme.csv` dosyasına yazılır. İşaretli çıktı videosunda yakın araçların plaka bölgesi bulanıklaştırılır.
+**Çıktılar.** Çalışan masaüstü uygulaması, kaynak kod deposu, işaretli demo videosu, test raporu ve sunum hazırlanmıştır. Kod deposunun adresi Ek A'da verilmiştir.
 
-![Masaüstü uygulamasının sonuç ekranı: işaretli video karesi, yön bazında sonuçlar ve şeritlere göre araç sayıları](gorseller/uygulama.png)
-
-![İşaretli video karesi: hız, şerit ve renk etiketleri, sayım çizgileri, kuşbakışı harita](gorseller/isaretli_kare_14s.jpg)
-
----
-
-# 4. Bulgular
-
-## 4.1 Ana test videosu
-
-60 saniyelik, 1920×1080 çözünürlüklü, elde tutulan kamerayla çekilmiş, iki yönlü ve yön başına dört şeritli otoyol videosu (1798 kare) kullanılmıştır. Sistem bir videonun en fazla ilk 60 saniyesini analiz eder; ana test videosu da bu süreye göre hazırlanmıştır.
+**Ana video sonuçları.** 60 saniyede 134 araç sayılmıştır. 133 aracın rengine karar verilmiştir (siyah %61, gri/gümüş %19, beyaz %13, kırmızı %8). Dört şerit değiştirme bulunmuş, ters yön veya duran araç görülmemiştir.
 
 | Gösterge | Gelen yön | Giden yön |
 |---|---|---|
@@ -143,92 +113,63 @@ Kullanıcı sistemi iki yoldan çalıştırabilir: masaüstü uygulaması (`uygu
 | Akım (BAE/sa/şerit) | 915 | 1185 |
 | Yoğunluk (BAE/km/şerit) | 8,5 | 10,9 |
 | Hizmet düzeyi (HCM) | B | B |
-| Ortalama hız / v85 (km/sa) | 105 / 115 | 99 / 109 |
-| 113 km/sa sınırını aşan | %22 | %7 |
+| Ortalama hız / 85. yüzdelik hız (km/sa) | 105 / 115 | 99 / 109 |
 | 2 saniyeden kısa takip | %32 | %40 |
 
-Ayrıca 4 şerit değiştirme tespit edilmiş, ters yön ve duran araç olayı görülmemiştir. 134 aracın 133'ünde renge karar verilmiştir (siyah %61, gri/gümüş %19, beyaz %13, kırmızı %8). Ana videoda asfalt çok açık ve araçların çoğu gölgeli yanlarından görüldüğü için koyu gri araçların bir kısmı siyaha kayar (bkz. Bölüm 5). Araç izlerinin yol düzlemindeki görünümünde sekiz şeridin düz kolonlar halinde çıkması kalibrasyonun doğru olduğunu göstermektedir.
+BAE, binek araç eşdeğeridir; ağır taşıtlar 2,0 binek araç sayılır. Şekil 4'te sekiz şeridin düz sütunlar halinde çıkması kalibrasyonu destekler. Şekil 5'te iki ayrı hız hesabı ortalama %6,8 farkla uyuşmaktadır.
 
-![Araç izlerinin yol düzlemindeki görünümü](gorseller/kusbakisi_izler.png)
+![Araç izlerinin yol düzlemindeki görünümü](gorseller/kusbakisi_izler.png) ![İki ayrı hız hesabının karşılaştırması](gorseller/hiz_tutarliligi.png)
 
-## 4.2 Ölçümlerin iç tutarlılığı
+**Yeni videolar.** Geliştirmede kullanılmayan altı video hiçbir ayar yapılmadan analiz edilmiştir.
 
-- İki bağımsız hız tahmini ($v = q/k$ ve araç izleri) 8 pencerede ortalama %6,8 farkla uyuşmuştur (hedef ≤ %15); en büyük fark %11,1'dir. Pencerelerin hepsi güven kontrolünden geçmiştir.
-- Poisson modeli: Ölçülen 2 saniyeden kısa takip oranları (%32 / %40), serbest akışta beklenen Poisson dağılımının öngörüsüne (%39 / %46) yakındır.
-- Kalibrasyon tekrarlanabilirliği: Video dört ayrık parçaya bölünüp her parça bağımsız kalibre edildiğinde parametrelerin göreli standart sapması en çok %0,7'dir.
-
-![İki bağımsız hız tahmininin karşılaştırması](gorseller/hiz_tutarliligi.png)
-
-## 4.3 Genelleme testi: hiç görülmemiş videolar
-
-Sistemin yalnızca geliştirildiği videoya uymadığını göstermek için geliştirmede hiç kullanılmamış altı video seçilmiştir (Pexels, ücretsiz lisans). Hiçbir videoya ayar yapılmamış, ülke veya şerit bilgisi verilmemiştir.
-
-| Video | Bulunan trafik yönü | Kalibrasyon güveni | Gelen / giden | Ortanca hız (km/sa) |
+| Video | Trafik yönü | Güven | Gelen / giden | Ortanca hız (km/sa) |
 |---|---|---|---|---|
-| İngiltere, köprüden | soldan akan | orta | 25 / 10 | 104 |
-| Avrupa, köprüden (virajlı) | sağdan akan | orta | 9 / 11 | 96 |
-| Avrupa, elde çekim | sağdan akan | orta | 21 / 0 | 109 |
-| Almanya, köprüden yandan çekim | sağdan akan | orta | 22 / 23 | 129 |
-| İngiltere, sıkışık trafik | soldan akan | orta | 50 / 38 | 6 (dur-kalk) |
-| ABD, üstgeçitten dik açı | sağdan akan | düşük | 14 / 0 | 15 (hatalı) |
+| İngiltere, köprüden | soldan | orta | 25 / 10 | 104 |
+| Avrupa, virajlı yol | sağdan | orta | 9 / 11 | 96 |
+| Avrupa, elde çekim | sağdan | orta | 21 / 0 | 109 |
+| Almanya, köprüden yandan | sağdan | orta | 22 / 23 | 129 |
+| İngiltere, sıkışık trafik | soldan | orta | 50 / 38 | 6 (dur-kalk) |
+| ABD, üstgeçitten dik açı | sağdan | düşük | 14 / 0 | 15 (hatalı) |
 
-Trafik yönü altı videonun hepsinde doğru bulunmuştur. Virajlı Avrupa otoyolunda sistem virajı kendisi bulmuş ve şeritleri eğri olarak yerleştirmiştir. Köprüden sabit çekimlerde ortanca hızlar 96–109 km/sa arasındadır; İngiltere videosunda dış şeritteki kamyonlar yaklaşık 90 km/sa ölçülmüştür ve bu değer o ülkedeki kamyon hız sınırlayıcısıyla uyumludur. Almanya videosunda sistem kesikli çizgi ölçüsü olarak Alman otoyollarının 18 m'lik standardını kendiliğinden seçmiş, genel hız sınırı olmayan bu yolda ortanca hız 129 km/sa ölçülmüştür. Görüntü sabitleme videoların hepsinde karelerin en az %97'sinde başarılıdır.
+Trafik yönü altı videoda da doğru bulunmuştur. Son iki videoda hız güvenilir biçimde ölçülememiştir: sıkışık trafikte çizgi standardı hızdan seçilememiş, dik açılı videoda ise yeterli kesikli çizgi görünmemiştir. Sistem bu iki videoda bütün pencereleri güvenilmez olarak işaretlemiştir.
 
-İki videoda hız güvenilir biçimde ölçülememiştir. Kameranın üstgeçitten yola neredeyse dik baktığı ABD videosunda şerit sınırları boyalı çizgilerin üzerine doğru yerleşmiş, ancak görüntüde ölçek için yeterli kesikli çizgi bulunmadığından hızlar gerçeğin çok altında çıkmıştır. Sıkışık trafik videosunda ise araçlar dur-kalk ilerlediği için kesikli çizgi standardı hızdan seçilememiştir. Her iki videoda da kalibrasyon güveni düşük ya da hiçbir pencere güven kontrolünden geçmemiştir; sistem güvenle ölçemediği sonuçları kendisi işaretlemiştir.
+![Altı yeni videonun otomatik kalibrasyonu](gorseller/genelleme_kalibrasyon.jpg)
 
-Sistem ayrıca farklı biçim ve kalitedeki videolarla denenmiştir: 4K (3840×2160), düşük çözünürlüklü (640×360), dikey telefon görüntüsü, `.mov` ve eski MPEG-4 kodlu `.avi` dosyaları ile 8 saniyelik kısa bir video. Bu videoların hepsi hatasız işlenmiş ve ortalama hızlar 89–122 km/sa arasında çıkmıştır; 15 saniyelik 4K video yaklaşık iki dakikada analiz edilmiştir. Okunamayan dosyalarda ve 5 saniyeden kısa videolarda analiz başlamadan, araç akışı olmayan görüntülerde ise kalibrasyon aşamasında anlaşılır bir mesajla durur.
-
-![Altı videonun otomatik kalibrasyonu (yeşil: şerit sınırları, mor: metre çizgileri)](gorseller/genelleme_kalibrasyon.jpg)
-
-## 4.4 Model karşılaştırması
-
-Her test videosunun her saniyesinden bir karede, YOLOv8n, YOLOv8s ve YOLOv8m modellerinin bulduğu araç kutuları en büyük model olan YOLOv8x'in (1280 piksel) kutularıyla eşleştirilmiştir (IoU ≥ 0,5). Referans bir insan etiketi değildir; küçük modellerin büyük modele göre neyi kaçırdığını gösterir.
-
-| Model | Ortalama F1 | Kare başına süre (CPU) |
-|---|---|---|
-| YOLOv8n | 0,81 | 0,27 sn |
-| YOLOv8s | 0,85 | 0,64 sn |
-| YOLOv8m | 0,86 | 1,38 sn |
-
-YOLOv8m, YOLOv8n'den yaklaşık beş kat yavaştır, ancak F1 değeri yalnızca 0,05 daha yüksektir. Sistem varsayılan olarak hızlı YOLOv8n ile çalışır; model `--model` seçeneğiyle değiştirilebilir.
-
-## 4.5 Başarı ölçütleri
+**Başarı ölçütleri.** Yedi ölçütün altısı karşılanmış, işlem hızı kısmen karşılanmıştır.
 
 | Ölçüt | Hedef | Sonuç | Durum |
 |---|---|---|---|
-| Araç tespit doğruluğu (F1) | ≥ 0,75 | 0,81 (YOLOv8n), 0,86 (YOLOv8m) | Karşılandı |
-| Genelleme (6 yeni video) | ayarsız çalışma, doğru yön | 6 / 6 çalıştı, yön 6 / 6 doğru | Karşılandı |
-| İki hız tahmininin uyumu | ≤ %15 | %6,8 | Karşılandı |
+| Araç tespiti (F1, YOLOv8x'e göre) | ≥ 0,75 | 0,81 | Karşılandı |
+| Yeni videolarda ayarsız çalışma | doğru yön | 6 / 6 | Karşılandı |
+| İki hız hesabının farkı | ≤ %15 | %6,8 | Karşılandı |
 | Görüntü sabitleme başarısı | ≥ %95 | %100 | Karşılandı |
-| Kalibrasyon tekrarlanabilirliği | ≤ %5 | en çok %0,7 | Karşılandı |
+| Kalibrasyonun tekrarlanabilirliği | ≤ %5 | en çok %0,7 | Karşılandı |
 | Birim testleri | %100 | 76 / 76 | Karşılandı |
-| İşlem hızı (CPU, ana video) | ≥ 10 kare/sn | 640 pikselde ≈10 kare/sn; otomatik seçilen 1280 pikselde 6,7 kare/sn | Kısmen |
+| İşlem hızı (CPU) | ≥ 10 kare/sn | 640 pikselde ≈10, 1280 pikselde 6,7 | Kısmen |
 
----
+**Sınırlılıklar.** Sonuçlar insan sayımıyla karşılaştırılmamıştır. F1 değeri insan etiketine değil, daha büyük bir modele göre hesaplanmıştır. Gölgedeki koyu gri, bordo ve lacivert araçlar siyah olarak sınıflanabilir. Yokuşlu ve yönü değişen virajlı yollarda ölçüm güvenilir değildir.
 
-# 5. Tartışma ve sınırlılıklar
+**Gelecek potansiyeli.** Proje, düşük maliyetli trafik verisi toplama konusuyla TÜBİTAK 2209-A programına başvurmaya uygundur. Bunun için ilk adımlar Türkiye yollarından video toplamak, sonuçları insan sayımıyla karşılaştırmak ve gece ile yağmur koşullarını eklemektir. Canlı yayın desteği eklenirse sistem belediye kameralarıyla da denenebilir.
 
-- Yol geometrisi: Model düz zeminli, düz ya da sabit yarıçaplı virajlı yol varsayar. Avrupa otoyolu videosunda viraj otomatik bulunur ve şeritler eğri çizilir. Yönü değişen (S biçimli) virajlar ve görüntü kenarında genişleyen şeritler bu modelin dışındadır. Viraj eğriliği uzaklık ölçümüne yansıtılmaz; geniş yarıçaplı virajlarda bu etki küçüktür. Yokuşlarda kalibrasyon güvenilmezdir.
-- Ölçek seçimi: Sarı kenar çizgisi yoksa kesikli çizgi standardı serbest akış hızına göre seçilir. Sıkışık trafikte bu ipucu zayıftır; yanlış standart seçilirse (örneğin 9 m yerine 12 m) hızlar üçte bir oranında yanlış çıkar. Sistem bu durumu düşük güvenle bildirir. Gerekirse periyot `--kesikli-periyot` ile verilebilir.
-- Kamera açısı: Kamera yola çok dik ve yakından baktığında görüntüde birkaç kesikli çizgi kalır ve ölçek bulunamaz; şeritler doğru çizilse de hızlar güvenilmezdir. Sürekli ilerleyen kameralar (dron) kapsam dışındadır.
-- Uzak ve örtülen araçlar: Uzaktaki araçlar birkaç piksele iner; yan yana giden araçlarda kısa süreli iz kaybı olabilir.
-- Sınıf ve renk: COCO modeli pikap ve SUV'leri zaman zaman kamyon sanır. Gümüş–beyaz ve koyu gri–siyah ayrımı ışığa duyarlıdır. Uzaktan ve gölgeli yandan görülen bordo ve lacivert araçlar siyah olarak sınıflanabilir. Asfaltın çok açık olduğu videolarda (ana video) gölgedeki koyu gri araçlar siyah olarak sınıflanabilir; bu ayrım gözle etiketlemede de her zaman net değildir.
-- Doğrulama: Bu dönem insanla kör sayım ve renk etiketlemesi yapılmamıştır. Doğruluk, model karşılaştırması, iki bağımsız hız tahmini ve genelleme testiyle değerlendirilmiştir. Bu ölçümler gelecek çalışmaya bırakılmıştır.
-- Etik: Sistem plaka veya yüz tanımaz, kimlik saklamaz. Bütün çıktılar yapay zekâ tahminidir; resmî ölçüm veya hukuki delil değildir.
+# 11. Proje Takvimi ve İş Paketi Tablosu
 
----
+| Dönem | İş paketi | Temel faaliyetler | Somut çıktı |
+|---|---|---|---|
+| 1–2. hafta | İP-1: Fikir, kapsam ve veri | Problem tanımı, benzer yöntemler, video seçimi, sabitleme ve kalibrasyon denemeleri | Öneri formu, kalibrasyon dosyası |
+| 3–5. hafta | İP-2: Matematiksel model ve yapay zekâ | Tespit, takip, sayım, hız, şerit, trafik akış modeli, güven kontrolü | Komut satırında çalışan çekirdek model |
+| 6. hafta | İP-3: Arayüz ve entegrasyon | Masaüstü uygulaması, işaretli video | Kullanılabilir prototip |
+| 7. hafta | İP-4: Pilot test ve iyileştirme | Yeni videolarla deneme, model karşılaştırması, hata analizi | Test bulguları, iyileştirilmiş sürüm |
+| 8. hafta | Kapanış ve sunum | Rapor, kod belgeleri ve sunumun hazırlanması | Nihai prototip, kod deposu, sunum |
 
-# 6. Sonuç ve gelecek çalışmalar
+# 12. Teslim Öncesi Öz-Kontrol Listesi
 
-AKIŞ, sıradan bir kamera videosundan ek donanım ve elle ölçüm olmadan metre cinsinden trafik ölçümleri üretmektedir. Kalibrasyonun her videoda otomatik yapılması, kamera hareketine karşı görüntü sabitleme ve ölçümlerin iki ayrı hız tahminiyle kontrol edilmesi projenin özgün kısımlarıdır. Ana videoda işlem hızı dışındaki ölçütler karşılanmış, işlem hızı kısmen karşılanmıştır. Sistem farklı ülkelerden videolarda da ayar yapılmadan çalışmış ve güvenle ölçemediği durumları işaretlemiştir. Bununla birlikte sonuçlar insanla yapılmış bir sayımla karşılaştırılmamıştır; bu, gelecek çalışmaların ilk adımıdır.
-
-Gelecek çalışmalar:
-
-- Türkiye yol işaretleme standartlarına uyarlama ve Türkiye yollarından toplanan videolarla deneme.
-- İnsanla kör sayım ve renk etiketlemesiyle doğruluk ölçümü.
-- Yönü değişen virajlar için daha esnek (parçalı) yol modeli; kesikli çizgi görünmeyen dik açılı çekimlerde ölçeğin araç boyutlarından kestirilmesi.
-- Canlı yayın (RTSP) desteği ve çok kameralı kesit analizi.
-- TÜBİTAK 2209-A ve TEKNOFEST Ulaşımda Yapay Zekâ başvuruları.
+| Soru | Projedeki karşılığı |
+|---|---|
+| Gerçekçilik | Bütün araçlar ve videolar ücretsizdir, ek donanım gerekmez. Prototip çalışır durumdadır. |
+| Analitik ve yapay zekâ katkısı | Derin öğrenmeyle araç tespiti, projektif geometriyle kalibrasyon, regresyon ve trafik akış modeli vardır. |
+| İnsan kontrolü ve etik | Altı güven kontrolü ve kullanıcı onayı bulunur. Kimlik bilgisi işlenmez, plakalar bulanıklaştırılır. |
+| Ölçülebilirlik | Yedi başarı ölçütü tanımlanmış ve ölçülmüştür (Bölüm 10). |
+| Sürdürülebilirlik | Kod modüler ve testlidir; proje TÜBİTAK 2209-A başvurusuna taşınabilir. |
 
 ---
 
@@ -244,16 +185,15 @@ Gelecek çalışmalar:
 8. Fischler, M. A., Bolles, R. C. *Random Sample Consensus*, Communications of the ACM, 1981.
 9. Federal Highway Administration. *Manual on Uniform Traffic Control Devices (MUTCD)*.
 
-# Ek A. Kurulum ve çalıştırma
+# Ek A. Kurulum ve Çalıştırma
+
+Windows'ta proje klasöründeki `BASLAT.bat` dosyasına çift tıklamak gerekli kütüphaneleri kurar ve masaüstü uygulamasını açar. Bilgisayarda Python kurulu olmalıdır. İnternet yalnızca ilk kurulumda gerekir. Komut satırından kullanım:
 
 ```
 pip install -r requirements.txt
-python uygulama.py                               # masaüstü uygulaması
-python analiz.py                                 # ana video, komut satırı
-python analiz.py videolar/ingiltere_otoyol_b.mp4 # başka bir video
-python -m pytest testler                         # birim testleri
-python araclar/genelleme_testi.py                # altı test videosu, model karşılaştırması
-python araclar/degerlendir.py                    # test raporu
+python uygulama.py            # masaüstü uygulaması
+python analiz.py video.mp4    # seçilen videonun analizi
+python -m pytest testler      # birim testleri
 ```
 
-Windows'ta proje klasöründeki `BASLAT.bat` dosyasına çift tıklamak gerekli kütüphaneleri kurar ve masaüstü uygulamasını açar; tarayıcı ya da internet bağlantısı gerekmez (internet yalnızca ilk kurulumda kütüphaneler için gerekir). Bütün kaynak kod, test videoları ve belgeler https://github.com/ademucar/Trafik-Analizi adresindedir.
+Kaynak kod, test videoları ve belgeler: https://github.com/ademucar/Trafik-Analizi

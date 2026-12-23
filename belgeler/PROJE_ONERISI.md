@@ -108,7 +108,7 @@ Veritabanı yerine her analiz için düz dosya (CSV + JSON) kullanılmıştır. 
 
 - **Test videosu:** 60 saniye, 1920×1080, 29,97 kare/sn; iki yönlü, yön başına 4 şeritli otoyol; köprü üzerinden elde tutulan kamera.
 - **Model eğitim verisi:** COCO veri seti üzerinde ön eğitimli ağırlıklar (yeniden eğitim yapılmamıştır).
-- **Genelleme verisi:** Geliştirmede kullanılmamış beş otoyol videosu (İngiltere, Avrupa, ABD; Pexels, ücretsiz lisans; kaynaklar `videolar/README.md`).
+- **Genelleme verisi:** Geliştirmede kullanılmamış altı otoyol videosu (İngiltere, Avrupa, Almanya, ABD; Pexels, ücretsiz lisans; kaynaklar `videolar/README.md`).
 - **Mühendislik referansları:** Highway Capacity Manual (HCM) hizmet düzeyi eşikleri ve ağır taşıt eşdeğerleri; ABD (MUTCD), İngiltere (Traffic Signs Manual) ve Avrupa ülkelerinin şerit genişliği ve kesikli çizgi ölçüleri.
 
 **Etik, KVKK ve sorumlu yapay zekâ:**
